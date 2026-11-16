@@ -16,211 +16,77 @@ on:
           - AddMoney
           - AutoWater
           - ConfigureMachineSpeed
-      changelog:
-        description: Notas da atualização (opcional)
-        required: false
+      version:
+        description: Versão a publicar
+        required: true
+        type: string
+      display_name:
+        description: Nome exibido no Nexus Mods
+        required: true
+        type: string
+      description:
+        description: Descrição desta publicação
+        required: true
         type: string
 
-permissions:
-  contents: read
-
-concurrency:
-  group: nexusmods-upload
-  cancel-in-progress: false
-
 jobs:
-  detect-packages:
-    name: Identificar pacotes para publicação
-    runs-on: ubuntu-latest
-    outputs:
-      packages: ${{ steps.detect.outputs.packages }}
-      has_packages: ${{ steps.detect.outputs.has_packages }}
-      changelog: ${{ steps.detect.outputs.changelog }}
+  upload-to-nexusmods:
+    runs-on: [self-hosted, windows, stardew-valley]
     steps:
-      - name: Obter código
-        uses: actions/checkout@v7
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v4
         with:
-          fetch-depth: 0
+          dotnet-version: 6.0.x
 
-      - name: Identificar pacotes
-        id: detect
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
-          AFTER: ${{ github.sha }}
-          SELECTED_MOD: ${{ inputs.mod }}
-          INPUT_CHANGELOG: ${{ inputs.changelog }}
+      - name: Validar configuração de publicação
+        shell: pwsh
         run: |
-          python - <<'PY'
-          import json
-          import os
-          import re
-          import subprocess
-          import uuid
-          from pathlib import Path
-
-          mods = {
-              "AddMoney": {"file_id": "2805067", "mod_id": "21016"},
-              "AutoWater": {"file_id": "2805178", "mod_id": "21022"},
-              "ConfigureMachineSpeed": {"file_id": "2804968", "mod_id": "21005"},
+          if ([string]::IsNullOrWhiteSpace("${{ secrets.NEXUSMODS_API_KEY }}")) {
+            throw "O segredo NEXUSMODS_API_KEY não está configurado."
+          }
+          if ([string]::IsNullOrWhiteSpace("${{ vars.NEXUSMODS_FILE_GROUP_ID }}")) {
+            throw "A variável NEXUSMODS_FILE_GROUP_ID não está configurada."
+          }
+          if ([string]::IsNullOrWhiteSpace("${{ vars.STARDEW_VALLEY_PATH }}")) {
+            throw "A variável STARDEW_VALLEY_PATH não está configurada."
           }
 
-          event_name = os.environ["EVENT_NAME"]
-          packages = []
+      - name: Compilar mod selecionado
+        shell: pwsh
+        run: |
+          $project = switch ("${{ inputs.mod }}") {
+            "AddMoney" { "AddMoney/AddMoney.csproj" }
+            "AutoWater" { "AutoWater/AutoWater.csproj" }
+            "ConfigureMachineSpeed" { "ConfigureMachineSpeed/ConfigureMachineSpeed.csproj" }
+            default { throw "Mod não suportado: ${{ inputs.mod }}" }
+          }
 
-          if event_name == "workflow_dispatch":
-              selected_mod = os.environ["SELECTED_MOD"]
-              if selected_mod not in mods:
-                  raise SystemExit(f"Mod inválido: {selected_mod}")
+          dotnet restore $project
+          dotnet build $project --configuration Release --no-restore -p:GamePath="${{ vars.STARDEW_VALLEY_PATH }}" -p:EnableModDeploy=false
 
-              pattern = re.compile(
-                  rf"^{re.escape(selected_mod)} ([0-9]+(?:\.[0-9]+)*)\.zip$"
-              )
-              for path in Path("_releases").glob("*.zip"):
-                  match = pattern.fullmatch(path.name)
-                  if not match:
-                      continue
+      - name: Localizar pacote gerado
+        id: package
+        shell: pwsh
+        run: |
+          $package = Get-ChildItem "_releases" -Filter "${{ inputs.mod }}*.zip" -File |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
 
-                  version = match.group(1)
-                  packages.append({
-                      "path": path.as_posix(),
-                      "mod": selected_mod,
-                      "version": version,
-                      **mods[selected_mod],
-                  })
+          if ($null -eq $package) {
+            throw "Nenhum pacote ZIP de ${{ inputs.mod }} foi encontrado em _releases."
+          }
 
-              if not packages:
-                  raise SystemExit(
-                      f"Nenhum ZIP válido encontrado para {selected_mod} em _releases/."
-                  )
+          "file=$($package.FullName)" >> $env:GITHUB_OUTPUT
 
-              packages.sort(
-                  key=lambda package: (
-                      tuple(int(part) for part in package["version"].split(".")),
-                      package["path"],
-                  )
-              )
-              packages = [packages[-1]]
-              changelog = os.environ.get("INPUT_CHANGELOG", "").strip()
-              # Changelog manual é opcional; não inventar uma descrição quando estiver vazio.
-          else:
-              before = os.environ["BEFORE"]
-              after = os.environ["AFTER"]
-              changed = subprocess.check_output(
-                  ["git", "diff", "--name-only", "--diff-filter=AMR", before, after],
-                  text=True,
-              ).splitlines()
-
-              unknown = []
-              for path in changed:
-                  if not path.startswith("_releases/") or not path.lower().endswith(".zip"):
-                      continue
-
-                  filename = Path(path).name
-                  mod = next(
-                      (
-                          name for name in mods
-                          if filename.startswith(f"{name} ")
-                      ),
-                      None,
-                  )
-                  if mod is None:
-                      unknown.append(path)
-                      continue
-
-                  version = filename[len(mod) + 1:-4].strip()
-                  if not version or not all(part.isdigit() for part in version.split(".")):
-                      unknown.append(path)
-                      continue
-
-                  packages.append({
-                      "path": path,
-                      "mod": mod,
-                      "version": version,
-                      **mods[mod],
-                  })
-
-              if unknown:
-                  raise SystemExit(
-                      "Não foi possível identificar o mod ou a versão pelos nomes dos arquivos: "
-                      + ", ".join(unknown)
-                  )
-
-              changelog = "Pacote atualizado automaticamente a partir da main."
-
-          delimiter = f"CHANGELOG_{uuid.uuid4().hex}"
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"packages={json.dumps(packages)}\n")
-              output.write(f"has_packages={'true' if packages else 'false'}\n")
-              output.write(f"changelog<<{delimiter}\n{changelog}\n{delimiter}\n")
-
-          print(f"Pacotes encontrados: {len(packages)}")
-          for package in packages:
-              print(f"- {package['path']} ({package['mod']} v{package['version']})")
-          PY
-
-  upload:
-    name: Publicar ${{ matrix.package.mod }} no Nexus Mods
-    needs: detect-packages
-    if: needs.detect-packages.outputs.has_packages == 'true'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        package: ${{ fromJson(needs.detect-packages.outputs.packages) }}
-    steps:
-      - name: Obter código
-        uses: actions/checkout@v7
-
-      - name: Publicar no Nexus Mods
+      - name: Enviar pacote ao Nexus Mods
         uses: Nexus-Mods/upload-action@main
         with:
           api_key: ${{ secrets.NEXUSMODS_API_KEY }}
-          file_id: ${{ matrix.package.file_id }}
-          filename: ${{ matrix.package.path }}
-          display_name: ${{ matrix.package.mod }} v${{ matrix.package.version }}
-          version: ${{ matrix.package.version }}
-          update_mod_version: true
-          primary_mod_manager_download: true
-          allow_mod_manager_download: true
-
-      - name: Registrar changelog no Nexus Mods
-        if: needs.detect-packages.outputs.changelog != ''
-        continue-on-error: true
-        env:
-          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
-          MOD_ID: ${{ matrix.package.mod_id }}
-          VERSION: ${{ matrix.package.version }}
-          CHANGELOG: ${{ needs.detect-packages.outputs.changelog }}
-        run: |
-          python - <<'PY'
-          import json
-          import os
-          import urllib.error
-          import urllib.request
-
-          url = f"https://api.nexusmods.com/v3/mods/{os.environ['MOD_ID']}/changelogs"
-          payload = {
-              "version": os.environ["VERSION"],
-              "changelog": os.environ["CHANGELOG"],
-          }
-          request = urllib.request.Request(
-              url,
-              data=json.dumps(payload).encode("utf-8"),
-              headers={
-                  "Content-Type": "application/json",
-                  "apikey": os.environ["NEXUSMODS_API_KEY"],
-                  "User-Agent": "ModsStardewValley-GitHub-Actions",
-              },
-              method="POST",
-          )
-
-          try:
-              with urllib.request.urlopen(request) as response:
-                  print(f"Changelog registrado no Nexus Mods (HTTP {response.status}).")
-          except urllib.error.HTTPError as error:
-              details = error.read().decode("utf-8", errors="replace")
-              raise SystemExit(
-                  f"Não foi possível registrar o changelog (HTTP {error.code}): {details}"
-              )
-          PY
+          file_group_id: ${{ vars.NEXUSMODS_FILE_GROUP_ID }}
+          filename: ${{ steps.package.outputs.file }}
+          display_name: ${{ inputs.display_name }}
+          description: ${{ inputs.description }}
+          version: ${{ inputs.version }}
