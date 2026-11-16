@@ -3,8 +3,8 @@ using StardewValley;
 namespace Utils;
 
 /// <summary>
-/// Enumerates the currently loaded world locations and loaded interiors of
-/// instantiated buildings through the public Stardew Valley 1.6 API.
+/// Enumerates loaded world locations and their loaded, instanced building
+/// interiors using the public Stardew Valley 1.6 API.
 /// </summary>
 public static class Locations
 {
