@@ -29,8 +29,9 @@ jobs:
             6.0.x
 
       - name: Validar estrutura dos projetos .NET
-        shell: python
+        shell: bash
         run: |
+          python - <<'PY'
           import glob
           import xml.etree.ElementTree as ET
 
@@ -44,10 +45,12 @@ jobs:
                   print(f"OK: {path}")
               except ET.ParseError as error:
                   raise SystemExit(f"XML inválido em {path}: {error}")
+          PY
 
       - name: Validar arquivos JSON e manifestos dos mods
-        shell: python
+        shell: bash
         run: |
+          python - <<'PY'
           import glob
           import json
           import os
@@ -80,6 +83,7 @@ jobs:
                   raise SystemExit(f"{path}: campos obrigatórios ausentes ou vazios: {', '.join(missing)}")
 
               print(f"Manifesto válido: {path}")
+          PY
 
       - name: Restaurar ferramenta de resumo de traduções
         run: dotnet restore TranslationSummary/TranslationSummary.csproj
