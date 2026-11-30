@@ -1,0 +1,88 @@
+name: Validar repositório
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validacao-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    name: Validar projetos e arquivos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            6.0.x
+
+      - name: Validar estrutura dos projetos .NET
+        shell: python
+        run: |
+          import glob
+          import xml.etree.ElementTree as ET
+
+          files = sorted(glob.glob("**/*.csproj", recursive=True) + glob.glob("**/*.targets", recursive=True))
+          if not files:
+              raise SystemExit("Nenhum arquivo de projeto ou targets foi encontrado.")
+
+          for path in files:
+              try:
+                  ET.parse(path)
+                  print(f"OK: {path}")
+              except ET.ParseError as error:
+                  raise SystemExit(f"XML inválido em {path}: {error}")
+
+      - name: Validar arquivos JSON e manifestos dos mods
+        shell: python
+        run: |
+          import glob
+          import json
+          import os
+
+          json_files = sorted(glob.glob("**/*.json", recursive=True))
+          if not json_files:
+              raise SystemExit("Nenhum arquivo JSON foi encontrado.")
+
+          for path in json_files:
+              try:
+                  with open(path, encoding="utf-8-sig") as file:
+                      json.load(file)
+                  print(f"JSON válido: {path}")
+              except (OSError, json.JSONDecodeError) as error:
+                  raise SystemExit(f"JSON inválido em {path}: {error}")
+
+          mod_directories = ["AddMoney", "AutoWater", "ConfigureMachineSpeed"]
+          required_fields = ("Name", "Author", "Version", "Description", "UniqueID")
+
+          for directory in mod_directories:
+              path = os.path.join(directory, "manifest.json")
+              if not os.path.isfile(path):
+                  raise SystemExit(f"Manifesto obrigatório não encontrado: {path}")
+
+              with open(path, encoding="utf-8-sig") as file:
+                  manifest = json.load(file)
+
+              missing = [field for field in required_fields if not manifest.get(field)]
+              if missing:
+                  raise SystemExit(f"{path}: campos obrigatórios ausentes ou vazios: {', '.join(missing)}")
+
+              print(f"Manifesto válido: {path}")
+
+      - name: Restaurar ferramenta de resumo de traduções
+        run: dotnet restore TranslationSummary/TranslationSummary.csproj
+
+      - name: Compilar ferramenta de resumo de traduções
+        run: dotnet build TranslationSummary/TranslationSummary.csproj --configuration Release --no-restore
