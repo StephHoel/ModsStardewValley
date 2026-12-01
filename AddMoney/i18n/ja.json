@@ -2,5 +2,8 @@
   "message": "g 追加されました！",
   "ConfigTitleGeneralOptions": "お金追加の設定",
   "ConfigButtonAddToMoneyKeyName": "お金追加のキー",
-  "ConfigGoldAddName": "追加するゴールドの量"
+  "ConfigGoldToAddName": "追加するゴールドの量",
+  "InvalidAmount": "設定する金額は0より大きい必要があります。お金は追加されませんでした。",
+  "BalanceLimitReached": "所持金が対応可能な最大額に達しています。お金は追加されませんでした。",
+  "PlayerUnavailable": "プレイヤーを利用できません。お金は追加されませんでした。"
 }

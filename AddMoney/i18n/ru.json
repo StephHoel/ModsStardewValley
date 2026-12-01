@@ -2,5 +2,8 @@
   "message": "g добавлено!",
   "ConfigTitleGeneralOptions": "Настройки добавления денег",
   "ConfigButtonAddToMoneyKeyName": "Кнопка для добавления денег",
-  "ConfigGoldAddName": "Сколько золота добавить"
+  "ConfigGoldToAddName": "Количество золота для добавления",
+  "InvalidAmount": "Указанная сумма должна быть больше нуля. Деньги не добавлены.",
+  "BalanceLimitReached": "Ваш кошелёк достиг максимально поддерживаемого баланса. Деньги не добавлены.",
+  "PlayerUnavailable": "Игрок недоступен. Деньги не добавлены."
 }

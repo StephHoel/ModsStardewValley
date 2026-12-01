@@ -2,5 +2,8 @@
   "message": "g 添加成功！",
   "ConfigTitleGeneralOptions": "添加金钱设置",
   "ConfigButtonAddToMoneyKeyName": "添加金钱的按键",
-  "ConfigGoldAddName": "添加多少金币"
+  "ConfigGoldToAddName": "要添加的金币数量",
+  "InvalidAmount": "配置的金额必须大于零。未添加任何金钱。",
+  "BalanceLimitReached": "你的钱包已达到支持的最高余额。未添加任何金钱。",
+  "PlayerUnavailable": "玩家当前不可用。未添加任何金钱。"
 }
