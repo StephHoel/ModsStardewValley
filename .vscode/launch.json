@@ -35,6 +35,15 @@
             "projectPath": "${workspaceFolder}\\TranslationSummary\\TranslationSummary.csproj",
             "launchConfigurationId": "TargetFramework=;TranslationSummary",
             "requireExactSource": false,
+        },
+        {
+            "name": "VersionUpdater (interativo)",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}\\VersionUpdater\\VersionUpdater.csproj",
+            "cwd": "${workspaceFolder}",
+            "args": ["--interactive"],
+            "console": "integratedTerminal"
         }
     ]
 }

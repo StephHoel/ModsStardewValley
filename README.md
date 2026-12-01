@@ -68,3 +68,50 @@ git branch -D nome_da_branch
 
 ### Preciso validar em detalhe (antes de publicar)
 -->
+
+
+## Atualização de versão
+
+A ferramenta `VersionUpdater` permite atualizar a versão de um mod exclusivamente no respectivo arquivo `.csproj`. O campo `Version` do `manifest.json` permanece inalterado, incluindo a referência `%ProjectVersion%`, resolvida pelo processo de build.
+
+### Uso interativo
+
+Execute sem argumentos para abrir os menus numerados no console:
+
+```bash
+dotnet run --project VersionUpdater
+```
+
+Também é possível iniciar o fluxo explicitamente:
+
+```bash
+dotnet run --project VersionUpdater -- --interactive
+```
+
+A ferramenta apresenta os projetos disponíveis, permite selecionar o tipo de atualização e solicita confirmação antes de gravar a nova versão.
+
+### Uso por linha de comando
+
+Informe o projeto e o tipo de atualização diretamente:
+
+```bash
+# Incrementar patch: 1.2.3 -> 1.2.4
+dotnet run --project VersionUpdater -- --project AddMoney --type patch
+
+# Incrementar minor: 1.2.3 -> 1.3.0
+dotnet run --project VersionUpdater -- --project AutoWater --type minor
+
+# Incrementar major: 1.2.3 -> 2.0.0
+dotnet run --project VersionUpdater -- --project ConfigureMachineSpeed --type major
+
+# Definir uma versão específica
+dotnet run --project VersionUpdater -- --project AddMoney --type specific --version 3.0.0
+```
+
+Os tipos aceitos são `patch`, `minor`, `major` e `specific` (também aceita `especifico`). A versão específica deve seguir o formato `MAJOR.MINOR.PATCH`. A descoberta dos projetos é automática, considerando diretórios que possuem `manifest.json` e um arquivo `.csproj` com o mesmo nome do diretório.
+
+### Testes
+
+```bash
+dotnet test VersionUpdater.Tests/VersionUpdater.Tests.csproj
+```
