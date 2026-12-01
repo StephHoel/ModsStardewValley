@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   upload:
-    name: Compilar e publicar \${{ inputs.mod }}
+    name: Compilar e publicar ${{ inputs.mod }}
     runs-on: ubuntu-latest
     steps:
       - name: Obter código
@@ -40,7 +40,7 @@ jobs:
         id: target
         shell: bash
         env:
-          SELECTED_MOD: \${{ inputs.mod }}
+          SELECTED_MOD: ${{ inputs.mod }}
         run: |
           case "$SELECTED_MOD" in
             AddMoney)
@@ -68,7 +68,7 @@ jobs:
         id: metadata
         shell: bash
         env:
-          PROJECT: \${{ steps.target.outputs.project }}
+          PROJECT: ${{ steps.target.outputs.project }}
         run: |
           VERSION=$(python - "$PROJECT/$PROJECT.csproj" <<'PY'
           import sys
@@ -87,7 +87,7 @@ jobs:
       - name: Compilar e gerar pacote do mod
         shell: bash
         env:
-          PROJECT: \${{ steps.target.outputs.project }}
+          PROJECT: ${{ steps.target.outputs.project }}
         run: |
           mkdir -p "$RUNNER_TEMP/mod-release"
           dotnet build "$PROJECT/$PROJECT.csproj" \
@@ -96,25 +96,25 @@ jobs:
             -p:ModZipPath="$RUNNER_TEMP/mod-release"
 
           mapfile -t PACKAGES < <(find "$RUNNER_TEMP/mod-release" -maxdepth 1 -type f -name '*.zip' -print)
-          if [ "\${#PACKAGES[@]}" -ne 1 ]; then
-            echo "::error::Esperado exatamente um ZIP do mod, encontrados: \${#PACKAGES[@]}"
+          if [ "${#PACKAGES[@]}" -ne 1 ]; then
+            echo "::error::Esperado exatamente um ZIP do mod, encontrados: ${#PACKAGES[@]}"
             find "$RUNNER_TEMP/mod-release" -maxdepth 1 -type f -print
             exit 1
           fi
 
-          echo "Pacote gerado: \${PACKAGES[0]}"
-          echo "package_path=\${PACKAGES[0]}" >> "$GITHUB_ENV"
+          echo "Pacote gerado: ${PACKAGES[0]}"
+          echo "package_path=${PACKAGES[0]}" >> "$GITHUB_ENV"
 
       - name: Publicar no Nexus Mods
         uses: Nexus-Mods/upload-action@main
         with:
-          api_key: \${{ secrets.NEXUSMODS_API_KEY }}
-          file_id: \${{ steps.target.outputs.file_id }}
-          mod_id: \${{ steps.target.outputs.mod_id }}
-          filename: \${{ env.package_path }}
-          display_name: \${{ inputs.mod }} v\${{ steps.metadata.outputs.version }}
-          version: \${{ steps.metadata.outputs.version }}
-          changelog: \${{ inputs.changelog }}
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ steps.target.outputs.file_id }}
+          mod_id: ${{ steps.target.outputs.mod_id }}
+          filename: ${{ env.package_path }}
+          display_name: ${{ inputs.mod }} v${{ steps.metadata.outputs.version }}
+          version: ${{ steps.metadata.outputs.version }}
+          changelog: ${{ inputs.changelog }}
           update_mod_version: true
           primary_mod_manager_download: true
           allow_mod_manager_download: true
