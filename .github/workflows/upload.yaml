@@ -177,7 +177,6 @@ jobs:
         with:
           api_key: ${{ secrets.NEXUSMODS_API_KEY }}
           file_id: ${{ matrix.package.file_id }}
-          mod_id: ${{ matrix.package.mod_id }}
           filename: ${{ matrix.package.path }}
           display_name: ${{ matrix.package.mod }} v${{ matrix.package.version }}
           version: ${{ matrix.package.version }}
