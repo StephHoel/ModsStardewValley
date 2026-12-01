@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 1.4.5
+
+- Extended automatic watering to building interiors returned by the shared location helper.
+- Prevented the same location instance from being processed more than once.
+- Skipped null location references and isolated garden pot and hoed dirt watering failures so remaining locations can still be processed.
+
 ## Version 1.4.4
 
 - Fixed GMCM reset and save callbacks to always use the current configuration instance.
