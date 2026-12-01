@@ -1,4 +1,5 @@
-﻿using StardewModdingAPI;
+using StardewModdingAPI;
+using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.Objects;
@@ -10,26 +11,55 @@ namespace StephHoel.AutoWater;
 
 public class ModEntry : Mod
 {
+    private ModConfig _config = new();
+
     public override void Entry(IModHelper helper)
     {
         I18n.Init(helper.Translation);
         FileUtils.RemoveObsoleteFiles(helper, Monitor);
+        _config = helper.ReadConfig<ModConfig>();
 
         helper.Events.GameLoop.GameLaunched += (_, _) =>
         {
-            GMCM.Register(helper, ModManifest);
+            GMCM.Register(helper, ModManifest, _config);
         };
+
+        helper.Events.Input.ButtonPressed += OnButtonPressed;
 
         helper.Events.GameLoop.DayStarted += (_, _) =>
         {
             // Avoid running twice in multiplayer.
             if (!Context.IsMainPlayer) return;
 
-            if (!helper.ReadConfig<ModConfig>().IsActive) return;
+            if (!_config.IsActive) return;
 
             WaterAllLocations();
             WaterPetBowl();
         };
+    }
+
+    private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
+    {
+        if (!ToggleInput.TryToggle(
+            isConfiguredButton: e.Button == _config.Toggle,
+            isWorldReady: Context.IsWorldReady,
+            isMainPlayer: Context.IsMainPlayer,
+            isEventActive: Game1.eventUp,
+            hasActiveMenu: Game1.activeClickableMenu is not null,
+            isChatActive: Game1.chatBox?.isActive() == true,
+            hasTextInput: Game1.keyboardDispatcher.Subscriber is not null,
+            currentState: _config.IsActive,
+            newState: out var newState))
+        {
+            return;
+        }
+
+        _config.IsActive = newState;
+        Helper.WriteConfig(_config);
+
+        var message = _config.IsActive ? I18n.Enabled() : I18n.Disabled();
+        Game1.addHUDMessage(new HUDMessage(message, 2));
+        Monitor.Log($"AutoWater {(_config.IsActive ? "enabled" : "disabled")} using {e.Button}.", LogLevel.Debug);
     }
 
     private static void WaterAllLocations()

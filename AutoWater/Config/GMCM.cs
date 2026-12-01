@@ -4,18 +4,20 @@ namespace StephHoel.AutoWater.Config;
 
 public static class GMCM
 {
-    public static void Register(IModHelper helper, IManifest manifest)
+    public static void Register(IModHelper helper, IManifest manifest, ModConfig config)
     {
-
         var configMenu = helper.ModRegistry.GetApi<IGenericModConfigMenuApi>("spacechase0.GenericModConfigMenu");
-
         if (configMenu is null) return;
-
-        var config = helper.ReadConfig<ModConfig>();
 
         configMenu.Register(
             mod: manifest,
-            reset: () => helper.WriteConfig(new ModConfig()),
+            reset: () =>
+            {
+                var defaults = new ModConfig();
+                config.Toggle = defaults.Toggle;
+                config.IsActive = defaults.IsActive;
+                helper.WriteConfig(config);
+            },
             save: () => helper.WriteConfig(config)
         );
 
@@ -28,7 +30,7 @@ public static class GMCM
             mod: manifest,
             name: I18n.ConfigButton,
             getValue: () => config.Toggle,
-            setValue: value =>  config.Toggle = value
+            setValue: value => config.Toggle = value
         );
 
         configMenu.AddBoolOption(
