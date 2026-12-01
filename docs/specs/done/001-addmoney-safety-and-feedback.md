@@ -1,7 +1,8 @@
 # 001 - AddMoney: segurança do saldo e feedback
 
 **Prioridade:** P1  
-**Área:** AddMoney
+**Área:** AddMoney  
+**Situação:** Concluída e validada manualmente no jogo.
 
 ## Contexto
 
@@ -17,40 +18,45 @@ O comando de adição de dinheiro não deve aceitar valores inválidos nem apres
 
 ## Critérios de aceitação
 
-- Testes cobrem jogador ausente, entrada malformada, zero, valor negativo, valor normal, valor muito alto e valores próximos ao limite.
-- Entradas inválidas não alteram o saldo.
-- O feedback corresponde exatamente à alteração realizada.
-- Os usos válidos existentes do comando continuam funcionando.
+- [x] Testes automatizados cobrem jogador ausente, entrada malformada, zero, valor negativo, valor normal, valor muito alto e valores próximos ao limite.
+- [x] Entradas inválidas não alteram o saldo.
+- [x] O feedback lógico corresponde exatamente à alteração realizada.
+- [x] Os usos válidos existentes do comando continuam funcionando.
+- [x] Mensagens HUD, logs e fluxo integrado confirmados dentro do Stardew Valley.
 
-## Implementação automatizada
+## Implementação
 
-- O cálculo de saldo permanece isolado em `MoneyAdditionCalculator`.
-- `MoneyAdditionProcessor` combina o cálculo com a determinação do novo saldo e do valor efetivamente adicionado, sem depender das APIs do jogo.
-- `MoneyAdditionEventProcessor` concentra as condições de entrada do evento (mundo pronto e tecla configurada) e delega o processamento do saldo sem depender das APIs do jogo.
-- O evento de tecla aplica o novo saldo retornado pelo processador e usa o valor efetivamente adicionado no HUD.
-- `ConfigLoader` captura falhas de leitura do `config.json`, registra o erro, restaura os valores padrão e grava uma configuração válida.
-- Os testes de configuração usam Newtonsoft.Json para exercitar desserialização válida, JSON malformado e propriedade com tipo incompatível, verificando a recuperação e persistência dos valores padrão.
-- Testes automatizados cobrem os bloqueios do evento, a leitura preguiçosa do saldo, adição normal, truncamento no limite, saldo indisponível e entradas inválidas.
+- `MoneyAdditionCalculator` calcula o valor permitido sem exceder `int.MaxValue`, rejeita valores menores ou iguais a zero e identifica saldo indisponível ou já limitado.
+- `MoneyAdditionProcessor` calcula o novo saldo e o valor efetivamente adicionado sem depender das APIs do jogo.
+- `MoneyAdditionEventProcessor` concentra as condições de entrada do evento (mundo pronto e tecla configurada) e delega o processamento do saldo.
+- O manipulador `OnButtonPressed` aplica o novo saldo retornado pelo processador e apresenta no HUD o valor efetivamente adicionado. Também registra avisos para valores inválidos, jogador indisponível e saldo no limite, e informa quando a adição foi truncada pela capacidade restante.
+- `ConfigLoader` captura falhas ao ler `config.json`, registra o erro, restaura os valores padrão e persiste uma configuração válida.
+- `ConfigUtils.Normalize` preserva os valores configurados para que quantias inválidas sejam rejeitadas com feedback no momento da ação, em vez de serem silenciosamente corrigidas.
+- As mensagens de erro são fornecidas pelo sistema de localização do AddMoney.
 
-## Validação automatizada
+## Testes automatizados
 
-A validação automatizada cobre as regras isoladas e o fluxo de decisão extraído do evento. Ela não substitui a execução do mod pelo SMAPI nem comprova a apresentação visual das mensagens dentro do jogo.
+O projeto `tests/AddMoney.Tests` cobre as regras isoladas de cálculo e processamento, as condições de entrada do evento e a recuperação de configuração. Os testes de configuração usam Newtonsoft.Json para exercitar JSON válido, JSON malformado e propriedade com tipo incompatível, verificando o registro do erro e a gravação dos valores padrão.
 
-## Validação manual pendente
+**Resultado registrado:** 25 de 25 testes automatizados aprovados.
 
-A conclusão da spec depende da execução dos cenários dentro do Stardew Valley descritos abaixo, especialmente recuperação de configuração inválida, mensagens HUD, logs e funcionamento da tecla configurada. A spec permanece em `planned` até essa validação.
+A cobertura automatizada valida as decisões e os resultados calculados, mas não executa o mod pelo SMAPI nem comprova a apresentação visual das mensagens dentro do jogo.
 
-### Checklist de validação manual
+## Validação manual
 
-- [ ] Adição normal.
-- [ ] Tecla diferente da configurada.
-- [ ] Valor zero.
-- [ ] Valor negativo.
-- [ ] Valor acima da capacidade restante.
-- [ ] Saldo já no limite.
-- [ ] JSON sintaticamente inválido.
-- [ ] Tipo incompatível na configuração.
-- [ ] Mensagens HUD e logs.
+Validação manual concluída no Stardew Valley, conforme confirmação do responsável pelo projeto. Os cenários previstos foram executados e aprovados.
+
+### Checklist
+
+- [x] Adição normal.
+- [x] Tecla diferente da configurada.
+- [x] Valor zero.
+- [x] Valor negativo.
+- [x] Valor acima da capacidade restante.
+- [x] Saldo já no limite.
+- [x] JSON sintaticamente inválido.
+- [x] Tipo incompatível na configuração.
+- [x] Mensagens HUD e logs.
 
 ### Cenário 1: Adição normal
 
