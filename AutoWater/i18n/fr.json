@@ -1,5 +1,7 @@
 {
     "Title": "Arrosage automatique",
     "ConfigButton": "Touche pour activer/désactiver",
-    "ConfigToggle": "Activer ?"
+    "ConfigToggle": "Activer ?",
+    "Enabled": "Arrosage automatique activé.",
+    "Disabled": "Arrosage automatique désactivé."
 }

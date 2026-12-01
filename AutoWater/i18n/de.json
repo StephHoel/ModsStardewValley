@@ -1,5 +1,7 @@
 {
     "Title": "Automatisches Bewässern",
     "ConfigButton": "Taste zum Umschalten",
-    "ConfigToggle": "Aktivieren?"
+    "ConfigToggle": "Aktivieren?",
+    "Enabled": "Automatisches Bewässern aktiviert.",
+    "Disabled": "Automatisches Bewässern deaktiviert."
 }

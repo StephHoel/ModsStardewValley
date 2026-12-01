@@ -69,7 +69,6 @@ git branch -D nome_da_branch
 ### Preciso validar em detalhe (antes de publicar)
 -->
 
-
 ## Atualização de versão
 
 A ferramenta `VersionUpdater` permite atualizar a versão de um mod exclusivamente no respectivo arquivo `.csproj`. O campo `Version` do `manifest.json` permanece inalterado, incluindo a referência `%ProjectVersion%`, resolvida pelo processo de build.
