@@ -1,20 +1,11 @@
-name: Publicar mod no Nexus Mods
+name: Publicar pacotes no Nexus Mods
 
 on:
-  workflow_dispatch:
-    inputs:
-      mod:
-        description: Mod que será publicado
-        required: true
-        type: choice
-        options:
-          - AddMoney
-          - AutoWater
-          - ConfigureMachineSpeed
-      changelog:
-        description: Notas da atualização (opcional)
-        required: false
-        type: string
+  push:
+    branches:
+      - main
+    paths:
+      - "_releases/**/*.zip"
 
 permissions:
   contents: read
@@ -24,97 +15,148 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  upload:
-    name: Compilar e publicar ${{ inputs.mod }}
+  detect-packages:
+    name: Identificar pacotes alterados
     runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.detect.outputs.packages }}
+      has_packages: ${{ steps.detect.outputs.has_packages }}
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Identificar ZIPs adicionados ou modificados
+        id: detect
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+
+          mods = {
+              "AddMoney": {"file_id": "2805067", "mod_id": "21016"},
+              "AutoWater": {"file_id": "2805178", "mod_id": "21022"},
+              "ConfigureMachineSpeed": {"file_id": "2804968", "mod_id": "21005"},
+          }
+
+          before = os.environ["BEFORE"]
+          after = os.environ["AFTER"]
+
+          changed = subprocess.check_output(
+              ["git", "diff", "--name-only", "--diff-filter=AMR", before, after],
+              text=True,
+          ).splitlines()
+
+          packages = []
+          unknown = []
+
+          for path in changed:
+              if not path.startswith("_releases/") or not path.lower().endswith(".zip"):
+                  continue
+
+              filename = os.path.basename(path)
+              mod = next(
+                  (
+                      name for name in mods
+                      if filename.startswith(f"{name} ")
+                      and filename.lower().endswith(".zip")
+                      and filename[len(name) + 1:-4].strip()
+                  ),
+                  None,
+              )
+
+              if mod is not None:
+                  version = filename[len(mod) + 1:-4].strip()
+                  if not all(part.isdigit() for part in version.split(".")):
+                      unknown.append(path)
+                      continue
+
+              if mod is None:
+                  unknown.append(path)
+                  continue
+
+              packages.append({
+                  "path": path,
+                  "mod": mod,
+                  **mods[mod],
+              })
+
+          if unknown:
+              raise SystemExit(
+                  "Não foi possível identificar o mod pelos nomes dos arquivos: "
+                  + ", ".join(unknown)
+              )
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"packages={json.dumps(packages)}\n")
+              output.write(f"has_packages={'true' if packages else 'false'}\n")
+
+          print(f"Pacotes encontrados: {len(packages)}")
+          for package in packages:
+              print(f"- {package['path']} ({package['mod']})")
+          PY
+
+  upload:
+    name: Publicar ${{ matrix.package.mod }} no Nexus Mods
+    needs: detect-packages
+    if: needs.detect-packages.outputs.has_packages == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJson(needs.detect-packages.outputs.packages) }}
     steps:
       - name: Obter código
         uses: actions/checkout@v4
 
-      - name: Configurar .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 6.0.x
-
-      - name: Definir destino do Nexus Mods
-        id: target
-        shell: bash
-        env:
-          SELECTED_MOD: ${{ inputs.mod }}
-        run: |
-          case "$SELECTED_MOD" in
-            AddMoney)
-              echo "project=AddMoney" >> "$GITHUB_OUTPUT"
-              echo "file_id=2805067" >> "$GITHUB_OUTPUT"
-              echo "mod_id=21016" >> "$GITHUB_OUTPUT"
-              ;;
-            AutoWater)
-              echo "project=AutoWater" >> "$GITHUB_OUTPUT"
-              echo "file_id=2805178" >> "$GITHUB_OUTPUT"
-              echo "mod_id=21022" >> "$GITHUB_OUTPUT"
-              ;;
-            ConfigureMachineSpeed)
-              echo "project=ConfigureMachineSpeed" >> "$GITHUB_OUTPUT"
-              echo "file_id=2804968" >> "$GITHUB_OUTPUT"
-              echo "mod_id=21005" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "::error::Mod não reconhecido: $SELECTED_MOD"
-              exit 1
-              ;;
-          esac
-
-      - name: Ler versão do projeto
+      - name: Ler versão do pacote
         id: metadata
-        shell: bash
         env:
-          PROJECT: ${{ steps.target.outputs.project }}
+          PACKAGE_PATH: ${{ matrix.package.path }}
         run: |
-          VERSION=$(python - "$PROJECT/$PROJECT.csproj" <<'PY'
-          import sys
-          import xml.etree.ElementTree as ET
+          python - <<'PY'
+          import json
+          import os
+          import zipfile
 
-          root = ET.parse(sys.argv[1]).getroot()
-          version = root.find("./PropertyGroup/Version")
-          if version is None or not version.text or not version.text.strip():
-              raise SystemExit("A propriedade Version não foi encontrada no .csproj.")
-          print(version.text.strip())
+          package_path = os.environ["PACKAGE_PATH"]
+
+          with zipfile.ZipFile(package_path) as archive:
+              manifest_name = next(
+                  (name for name in archive.namelist()
+                   if name.lower() == "manifest.json"),
+                  None,
+              )
+              if manifest_name is None:
+                  raise SystemExit(f"manifest.json não encontrado em {package_path}")
+
+              manifest = json.loads(archive.read(manifest_name))
+
+          version = manifest.get("Version")
+          if not isinstance(version, str) or not version.strip():
+              raise SystemExit(f"Versão inválida no manifest.json de {package_path}")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"version={version.strip()}\n")
+
+          print(f"Versão do pacote: {version}")
           PY
-          )
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Versão selecionada: $VERSION"
-
-      - name: Compilar e gerar pacote do mod
-        shell: bash
-        env:
-          PROJECT: ${{ steps.target.outputs.project }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/mod-release"
-          dotnet build "$PROJECT/$PROJECT.csproj" \
-            --configuration Release \
-            -p:EnableModDeploy=false \
-            -p:ModZipPath="$RUNNER_TEMP/mod-release"
-
-          mapfile -t PACKAGES < <(find "$RUNNER_TEMP/mod-release" -maxdepth 1 -type f -name '*.zip' -print)
-          if [ "${#PACKAGES[@]}" -ne 1 ]; then
-            echo "::error::Esperado exatamente um ZIP do mod, encontrados: ${#PACKAGES[@]}"
-            find "$RUNNER_TEMP/mod-release" -maxdepth 1 -type f -print
-            exit 1
-          fi
-
-          echo "Pacote gerado: ${PACKAGES[0]}"
-          echo "package_path=${PACKAGES[0]}" >> "$GITHUB_ENV"
 
       - name: Publicar no Nexus Mods
         uses: Nexus-Mods/upload-action@main
         with:
           api_key: ${{ secrets.NEXUSMODS_API_KEY }}
-          file_id: ${{ steps.target.outputs.file_id }}
-          mod_id: ${{ steps.target.outputs.mod_id }}
-          filename: ${{ env.package_path }}
-          display_name: ${{ inputs.mod }} v${{ steps.metadata.outputs.version }}
+          file_id: ${{ matrix.package.file_id }}
+          mod_id: ${{ matrix.package.mod_id }}
+          filename: ${{ matrix.package.path }}
+          display_name: ${{ matrix.package.mod }} v${{ steps.metadata.outputs.version }}
           version: ${{ steps.metadata.outputs.version }}
-          changelog: ${{ inputs.changelog }}
+          changelog: "Pacote atualizado automaticamente a partir da main."
           update_mod_version: true
           primary_mod_manager_download: true
           allow_mod_manager_download: true
