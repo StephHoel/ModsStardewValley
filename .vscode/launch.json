@@ -41,6 +41,8 @@
             "type": "dotnet",
             "request": "launch",
             "projectPath": "${workspaceFolder}\\VersionUpdater\\VersionUpdater.csproj",
+            "launchConfigurationId": "TargetFramework=;VersionUpdater",
+            "requireExactSource": false,
             "cwd": "${workspaceFolder}",
             "args": ["--interactive"],
             "console": "integratedTerminal"
