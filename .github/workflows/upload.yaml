@@ -6,6 +6,20 @@ on:
       - main
     paths:
       - "_releases/**/*.zip"
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: Mod que será publicado
+        required: true
+        type: choice
+        options:
+          - AddMoney
+          - AutoWater
+          - ConfigureMachineSpeed
+      changelog:
+        description: Notas da atualização (opcional)
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -16,27 +30,34 @@ concurrency:
 
 jobs:
   detect-packages:
-    name: Identificar pacotes alterados
+    name: Identificar pacotes para publicação
     runs-on: ubuntu-latest
     outputs:
       packages: ${{ steps.detect.outputs.packages }}
       has_packages: ${{ steps.detect.outputs.has_packages }}
+      changelog: ${{ steps.detect.outputs.changelog }}
     steps:
       - name: Obter código
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Identificar ZIPs adicionados ou modificados
+      - name: Identificar pacotes
         id: detect
         env:
+          EVENT_NAME: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
+          SELECTED_MOD: ${{ inputs.mod }}
+          INPUT_CHANGELOG: ${{ inputs.changelog }}
         run: |
           python - <<'PY'
           import json
           import os
+          import re
           import subprocess
+          import uuid
+          from pathlib import Path
 
           mods = {
               "AddMoney": {"file_id": "2805067", "mod_id": "21016"},
@@ -44,62 +65,99 @@ jobs:
               "ConfigureMachineSpeed": {"file_id": "2804968", "mod_id": "21005"},
           }
 
-          before = os.environ["BEFORE"]
-          after = os.environ["AFTER"]
-
-          changed = subprocess.check_output(
-              ["git", "diff", "--name-only", "--diff-filter=AMR", before, after],
-              text=True,
-          ).splitlines()
-
+          event_name = os.environ["EVENT_NAME"]
           packages = []
-          unknown = []
 
-          for path in changed:
-              if not path.startswith("_releases/") or not path.lower().endswith(".zip"):
-                  continue
+          if event_name == "workflow_dispatch":
+              selected_mod = os.environ["SELECTED_MOD"]
+              if selected_mod not in mods:
+                  raise SystemExit(f"Mod inválido: {selected_mod}")
 
-              filename = os.path.basename(path)
-              mod = next(
-                  (
-                      name for name in mods
-                      if filename.startswith(f"{name} ")
-                      and filename.lower().endswith(".zip")
-                      and filename[len(name) + 1:-4].strip()
-                  ),
-                  None,
+              pattern = re.compile(
+                  rf"^{re.escape(selected_mod)} ([0-9]+(?:\.[0-9]+)*)\.zip$"
               )
+              for path in Path("_releases").glob("*.zip"):
+                  match = pattern.fullmatch(path.name)
+                  if not match:
+                      continue
 
-              if mod is not None:
-                  version = filename[len(mod) + 1:-4].strip()
-                  if not all(part.isdigit() for part in version.split(".")):
+                  version = match.group(1)
+                  packages.append({
+                      "path": path.as_posix(),
+                      "mod": selected_mod,
+                      "version": version,
+                      **mods[selected_mod],
+                  })
+
+              if not packages:
+                  raise SystemExit(
+                      f"Nenhum ZIP válido encontrado para {selected_mod} em _releases/."
+                  )
+
+              packages.sort(
+                  key=lambda package: (
+                      tuple(int(part) for part in package["version"].split(".")),
+                      package["path"],
+                  )
+              )
+              packages = [packages[-1]]
+              changelog = os.environ.get("INPUT_CHANGELOG", "").strip()
+              if not changelog:
+                  changelog = "Pacote publicado manualmente pelo GitHub Actions."
+          else:
+              before = os.environ["BEFORE"]
+              after = os.environ["AFTER"]
+              changed = subprocess.check_output(
+                  ["git", "diff", "--name-only", "--diff-filter=AMR", before, after],
+                  text=True,
+              ).splitlines()
+
+              unknown = []
+              for path in changed:
+                  if not path.startswith("_releases/") or not path.lower().endswith(".zip"):
+                      continue
+
+                  filename = Path(path).name
+                  mod = next(
+                      (
+                          name for name in mods
+                          if filename.startswith(f"{name} ")
+                      ),
+                      None,
+                  )
+                  if mod is None:
                       unknown.append(path)
                       continue
 
-              if mod is None:
-                  unknown.append(path)
-                  continue
+                  version = filename[len(mod) + 1:-4].strip()
+                  if not version or not all(part.isdigit() for part in version.split(".")):
+                      unknown.append(path)
+                      continue
 
-              packages.append({
-                  "path": path,
-                  "mod": mod,
-                  "version": version,
-                  **mods[mod],
-              })
+                  packages.append({
+                      "path": path,
+                      "mod": mod,
+                      "version": version,
+                      **mods[mod],
+                  })
 
-          if unknown:
-              raise SystemExit(
-                  "Não foi possível identificar o mod pelos nomes dos arquivos: "
-                  + ", ".join(unknown)
-              )
+              if unknown:
+                  raise SystemExit(
+                      "Não foi possível identificar o mod ou a versão pelos nomes dos arquivos: "
+                      + ", ".join(unknown)
+                  )
 
+              changelog = "Pacote atualizado automaticamente a partir da main."
+
+          delimiter = f"CHANGELOG_{uuid.uuid4().hex}"
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"packages={json.dumps(packages)}\n")
               output.write(f"has_packages={'true' if packages else 'false'}\n")
+              output.write(f"changelog<<{delimiter}\n{changelog}\n{delimiter}\n")
 
           print(f"Pacotes encontrados: {len(packages)}")
           for package in packages:
-              print(f"- {package['path']} ({package['mod']})")
+              print(f"- {package['path']} ({package['mod']} v{package['version']})")
           PY
 
   upload:
@@ -124,7 +182,7 @@ jobs:
           filename: ${{ matrix.package.path }}
           display_name: ${{ matrix.package.mod }} v${{ matrix.package.version }}
           version: ${{ matrix.package.version }}
-          changelog: "Pacote atualizado automaticamente a partir da main."
+          changelog: ${{ needs.detect-packages.outputs.changelog }}
           update_mod_version: true
           primary_mod_manager_download: true
           allow_mod_manager_download: true
