@@ -4,7 +4,6 @@ As especificações são propostas para revisão, não instruções para impleme
 
 | Spec | Mod / área | Prioridade | Foco | Situação |
 | --- | --- | ---: | --- | --- |
-| [004](004-autowater-gmcm-reset-state.md) | AutoWater | P1 | Ciclo de vida da redefinição no GMCM | Planejada |
 | [005](005-autowater-location-coverage.md) | AutoWater | P1 | Cobertura de interiores e localidades personalizadas | Planejada |
 | [009](009-machinespeed-state-and-patch-isolation.md) | Configure Machine Speed | P1 | Isolamento de estado dos patches Harmony | Planejada |
 | [010](010-machinespeed-processing-rules.md) | Configure Machine Speed | P1 | Regras e exceções de processamento | Planejada |
