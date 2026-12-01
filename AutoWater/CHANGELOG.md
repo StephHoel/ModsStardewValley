@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 1.4.4
+
+- Fixed GMCM reset and save callbacks to always use the current configuration instance.
+- Persisted reset defaults immediately and kept runtime behavior synchronized with GMCM.
+- Fixed the toggle key handler to change the active state only once per key press.
+
 ## Version 1.4.3
 
 - Fixed the configured toggle key so it correctly enables and disables AutoWater.
