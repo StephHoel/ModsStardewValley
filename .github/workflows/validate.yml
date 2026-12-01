@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Obter código
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Configurar .NET
         uses: actions/setup-dotnet@v4
@@ -94,3 +96,206 @@ jobs:
 
       - name: Compilar ferramenta de resumo de traduções
         run: dotnet build TranslationSummary/TranslationSummary.csproj --configuration Release --no-restore
+
+  identificar-projetos-dotnet-alterados:
+    name: Identificar projetos .NET alterados
+    runs-on: ubuntu-latest
+    outputs:
+      projects: ${{ steps.detect.outputs.projects }}
+    steps:
+      - name: Obter histórico completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Identificar projetos a partir dos arquivos alterados
+        id: detect
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import xml.etree.ElementTree as ET
+
+          base = os.environ.get("BASE_SHA", "")
+          head = os.environ["HEAD_SHA"]
+
+          if not base or set(base) == {"0"}:
+              base = subprocess.check_output(
+                  ["git", "mktree"], input="", text=True
+              ).strip()
+
+          changed = subprocess.check_output(
+              ["git", "diff", "--name-only", base, head], text=True
+          ).splitlines()
+
+          project_files = subprocess.check_output(
+              ["git", "ls-tree", "-r", "--name-only", head], text=True
+          ).splitlines()
+          project_files = sorted(
+              path for path in project_files if path.endswith(".csproj")
+          )
+
+          def belongs_to_project(changed_path, project_path):
+              project_directory = os.path.dirname(project_path)
+              return (
+                  changed_path == project_path
+                  or (
+                      (project_directory and changed_path.startswith(project_directory + "/"))
+                      or (not project_directory and "/" not in changed_path)
+                  )
+              )
+
+          def read_version(revision, project_path):
+              try:
+                  raw = subprocess.check_output(
+                      ["git", "show", f"{revision}:{project_path}"],
+                      text=True,
+                      stderr=subprocess.DEVNULL
+                  )
+              except subprocess.CalledProcessError:
+                  return None
+
+              root = ET.fromstring(raw)
+              for element in root.iter():
+                  if (
+                      element.tag.rsplit("}", 1)[-1].lower() == "version"
+                      and element.text
+                      and element.text.strip()
+                  ):
+                      return element.text.strip()
+              return None
+
+          def is_test_project(project_path):
+              raw = subprocess.check_output(
+                  ["git", "show", f"{head}:{project_path}"], text=True
+              )
+              root = ET.fromstring(raw)
+              return any(
+                  element.tag.rsplit("}", 1)[-1].lower() == "istestproject"
+                  and (element.text or "").strip().lower() == "true"
+                  for element in root.iter()
+              )
+
+          projects = set()
+
+          for changed_path in changed:
+              matching_projects = [
+                  project_path
+                  for project_path in project_files
+                  if belongs_to_project(changed_path, project_path)
+              ]
+
+              if not matching_projects:
+                  continue
+
+              # Em projetos aninhados, associa o arquivo ao .csproj mais próximo.
+              project_path = max(
+                  matching_projects,
+                  key=lambda path: len(os.path.dirname(path))
+              )
+              if is_test_project(project_path):
+                  print(f"Projeto de teste ignorado: {project_path}")
+                  continue
+
+              head_version = read_version(head, project_path)
+              if not head_version:
+                  print(
+                      f"Projeto ignorado por não possuir <Version> preenchida na branch atual: "
+                      f"{project_path}"
+                  )
+                  continue
+
+              projects.add(project_path)
+
+
+          projects_result = json.dumps(sorted(projects))
+
+          print(f"Projetos .NET alterados: {projects_result}")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"projects={projects_result}\n")
+          PY
+
+  validar-versao-csproj:
+    name: Validar versão do projeto (${{ matrix.project }})
+    needs: identificar-projetos-dotnet-alterados
+    if: needs.identificar-projetos-dotnet-alterados.outputs.projects != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.identificar-projetos-dotnet-alterados.outputs.projects) }}
+    steps:
+      - name: Obter código e histórico
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Comparar versão do .csproj com a base da alteração
+        env:
+          PROJECT: ${{ matrix.project }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          import subprocess
+          import xml.etree.ElementTree as ET
+
+          project = os.environ["PROJECT"]
+          base = os.environ.get("BASE_SHA", "")
+          head = os.environ["HEAD_SHA"]
+
+          if not base or set(base) == {"0"}:
+              base = subprocess.check_output(
+                  ["git", "mktree"], input="", text=True
+              ).strip()
+
+          def read_version(revision):
+              try:
+                  raw = subprocess.check_output(
+                      ["git", "show", f"{revision}:{project}"],
+                      text=True,
+                      stderr=subprocess.DEVNULL
+                  )
+              except subprocess.CalledProcessError:
+                  return None
+
+              root = ET.fromstring(raw)
+              for element in root.iter():
+                  if (
+                      element.tag.rsplit("}", 1)[-1].lower() == "version"
+                      and element.text
+                      and element.text.strip()
+                  ):
+                      return element.text.strip()
+              return None
+
+          base_version = read_version(base)
+          head_version = read_version(head)
+
+          if not head_version:
+              raise SystemExit(
+                  f"{project} não possui <Version> preenchida na branch atual; "
+                  "o projeto deveria ter sido excluído da validação."
+              )
+
+          if not base_version:
+              print(
+                  f"{project}: não havia versão definida na branch base. "
+                  f"Versão atual: {head_version}. Nenhuma comparação anterior é necessária."
+              )
+              raise SystemExit(0)
+
+          if base_version == head_version:
+              raise SystemExit(
+                  f"{project}: a versão não foi alterada "
+                  f"(base: {base_version}; alteração: {head_version})."
+              )
+
+          print(f"Versão atualizada em {project}: {base_version} -> {head_version}")
+          PY
