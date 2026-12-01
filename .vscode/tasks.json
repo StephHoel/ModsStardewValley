@@ -5,61 +5,36 @@
       "label": "build ConfigureMachineSpeed (Release)",
       "type": "process",
       "command": "dotnet",
-      "args": [
-        "build",
-        "${workspaceFolder}/ConfigureMachineSpeed/ConfigureMachineSpeed.csproj",
-        "-c",
-        "Release"
-      ],
+      "args": ["build", "${workspaceFolder}/ConfigureMachineSpeed/ConfigureMachineSpeed.csproj", "-c", "Release"],
       "problemMatcher": "$msCompile",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared"
-      }
+      "group": {"kind": "build", "isDefault": true},
+      "presentation": {"reveal": "always", "panel": "shared"}
     },
     {
       "label": "build AddMoney (Release)",
       "type": "process",
       "command": "dotnet",
-      "args": [
-        "build",
-        "${workspaceFolder}/AddMoney/AddMoney.csproj",
-        "-c",
-        "Release"
-      ],
+      "args": ["build", "${workspaceFolder}/AddMoney/AddMoney.csproj", "-c", "Release"],
       "problemMatcher": "$msCompile",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared"
-      }
+      "group": {"kind": "build", "isDefault": true},
+      "presentation": {"reveal": "always", "panel": "shared"}
     },
     {
       "label": "build AutoWater (Release)",
       "type": "process",
       "command": "dotnet",
-      "args": [
-        "build",
-        "${workspaceFolder}/AutoWater/AutoWater.csproj",
-        "-c",
-        "Release"
-      ],
+      "args": ["build", "${workspaceFolder}/AutoWater/AutoWater.csproj", "-c", "Release"],
       "problemMatcher": "$msCompile",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared"
-      }
+      "group": {"kind": "build", "isDefault": true},
+      "presentation": {"reveal": "always", "panel": "shared"}
+    },
+    {
+      "label": "build VersionUpdater (Debug)",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/VersionUpdater/VersionUpdater.csproj", "-c", "Debug"],
+      "problemMatcher": "$msCompile",
+      "presentation": {"reveal": "always", "panel": "shared"}
     }
   ]
 }

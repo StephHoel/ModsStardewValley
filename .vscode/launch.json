@@ -38,13 +38,12 @@
         },
         {
             "name": "VersionUpdater (interativo)",
-            "type": "dotnet",
+            "type": "coreclr",
             "request": "launch",
-            "projectPath": "${workspaceFolder}\\VersionUpdater\\VersionUpdater.csproj",
-            "launchConfigurationId": "TargetFramework=;VersionUpdater",
-            "requireExactSource": false,
-            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "build VersionUpdater (Debug)",
+            "program": "${workspaceFolder}/VersionUpdater/bin/Debug/net6.0/VersionUpdater.dll",
             "args": ["--interactive"],
+            "cwd": "${workspaceFolder}",
             "console": "integratedTerminal"
         }
     ]
