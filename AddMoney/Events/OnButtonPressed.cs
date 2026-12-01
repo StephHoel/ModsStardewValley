@@ -11,20 +11,52 @@ public class OnButtonPressed(Func<ModConfig> getConfig, IMonitor monitor)
     /// <param name="e">The event data.</param>
     public void Main(object? sender, ButtonPressedEventArgs e)
     {
-        if (!Context.IsWorldReady)
-            return;
-
         var config = getConfig();
+        var result = MoneyAdditionEventProcessor.Process(
+            isWorldReady: Context.IsWorldReady,
+            isConfiguredButton: e.Button == config.ButtonToAddMoney,
+            requestedAmount: config.GoldToAdd,
+            getCurrentBalance: () => Game1.player?.Money
+        );
 
-        if (e.Button != config.ButtonToAddMoney)
+        if (!result.ShouldHandle)
             return;
 
-        var gold = config.GoldToAdd;
+        var operation = result.Operation!.Value;
 
-        Game1.player.Money += gold;
+        switch (operation.Status)
+        {
+            case MoneyAdditionStatus.PlayerUnavailable:
+                monitor.Log("The player is unavailable. The balance was not changed.", LogLevel.Warn);
+                Game1.addHUDMessage(new HUDMessage(I18n.PlayerUnavailable(), HUDMessage.error_type));
+                return;
 
-        Game1.addHUDMessage(new HUDMessage($"{gold}{I18n.Message()}", 2));
+            case MoneyAdditionStatus.InvalidAmount:
+                monitor.Log($"Invalid GoldToAdd value ({config.GoldToAdd}). The player's balance was not changed.", LogLevel.Warn);
+                Game1.addHUDMessage(new HUDMessage(I18n.InvalidAmount(), HUDMessage.error_type));
+                return;
 
-        monitor.Log($"{Game1.player.Name} added {gold}G.", LogLevel.Debug);
+            case MoneyAdditionStatus.BalanceLimitReached:
+                monitor.Log($"{Game1.player!.Name}'s balance is already at the supported limit.", LogLevel.Warn);
+                Game1.addHUDMessage(new HUDMessage(I18n.BalanceLimitReached(), HUDMessage.error_type));
+                return;
+
+            case MoneyAdditionStatus.Added:
+                Game1.player!.Money = operation.NewBalance!.Value;
+                Game1.addHUDMessage(new HUDMessage($"{operation.AmountAdded}{I18n.Message()}", 2));
+
+                if (operation.AmountAdded < config.GoldToAdd)
+                {
+                    monitor.Log($"The requested addition ({config.GoldToAdd}G) exceeded the remaining balance capacity. Added {operation.AmountAdded}G instead.", LogLevel.Info);
+                }
+                else
+                {
+                    monitor.Log($"{Game1.player.Name} added {operation.AmountAdded}G.", LogLevel.Debug);
+                }
+                return;
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(operation.Status), operation.Status, "Unknown money addition result.");
+        }
     }
 }
