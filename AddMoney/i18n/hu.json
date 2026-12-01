@@ -2,5 +2,8 @@
   "message": "g hozzáadva!",
   "ConfigTitleGeneralOptions": "Pénz hozzáadása beállítások",
   "ConfigButtonAddToMoneyKeyName": "Gomb pénz hozzáadásához",
-  "ConfigGoldAddName": "Mennyi aranyat adjunk hozzá?"
+  "ConfigGoldToAddName": "Hozzáadandó arany mennyisége",
+  "InvalidAmount": "A beállított összegnek nullánál nagyobbnak kell lennie. Nem történt pénzhozzáadás.",
+  "BalanceLimitReached": "A pénztárcád elérte a támogatott maximális egyenleget. Nem történt pénzhozzáadás.",
+  "PlayerUnavailable": "A játékos nem érhető el. Nem történt pénzhozzáadás."
 }

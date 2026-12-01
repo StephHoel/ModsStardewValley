@@ -2,5 +2,8 @@
   "message": "g aggiunto!",
   "ConfigTitleGeneralOptions": "Configura Aggiungi Denaro",
   "ConfigButtonAddToMoneyKeyName": "Tasto per aggiungere denaro",
-  "ConfigGoldAddName": "Quanta oro aggiungere"
+  "ConfigGoldToAddName": "Quantità di oro da aggiungere",
+  "InvalidAmount": "L'importo configurato deve essere maggiore di zero. Non è stato aggiunto denaro.",
+  "BalanceLimitReached": "Il tuo portafoglio ha raggiunto il saldo massimo supportato. Non è stato aggiunto denaro.",
+  "PlayerUnavailable": "Il giocatore non è disponibile. Non è stato aggiunto denaro."
 }

@@ -16,8 +16,15 @@ public class ModEntry : Mod
         I18n.Init(helper.Translation);
         FileUtils.RemoveObsoleteFiles(helper, Monitor);
 
-        Config = ConfigUtils.Normalize(helper.ReadConfig<ModConfig>());
-        helper.WriteConfig(Config);
+        Config = ConfigLoader.Load(
+            readConfig: () => ConfigUtils.Normalize(helper.ReadConfig<ModConfig>()),
+            createDefault: () => new ModConfig(),
+            writeConfig: config => helper.WriteConfig(config),
+            onReadError: ex => Monitor.Log(
+                $"The configuration file is invalid or couldn't be read. Default settings were restored. Details: {ex.Message}",
+                LogLevel.Error
+            )
+        );
 
         var onGameLaunched = new OnGameLaunched(
             helper: helper,

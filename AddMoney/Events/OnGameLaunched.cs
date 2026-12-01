@@ -47,7 +47,7 @@ public class OnGameLaunched(
 
         configMenu.AddNumberOption(
             mod: manifest,
-            name: I18n.ConfigGoldAddName,
+            name: I18n.ConfigGoldToAddName,
             getValue: () => getConfig().GoldToAdd,
             setValue: value =>
             {

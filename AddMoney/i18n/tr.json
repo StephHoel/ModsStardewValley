@@ -2,5 +2,8 @@
   "message": "g eklendi!",
   "ConfigTitleGeneralOptions": "Para Ekleme Ayarları",
   "ConfigButtonAddToMoneyKeyName": "Para ekleme tuşu",
-  "ConfigGoldAddName": "Ne kadar altın eklensin?"
+  "ConfigGoldToAddName": "Eklenecek altın miktarı",
+  "InvalidAmount": "Belirtilen miktar sıfırdan büyük olmalıdır. Para eklenmedi.",
+  "BalanceLimitReached": "Cüzdanınız desteklenen en yüksek bakiyeye ulaştı. Para eklenmedi.",
+  "PlayerUnavailable": "Oyuncu kullanılamıyor. Para eklenmedi."
 }

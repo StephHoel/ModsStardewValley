@@ -1,0 +1,107 @@
+using StephHoel.AddMoney;
+using Xunit;
+
+namespace AddMoney.Tests;
+
+public class MoneyAdditionEventProcessorTests
+{
+    [Fact]
+    public void Process_DoesNotHandleEvent_WhenWorldIsNotReady()
+    {
+        var balanceRead = false;
+
+        var result = MoneyAdditionEventProcessor.Process(
+            isWorldReady: false,
+            isConfiguredButton: true,
+            requestedAmount: 100,
+            getCurrentBalance: () =>
+            {
+                balanceRead = true;
+                return 500;
+            }
+        );
+
+        Assert.False(result.ShouldHandle);
+        Assert.Null(result.Operation);
+        Assert.False(balanceRead);
+    }
+
+    [Fact]
+    public void Process_DoesNotHandleEvent_WhenButtonDoesNotMatch()
+    {
+        var balanceRead = false;
+
+        var result = MoneyAdditionEventProcessor.Process(
+            isWorldReady: true,
+            isConfiguredButton: false,
+            requestedAmount: 100,
+            getCurrentBalance: () =>
+            {
+                balanceRead = true;
+                return 500;
+            }
+        );
+
+        Assert.False(result.ShouldHandle);
+        Assert.Null(result.Operation);
+        Assert.False(balanceRead);
+    }
+
+    [Fact]
+    public void Process_ReturnsBalanceOperation_WhenWorldAndButtonAreValid()
+    {
+        var balanceReads = 0;
+
+        var result = MoneyAdditionEventProcessor.Process(
+            isWorldReady: true,
+            isConfiguredButton: true,
+            requestedAmount: 250,
+            getCurrentBalance: () =>
+            {
+                balanceReads++;
+                return 500;
+            }
+        );
+
+        Assert.True(result.ShouldHandle);
+        Assert.NotNull(result.Operation);
+        Assert.Equal(MoneyAdditionStatus.Added, result.Operation.Value.Status);
+        Assert.Equal(750, result.Operation.Value.NewBalance);
+        Assert.Equal(250, result.Operation.Value.AmountAdded);
+        Assert.Equal(1, balanceReads);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-10)]
+    public void Process_ReportsInvalidAmount_WithoutChangingBalance(int requestedAmount)
+    {
+        var result = MoneyAdditionEventProcessor.Process(
+            isWorldReady: true,
+            isConfiguredButton: true,
+            requestedAmount: requestedAmount,
+            getCurrentBalance: () => 500
+        );
+
+        Assert.True(result.ShouldHandle);
+        Assert.Equal(MoneyAdditionStatus.InvalidAmount, result.Operation!.Value.Status);
+        Assert.Equal(500, result.Operation.Value.NewBalance);
+        Assert.Equal(0, result.Operation.Value.AmountAdded);
+    }
+
+    [Fact]
+    public void Process_ReportsPlayerUnavailable_WhenBalanceCannotBeRead()
+    {
+        var result = MoneyAdditionEventProcessor.Process(
+            isWorldReady: true,
+            isConfiguredButton: true,
+            requestedAmount: 100,
+            getCurrentBalance: () => null
+        );
+
+        Assert.True(result.ShouldHandle);
+        Assert.Equal(MoneyAdditionStatus.PlayerUnavailable, result.Operation!.Value.Status);
+        Assert.Null(result.Operation.Value.NewBalance);
+        Assert.Equal(0, result.Operation.Value.AmountAdded);
+    }
+}
