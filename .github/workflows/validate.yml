@@ -86,6 +86,9 @@ jobs:
               print(f"Manifesto válido: {path}")
           PY
 
+      - name: Executar testes da ferramenta de atualização de versão
+        run: dotnet test VersionUpdater.Tests/VersionUpdater.Tests.csproj --configuration Release
+
       - name: Restaurar ferramenta de resumo de traduções
         run: dotnet restore TranslationSummary/TranslationSummary.csproj
 
