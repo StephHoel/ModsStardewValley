@@ -16,5 +16,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../AutoWater/ToggleInput.cs" Link="ToggleInput.cs" />
+    <Compile Include="../../AutoWater/LocationSelection.cs" Link="LocationSelection.cs" />
   </ItemGroup>
 </Project>

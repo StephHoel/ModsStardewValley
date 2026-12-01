@@ -59,12 +59,29 @@ public class ModEntry : Mod
         Monitor.Log($"AutoWater {(Config.IsActive ? "enabled" : "disabled")} using {e.Button}.", LogLevel.Debug);
     }
 
-    private static void WaterAllLocations()
+    private void WaterAllLocations()
     {
-        foreach (var location in Game1.locations)
+        // Include building interiors exposed by the shared helper and process
+        // each location instance only once, even if it appears in both collections.
+        foreach (var location in LocationSelection.GetUniqueLocations(Locations.GetLocations()))
         {
-            WaterGardenPots(location);
-            WaterHoeDirts(location);
+            try
+            {
+                WaterGardenPots(location);
+            }
+            catch (Exception ex)
+            {
+                Monitor.Log($"Skipped garden pots in location '{location.NameOrUniqueName}': {ex}", LogLevel.Warn);
+            }
+
+            try
+            {
+                WaterHoeDirts(location);
+            }
+            catch (Exception ex)
+            {
+                Monitor.Log($"Skipped hoed dirt in location '{location.NameOrUniqueName}': {ex}", LogLevel.Warn);
+            }
         }
     }
 
