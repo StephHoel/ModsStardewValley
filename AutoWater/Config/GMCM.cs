@@ -4,7 +4,11 @@ namespace StephHoel.AutoWater.Config;
 
 public static class GMCM
 {
-    public static void Register(IModHelper helper, IManifest manifest, ModConfig config)
+    public static void Register(
+        IModHelper helper,
+        IManifest manifest,
+        Func<ModConfig> getConfig,
+        Action<ModConfig> setConfig)
     {
         var configMenu = helper.ModRegistry.GetApi<IGenericModConfigMenuApi>("spacechase0.GenericModConfigMenu");
         if (configMenu is null) return;
@@ -13,12 +17,10 @@ public static class GMCM
             mod: manifest,
             reset: () =>
             {
-                var defaults = new ModConfig();
-                config.Toggle = defaults.Toggle;
-                config.IsActive = defaults.IsActive;
-                helper.WriteConfig(config);
+                setConfig(new ModConfig());
+                helper.WriteConfig(getConfig());
             },
-            save: () => helper.WriteConfig(config)
+            save: () => helper.WriteConfig(getConfig())
         );
 
         configMenu.AddSectionTitle(
@@ -29,15 +31,25 @@ public static class GMCM
         configMenu.AddKeybind(
             mod: manifest,
             name: I18n.ConfigButton,
-            getValue: () => config.Toggle,
-            setValue: value => config.Toggle = value
+            getValue: () => getConfig().Toggle,
+            setValue: value =>
+            {
+                var config = getConfig();
+                config.Toggle = value;
+                setConfig(config);
+            }
         );
 
         configMenu.AddBoolOption(
             mod: manifest,
             name: I18n.ConfigToggle,
-            getValue: () => config.IsActive,
-            setValue: value => config.IsActive = value
+            getValue: () => getConfig().IsActive,
+            setValue: value =>
+            {
+                var config = getConfig();
+                config.IsActive = value;
+                setConfig(config);
+            }
         );
     }
 }
