@@ -83,6 +83,7 @@ jobs:
               packages.append({
                   "path": path,
                   "mod": mod,
+                  "version": version,
                   **mods[mod],
               })
 
@@ -114,39 +115,6 @@ jobs:
       - name: Obter código
         uses: actions/checkout@v4
 
-      - name: Ler versão do pacote
-        id: metadata
-        env:
-          PACKAGE_PATH: ${{ matrix.package.path }}
-        run: |
-          python - <<'PY'
-          import json
-          import os
-          import zipfile
-
-          package_path = os.environ["PACKAGE_PATH"]
-
-          with zipfile.ZipFile(package_path) as archive:
-              manifest_name = next(
-                  (name for name in archive.namelist()
-                   if name.lower() == "manifest.json"),
-                  None,
-              )
-              if manifest_name is None:
-                  raise SystemExit(f"manifest.json não encontrado em {package_path}")
-
-              manifest = json.loads(archive.read(manifest_name))
-
-          version = manifest.get("Version")
-          if not isinstance(version, str) or not version.strip():
-              raise SystemExit(f"Versão inválida no manifest.json de {package_path}")
-
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"version={version.strip()}\n")
-
-          print(f"Versão do pacote: {version}")
-          PY
-
       - name: Publicar no Nexus Mods
         uses: Nexus-Mods/upload-action@main
         with:
@@ -154,8 +122,8 @@ jobs:
           file_id: ${{ matrix.package.file_id }}
           mod_id: ${{ matrix.package.mod_id }}
           filename: ${{ matrix.package.path }}
-          display_name: ${{ matrix.package.mod }} v${{ steps.metadata.outputs.version }}
-          version: ${{ steps.metadata.outputs.version }}
+          display_name: ${{ matrix.package.mod }} v${{ matrix.package.version }}
+          version: ${{ matrix.package.version }}
           changelog: "Pacote atualizado automaticamente a partir da main."
           update_mod_version: true
           primary_mod_manager_download: true
