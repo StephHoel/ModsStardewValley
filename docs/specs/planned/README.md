@@ -4,7 +4,7 @@ As especificações são propostas para revisão, não instruções para impleme
 
 | Spec | Mod / área | Prioridade | Foco | Situação |
 | --- | --- | ---: | --- | --- |
-| [009](009-machinespeed-state-and-patch-isolation.md) | Configure Machine Speed | P1 | Isolamento de estado dos patches Harmony | Planejada |
+| [009](009-machinespeed-state-and-patch-isolation.md) | Configure Machine Speed | P1 | Isolamento de estado dos patches Harmony | Em validação |
 | [010](010-machinespeed-processing-rules.md) | Configure Machine Speed | P1 | Regras e exceções de processamento | Planejada |
 | [011](011-utils-location-api-compatibility.md) | Utils | P1 | API pública de localidades | Planejada |
 | [012](012-build-portability-and-ci.md) | Solução / CI | P1 | Compilação portátil e pipeline | Planejada |

@@ -2,13 +2,17 @@
 
 All notable changes to Configure Machine Speed are documented in this file.
 
-## [Unreleased]
+## 2.1.4
 
 ### Changed
-- Replaced the Cask collection patch's object-reference snapshot with an immutable, per-invocation state snapshot containing only the values required to detect a completed collection transition.
-- Made Harmony patch registration thread-safe and idempotent.
+
+- Replaced the Cask collection patch's shared static state with an immutable snapshot scoped to each Harmony invocation through `__state`.
+- Preserved the original collection transition by checking both readiness and held-object presence before and after the action.
+- Made Harmony patch registration synchronized and idempotent.
 - Added rollback of partially applied patches when Harmony registration fails, with mod-specific success and failure logs.
 
 ### Tests
-- Added isolated unit tests for interleaved Cask calls, independent machine state, non-Cask calls, and collection transition preconditions.
-- In-game integration checks are still required to verify Cask collection behavior and compatibility with other Harmony patches under the supported Stardew Valley and SMAPI versions.
+
+- Added isolated unit tests for interleaved Cask calls, independent machine state, and non-Cask calls.
+- Covered all 16 combinations of the previous and current Cask readiness and held-object states.
+- In-game integration checks remain required to verify Cask collection behavior and compatibility with other Harmony patches under the supported Stardew Valley and SMAPI versions.
