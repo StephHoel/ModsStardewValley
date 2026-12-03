@@ -8,7 +8,7 @@ As especificações são propostas para revisão, não instruções para impleme
 | [012](012-build-portability-and-ci.md) | Solução / CI | P1 | Compilação portátil e pipeline | Planejada |
 | [014](014-quality-automation-and-regression-tests.md) | Todos os mods | P1 | Infraestrutura de testes | Planejada |
 | [017](017-addmoney-text-input-guard.md) | AddMoney | P1 | Não acionar atalho durante digitação | Planejada (WIP em Stash) |
-| [018](018-machinespeed-machine-coverage.md) | Configure Machine Speed | P1 | Cobertura e ciclos especiais de máquinas | Planejada |
+| [018](018-machinespeed-machine-coverage.md) | Configure Machine Speed | P1 | Cobertura, cálculo de tempo e ciclos especiais | Planejada |
 | [002](002-addmoney-config-and-nexus-consistency.md) | AddMoney | P2 | Valor padrão e descrição publicada | Planejada |
 | [006](006-autowater-compatibility-metadata.md) | AutoWater | P2 | Metadados de compatibilidade com SMAPI | Planejada |
 | [007](007-machinespeed-gmcm-lifecycle.md) | Configure Machine Speed | P2 | Ciclo de vida do registro no GMCM | Planejada |
