@@ -41,6 +41,14 @@ public static class MachineList
             || IsIncubatorMachine(machineId);
     }
 
+    public static bool IsTimerInitializedByDropIn(this string? machineId)
+        => machineId is not null
+            && machineId.Equals("(BC)211", StringComparison.OrdinalIgnoreCase);
+
+    public static bool IsCrystalarium(this string? machineId)
+        => machineId is not null
+            && machineId.Equals("(BC)21", StringComparison.OrdinalIgnoreCase);
+
     public static bool IsOutputCollectedMachine(this string? machineId)
         => machineId is not null && (
             machineId.Equals("(BC)154", StringComparison.OrdinalIgnoreCase)
