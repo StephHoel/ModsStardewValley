@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Obter código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -102,7 +102,7 @@ jobs:
       projects: ${{ steps.detect.outputs.projects }}
     steps:
       - name: Obter histórico completo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Identificar projetos a partir dos arquivos alterados
@@ -226,7 +226,7 @@ jobs:
         project: ${{ fromJSON(needs.identificar-projetos-dotnet-alterados.outputs.projects) }}
     steps:
       - name: Obter código e histórico
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Comparar versão do .csproj com a base da alteração
