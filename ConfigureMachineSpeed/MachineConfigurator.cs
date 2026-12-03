@@ -31,7 +31,11 @@ public static class MachineConfigurator
         }
     }
 
-    public static void ConfigureOneMachine(this Object obj, ModConfig config, IMonitor monitor)
+    public static void ConfigureOneMachine(
+        this Object obj,
+        ModConfig config,
+        IMonitor monitor,
+        bool forceConfiguredTimeWhenTimerMissing = false)
     {
         if (!Context.IsMainPlayer) return;
 
@@ -42,7 +46,7 @@ public static class MachineConfigurator
         if (!TryGetConfig(cfgById, cfgByLegacyName, obj, out var cfg))
             return;
 
-        obj.ConfigureMachine(cfg);
+        obj.ConfigureMachine(cfg, forceConfiguredTimeWhenTimerMissing);
     }
     #endregion Public Methods
 
@@ -75,11 +79,25 @@ public static class MachineConfigurator
         return false;
     }
 
-    private static void ConfigureMachine(this Object obj, MachineConfig cfg)
+    private static void ConfigureMachine(
+        this Object obj,
+        MachineConfig cfg,
+        bool forceConfiguredTimeWhenTimerMissing = false)
     {
         if (obj.MinutesUntilReady <= 1)
         {
             obj.ResetMachine();
+
+            if (!forceConfiguredTimeWhenTimerMissing || obj is Cask)
+                return;
+
+            // Some machines (notably the Wood Chipper) accept an item before vanilla
+            // initializes MinutesUntilReady. The successful drop-in is the signal that
+            // a new cycle has started, so use the configured duration instead of waiting
+            // for the next TimeChanged event.
+            int fallbackTarget = cfg.CalculateTarget(cfg.Time);
+            obj.modData[Constants.AppliedKey] = fallbackTarget.ToString();
+            obj.MinutesUntilReady = fallbackTarget;
             return;
         }
 
@@ -94,11 +112,6 @@ public static class MachineConfigurator
         if (obj.ProcessCask(target)) return;
 
         obj.MinutesUntilReady = target;
-
-        // if (obj.BaseName.IsIncubatorMachine()) // TODO pensar nessa lógica à parte
-        // {
-        //     obj.DayUpdate();
-        // }
     }
 
     private static bool IsMachineReady(Object obj, int target)

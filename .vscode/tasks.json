@@ -35,6 +35,14 @@
       "args": ["build", "${workspaceFolder}/VersionUpdater/VersionUpdater.csproj", "-c", "Debug"],
       "problemMatcher": "$msCompile",
       "presentation": {"reveal": "always", "panel": "shared"}
+    },
+    {
+      "label": "build TranslationSummary (Debug)",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/TranslationSummary/TranslationSummary.csproj", "-c", "Debug"],
+      "problemMatcher": "$msCompile",
+      "presentation": {"reveal": "always", "panel": "shared"}
     }
   ]
 }

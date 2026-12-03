@@ -1,6 +1,7 @@
 using HarmonyLib;
 using StardewValley.Extensions;
 using StardewValley.Objects;
+using StephHoel.ConfigureMachineSpeed.Config;
 using Object = StardewValley.Object;
 
 namespace StephHoel.ConfigureMachineSpeed.Patches;
@@ -28,16 +29,24 @@ public static class MachineCollectPatch
             cask.ResetMachine();
         }
 
-        if (!IsDropIn(__instance, __result))
+        if (!__result)
+            return;
+
+        // Worm Bins and bait makers start a new cycle when their output is collected.
+        if (__instance.QualifiedItemId.IsOutputCollectedMachine())
+        {
+            __instance.ConfigureOneMachine(
+                ModEntry.Instance!.Helper.ReadConfig<ModConfig>(),
+                ModEntry.Instance.Monitor,
+                forceConfiguredTimeWhenTimerMissing: true);
+            return;
+        }
+
+        if (__instance.MinutesUntilReady <= 1)
             return;
 
         if (__instance.IsCrystalarium())
             __instance.ConfigureOneMachine(ModEntry.Instance!.Helper.ReadConfig<ModConfig>(), ModEntry.Instance.Monitor);
-    }
-
-    private static bool IsDropIn(Object __instance, bool __result)
-    {
-        return !__result || __instance.bigCraftable.Value || __instance.heldObject.Value is not null;
     }
 
     private static bool IsCrystalarium(this Object machine)
