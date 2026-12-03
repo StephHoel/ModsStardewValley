@@ -33,4 +33,4 @@ All notable changes to Configure Machine Speed are documented in this file.
 - Added isolated unit tests for interleaved Cask calls, independent machine state, and non-Cask calls.
 - Covered all 16 combinations of the previous and current Cask readiness and held-object states.
 - Added regression coverage confirming Bait Maker is configurable while existing special-machine exclusions remain excluded.
-- In-game integration checks remain required to verify Cask collection behavior and compatibility with other Harmony patches under the supported Stardew Valley and SMAPI versions.
+- Completed manual in-game validation of the Cask collection behavior and the affected machine-processing scenarios.
