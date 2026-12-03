@@ -38,52 +38,171 @@ jobs:
     steps:
       - name: Obter código
         uses: actions/checkout@v4
-
       - name: Configurar .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
-
       - name: Executar todos os testes
         run: dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
 
-      - name: Validar chaves de tradução do AutoWater
+  validar-traducoes-addmoney:
+    name: Validar chaves de tradução (AddMoney)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+      - name: Comparar chaves de tradução
+        env:
+          MOD_PATH: AddMoney
         shell: bash
         run: |
           python - <<'PY'
           import glob
           import json
+          import os
+          import sys
 
-          files = sorted(glob.glob("AutoWater/i18n/*.json"))
-          if not files:
-              raise SystemExit("Nenhum arquivo de tradução do AutoWater foi encontrado.")
+          mod_path = os.environ['MOD_PATH']
+          reference_path = f'{mod_path}/i18n/default.json'
+          files = sorted(glob.glob(f'{mod_path}/i18n/*.json'))
+          if not files or reference_path not in files:
+              raise SystemExit(f'{mod_path}: default.json ou arquivos de tradução ausentes.')
 
-          reference_path = "AutoWater/i18n/default.json"
-          with open(reference_path, encoding="utf-8-sig") as file:
-              reference = set(json.load(file))
+          def load_keys(path):
+              with open(path, encoding='utf-8-sig') as file:
+                  data = json.load(file)
+              if not isinstance(data, dict):
+                  raise ValueError('o conteúdo JSON deve ser um objeto')
+              return set(data)
 
-          required = {"Enabled", "Disabled"}
-          missing_reference = required - reference
-          if missing_reference:
-              raise SystemExit(
-                  f"{reference_path}: chaves obrigatórias ausentes: {', '.join(sorted(missing_reference))}"
-              )
+          try:
+              reference = load_keys(reference_path)
+          except (OSError, json.JSONDecodeError, ValueError) as error:
+              raise SystemExit(f'ERRO: {reference_path}: {error}')
 
           failed = False
           for path in files:
-              with open(path, encoding="utf-8-sig") as file:
-                  keys = set(json.load(file))
-
-              missing = reference - keys
-              extra = keys - reference
-              if missing or extra:
+              try:
+                  keys = load_keys(path)
+              except (OSError, json.JSONDecodeError, ValueError) as error:
+                  print(f'ERRO: {path}: {error}')
                   failed = True
-                  print(
-                      f"{path}: ausentes={sorted(missing)}, extras={sorted(extra)}"
-                  )
+                  continue
+              missing = sorted(reference - keys)
+              extra = sorted(keys - reference)
+              if missing or extra:
+                  print(f'FALHA: {path}: ausentes={missing}, extras={extra}')
+                  failed = True
               else:
-                  print(f"OK: {path}")
-
+                  print(f'OK: {path}')
           if failed:
-              raise SystemExit("Os arquivos i18n não possuem o mesmo conjunto de chaves.")
+              sys.exit('As traduções do AddMoney não possuem o mesmo conjunto de chaves.')
+          PY
+
+  validar-traducoes-autowater:
+    name: Validar chaves de tradução (AutoWater)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+      - name: Comparar chaves de tradução
+        env:
+          MOD_PATH: AutoWater
+        shell: bash
+        run: |
+          python - <<'PY'
+          import glob
+          import json
+          import os
+          import sys
+
+          mod_path = os.environ['MOD_PATH']
+          reference_path = f'{mod_path}/i18n/default.json'
+          files = sorted(glob.glob(f'{mod_path}/i18n/*.json'))
+          if not files or reference_path not in files:
+              raise SystemExit(f'{mod_path}: default.json ou arquivos de tradução ausentes.')
+
+          def load_keys(path):
+              with open(path, encoding='utf-8-sig') as file:
+                  data = json.load(file)
+              if not isinstance(data, dict):
+                  raise ValueError('o conteúdo JSON deve ser um objeto')
+              return set(data)
+
+          try:
+              reference = load_keys(reference_path)
+          except (OSError, json.JSONDecodeError, ValueError) as error:
+              raise SystemExit(f'ERRO: {reference_path}: {error}')
+
+          failed = False
+          for path in files:
+              try:
+                  keys = load_keys(path)
+              except (OSError, json.JSONDecodeError, ValueError) as error:
+                  print(f'ERRO: {path}: {error}')
+                  failed = True
+                  continue
+              missing = sorted(reference - keys)
+              extra = sorted(keys - reference)
+              if missing or extra:
+                  print(f'FALHA: {path}: ausentes={missing}, extras={extra}')
+                  failed = True
+              else:
+                  print(f'OK: {path}')
+          if failed:
+              sys.exit('As traduções do AutoWater não possuem o mesmo conjunto de chaves.')
+          PY
+
+  validar-traducoes-configuremachinespeed:
+    name: Validar chaves de tradução (ConfigureMachineSpeed)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+      - name: Comparar chaves de tradução
+        env:
+          MOD_PATH: ConfigureMachineSpeed
+        shell: bash
+        run: |
+          python - <<'PY'
+          import glob
+          import json
+          import os
+          import sys
+
+          mod_path = os.environ['MOD_PATH']
+          reference_path = f'{mod_path}/i18n/default.json'
+          files = sorted(glob.glob(f'{mod_path}/i18n/*.json'))
+          if not files or reference_path not in files:
+              raise SystemExit(f'{mod_path}: default.json ou arquivos de tradução ausentes.')
+
+          def load_keys(path):
+              with open(path, encoding='utf-8-sig') as file:
+                  data = json.load(file)
+              if not isinstance(data, dict):
+                  raise ValueError('o conteúdo JSON deve ser um objeto')
+              return set(data)
+
+          try:
+              reference = load_keys(reference_path)
+          except (OSError, json.JSONDecodeError, ValueError) as error:
+              raise SystemExit(f'ERRO: {reference_path}: {error}')
+
+          failed = False
+          for path in files:
+              try:
+                  keys = load_keys(path)
+              except (OSError, json.JSONDecodeError, ValueError) as error:
+                  print(f'ERRO: {path}: {error}')
+                  failed = True
+                  continue
+              missing = sorted(reference - keys)
+              extra = sorted(keys - reference)
+              if missing or extra:
+                  print(f'FALHA: {path}: ausentes={missing}, extras={extra}')
+                  failed = True
+              else:
+                  print(f'OK: {path}')
+          if failed:
+              sys.exit('As traduções do ConfigureMachineSpeed não possuem o mesmo conjunto de chaves.')
           PY

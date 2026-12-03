@@ -1,7 +1,7 @@
 using Xunit;
 using StephHoel.AddMoney;
 
-namespace AddMoney.Tests;
+namespace ModsStardewValley.Tests.AddMoney;
 
 public class MoneyAdditionCalculatorTests
 {

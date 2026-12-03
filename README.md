@@ -34,6 +34,20 @@ Russian    | [✓](AddMoney/i18n/ru.json) | [✓](AutoWater/i18n/ru.json) | [✓
 Spanish    | [✓](AddMoney/i18n/es.json) | [✓](AutoWater/i18n/es.json) | [✓](ConfigureMachineSpeed/i18n/es.json)
 Turkish    | [✓](AddMoney/i18n/tr.json) | [✓](AutoWater/i18n/tr.json) | [✓](ConfigureMachineSpeed/i18n/tr.json)
 
+## Development and validation
+
+The solution uses Central Package Management through `Directory.Packages.props`. Test projects are consolidated under `tests/` into a single .NET 6 test project.
+
+Run the automated test suite from the repository root:
+
+```bash
+dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
+```
+
+The `.github/workflows/tests.yml` workflow runs the consolidated test suite and validates translation-key parity independently for AddMoney, AutoWater, and ConfigureMachineSpeed. Each mod's `i18n/default.json` is the reference: every other JSON file must contain exactly the same keys. Missing keys, extra keys, missing reference files, and invalid JSON fail the corresponding job.
+
+The `.github/workflows/validate.yml` workflow performs repository-level checks, including project XML, JSON and mod manifests, and building the TranslationSummary tool. It also validates version changes for affected .NET projects.
+
 ## Dev
 
 * [Steph Hoel](https://github.com/stephhoel)
@@ -109,8 +123,12 @@ dotnet run --project VersionUpdater -- --project AddMoney --type specific --vers
 
 Os tipos aceitos são `patch`, `minor`, `major` e `specific` (também aceita `especifico`). A versão específica deve seguir o formato `MAJOR.MINOR.PATCH`. A descoberta dos projetos é automática, considerando diretórios que possuem `manifest.json` e um arquivo `.csproj` com o mesmo nome do diretório.
 
-### Testes
+### Tests
+
+The tests for AddMoney, AutoWater, ConfigureMachineSpeed, and VersionUpdater are maintained in one project:
 
 ```bash
-dotnet test VersionUpdater.Tests/VersionUpdater.Tests.csproj
+dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
 ```
+
+The project targets .NET 6. Package versions are managed centrally in `Directory.Packages.props`.

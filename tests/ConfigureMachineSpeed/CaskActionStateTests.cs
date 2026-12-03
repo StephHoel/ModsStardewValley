@@ -1,7 +1,7 @@
 using StephHoel.ConfigureMachineSpeed.Patches;
 using Xunit;
 
-namespace StephHoel.ConfigureMachineSpeed.Tests;
+namespace ModsStardewValley.Tests.ConfigureMachineSpeed;
 
 public class CaskActionStateTests
 {
