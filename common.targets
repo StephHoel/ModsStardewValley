@@ -1,9 +1,9 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <PropertyGroup>
-    <LangVersion>latest</LangVersion>
+    <PropertyGroup>
+        <LangVersion>latest</LangVersion>
 
-    <ModZipPath>$(MSBuildThisFileDirectory)_releases</ModZipPath>
+        <ModZipPath>$(MSBuildThisFileDirectory)_releases</ModZipPath>
 
-    <EnableModDeploy>true</EnableModDeploy>
-  </PropertyGroup>
+        <EnableModDeploy>true</EnableModDeploy>
+    </PropertyGroup>
 </Project>

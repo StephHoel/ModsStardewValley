@@ -1,25 +1,39 @@
-name: Testes do AutoWater
+name: Testes automatizados
 
 on:
   pull_request:
     branches: [main]
     paths:
+      - "AddMoney/**"
       - "AutoWater/**"
-      - "tests/AutoWater.Tests/**"
-      - ".github/workflows/test-autowater.yml"
+      - "ConfigureMachineSpeed/**"
+      - "VersionUpdater/**"
+      - "tests/**"
+      - "Directory.Packages.props"
+      - "ModsStardewValley.sln"
+      - ".github/workflows/tests.yml"
   push:
     branches: [main]
     paths:
+      - "AddMoney/**"
       - "AutoWater/**"
-      - "tests/AutoWater.Tests/**"
-      - ".github/workflows/test-autowater.yml"
+      - "ConfigureMachineSpeed/**"
+      - "VersionUpdater/**"
+      - "tests/**"
+      - "Directory.Packages.props"
+      - "ModsStardewValley.sln"
+      - ".github/workflows/tests.yml"
 
 permissions:
   contents: read
 
+concurrency:
+  group: testes-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   testes:
-    name: Testes de alternância e traduções
+    name: Suíte consolidada (.NET 6)
     runs-on: ubuntu-latest
     steps:
       - name: Obter código
@@ -30,10 +44,10 @@ jobs:
         with:
           dotnet-version: 6.0.x
 
-      - name: Executar testes unitários
-        run: dotnet test tests/AutoWater.Tests/AutoWater.Tests.csproj --configuration Release
+      - name: Executar todos os testes
+        run: dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
 
-      - name: Validar chaves de tradução
+      - name: Validar chaves de tradução do AutoWater
         shell: bash
         run: |
           python - <<'PY'

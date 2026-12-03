@@ -1,0 +1,89 @@
+name: Testes automatizados
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "AddMoney/**"
+      - "AutoWater/**"
+      - "ConfigureMachineSpeed/**"
+      - "VersionUpdater/**"
+      - "tests/**"
+      - "Directory.Packages.props"
+      - "ModsStardewValley.sln"
+      - ".github/workflows/tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "AddMoney/**"
+      - "AutoWater/**"
+      - "ConfigureMachineSpeed/**"
+      - "VersionUpdater/**"
+      - "tests/**"
+      - "Directory.Packages.props"
+      - "ModsStardewValley.sln"
+      - ".github/workflows/tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Suíte consolidada (.NET 6)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Executar todos os testes
+        run: dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
+
+      - name: Validar chaves de tradução do AutoWater
+        shell: bash
+        run: |
+          python - <<'PY'
+          import glob
+          import json
+
+          files = sorted(glob.glob("AutoWater/i18n/*.json"))
+          if not files:
+              raise SystemExit("Nenhum arquivo de tradução do AutoWater foi encontrado.")
+
+          reference_path = "AutoWater/i18n/default.json"
+          with open(reference_path, encoding="utf-8-sig") as file:
+              reference = set(json.load(file))
+
+          required = {"Enabled", "Disabled"}
+          missing_reference = required - reference
+          if missing_reference:
+              raise SystemExit(
+                  f"{reference_path}: chaves obrigatórias ausentes: {', '.join(sorted(missing_reference))}"
+              )
+
+          failed = False
+          for path in files:
+              with open(path, encoding="utf-8-sig") as file:
+                  keys = set(json.load(file))
+
+              missing = reference - keys
+              extra = keys - reference
+              if missing or extra:
+                  failed = True
+                  print(
+                      f"{path}: ausentes={sorted(missing)}, extras={sorted(extra)}"
+                  )
+              else:
+                  print(f"OK: {path}")
+
+          if failed:
+              raise SystemExit("Os arquivos i18n não possuem o mesmo conjunto de chaves.")
+          PY
