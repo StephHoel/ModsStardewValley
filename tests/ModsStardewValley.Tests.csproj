@@ -25,6 +25,8 @@
     <Compile Include="../AutoWater/ToggleInput.cs" Link="AutoWater/ToggleInput.cs" />
     <Compile Include="../AutoWater/LocationSelection.cs" Link="AutoWater/LocationSelection.cs" />
     <Compile Include="../ConfigureMachineSpeed/Patches/CaskActionState.cs" Link="ConfigureMachineSpeed/CaskActionState.cs" />
+    <Compile Include="../ConfigureMachineSpeed/CaskAgingProgression.cs" Link="ConfigureMachineSpeed/CaskAgingProgression.cs" />
+    <Compile Include="../ConfigureMachineSpeed/Config/MachineList.cs" Link="ConfigureMachineSpeed/MachineList.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -137,7 +137,15 @@ public static class MachineConfigurator
 
     private static bool ShouldContinueAging(this Cask cask)
     {
-        return !cask.modData.TryGetValue(Constants.StopAgingKey, out var v) || v != "true";
+        if (cask.heldObject.Value is not Object held)
+            return false;
+
+        if (CaskAgingProgression.HasReachedMaximumQuality(held.Quality))
+            return false;
+
+        // Clear the flag written by previous versions, which stopped aging at the first quality increase.
+        cask.modData.Remove(Constants.StopAgingKey);
+        return true;
     }
 
     private static void AdvanceQualityItem(this Cask cask)
@@ -149,13 +157,15 @@ public static class MachineConfigurator
         var item = cask.heldObject.Value;
         int oldQuality = item.Quality;
 
-        while (oldQuality == item.Quality && safety < maxIterations)
+        while (oldQuality == item.Quality
+            && !CaskAgingProgression.HasReachedMaximumQuality(item.Quality)
+            && safety < maxIterations)
         {
             cask.DayUpdate();
             safety++;
         }
 
-        if (item.Quality > oldQuality)
+        if (CaskAgingProgression.HasReachedMaximumQuality(item.Quality))
         {
             cask.modData[Constants.StopAgingKey] = "true";
             cask.MinutesUntilReady = 1;

@@ -4,7 +4,6 @@ public static class MachineList
 {
     private static readonly Dictionary<string, string> ExcludedMachines = new()
     {
-        { "(BC)BaitMaker", "Bait Maker"},
         { "(BC)264", "Heavy Tapper"},
         { "(BC)9", "Lightning Rod"},
         { "(BC)231", "Solar Panel"}, // TODO reavaliar

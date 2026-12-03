@@ -20,3 +20,18 @@ O comportamento de processamento envolve `MachineConfigurator`, `MachineList`, e
 - Cada categoria de máquina especial possui comportamento esperado documentado e testado.
 - Casos extremos e término dos loops são cobertos por testes.
 - Testes durante a execução confirmam que não há produtos duplicados, etapas ignoradas ou corrupção dos arquivos de salvamento.
+
+## Correções aplicadas na PR 28
+
+- O Bait Maker (`(BC)BaitMaker`) deixou de fazer parte das exclusões. A configuração de tempo agora é aplicada no fluxo de inserção de itens, inclusive quando um novo ciclo começa após a coleta.
+- A progressão dos Casks não deve mais ser interrompida na primeira mudança de qualidade. A lógica continua avançando pelas etapas prata e ouro e só marca o barril como pronto ao atingir irídio.
+- A flag de interrupção gravada por versões anteriores é removida quando o item ainda não atingiu irídio, permitindo que barris existentes retomem o envelhecimento após a atualização.
+- Foram adicionados testes unitários para a exclusão do Bait Maker e para a condição de qualidade máxima do Cask.
+
+### Validação manual pendente
+
+- [ ] Confirmar no jogo que Bait Maker aplica o tempo configurado a iscas comuns e Iscas de Luxo, inclusive após coletar e inserir novos itens.
+- [ ] Confirmar que Casks continuam de prata para ouro e de ouro para irídio no intervalo configurado.
+- [ ] Repetir os cenários com Automate instalado e confirmar que coleta automática e inserção automática não interrompem nem duplicam o processamento.
+- [ ] Confirmar que Casks já existentes, que tenham recebido a flag antiga de interrupção, retomam o envelhecimento.
+- [ ] Investigar o relato de perda de item ao tentar retirá-lo antes do fim do processamento. O cenário ainda precisa identificar a máquina, o item inserido e a interação exata.
