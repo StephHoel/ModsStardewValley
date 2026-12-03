@@ -14,6 +14,6 @@ As especificações são propostas para revisão, não instruções para impleme
 | [007](007-machinespeed-gmcm-lifecycle.md) | Configure Machine Speed | P2 | Ciclo de vida do registro no GMCM | Planejada |
 | [008](008-machinespeed-runtime-indexing.md) | Configure Machine Speed | P2 | Indexação e cache durante a execução | Planejada |
 | [013](013-translation-summary-validation.md) | TranslationSummary | P2 | Validação de traduções | Planejada |
-| [015](015-documentation-and-nexus-alignment.md) | Todos os mods | P2 | Consistência da documentação | Planejada |
+| [015](015-documentation-and-nexus-alignment.md) | Todos os mods | P2 | Consistência da documentação | Planejada |\n| [016](016-machinespeed-time-configuration-modes.md) | Configure Machine Speed | P2 | Modos de tempo absoluto e percentual | Planejada |
 
 Prioridade: P1 = correção funcional, compatibilidade ou risco relevante; P2 = manutenção e consistência; P3 = melhoria opcional.
