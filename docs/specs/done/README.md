@@ -9,3 +9,4 @@ Esta pasta reúne especificações cuja implementação e validação foram conc
 | [004](004-autowater-gmcm-reset-state.md) | AutoWater | P1 | Estado após redefinição no GMCM | Concluída e validada manualmente no jogo |
 | [005](005-autowater-location-coverage.md) | AutoWater | P1 | Cobertura de interiores e localidades personalizadas | Concluída e validada manualmente no jogo |
 | [009](009-machinespeed-state-and-patch-isolation.md) | Configure Machine Speed | P1 | Isolamento de estado dos patches Harmony | Concluída e validada manualmente no jogo |
+| [010](010-machinespeed-processing-rules.md) | Configure Machine Speed | P1 | Regras e exceções de processamento | Concluída e validada manualmente no jogo |

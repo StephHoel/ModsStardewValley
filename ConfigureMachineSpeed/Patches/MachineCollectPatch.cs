@@ -1,5 +1,4 @@
 using HarmonyLib;
-using StardewValley.Extensions;
 using StardewValley.Objects;
 using StephHoel.ConfigureMachineSpeed.Config;
 using Object = StardewValley.Object;
@@ -45,12 +44,7 @@ public static class MachineCollectPatch
         if (__instance.MinutesUntilReady <= 1)
             return;
 
-        if (__instance.IsCrystalarium())
+        if (__instance.QualifiedItemId.IsCrystalarium())
             __instance.ConfigureOneMachine(ModEntry.Instance!.Helper.ReadConfig<ModConfig>(), ModEntry.Instance.Monitor);
-    }
-
-    private static bool IsCrystalarium(this Object machine)
-    {
-        return machine.BaseName.EqualsIgnoreCase("Crystalarium");
     }
 }

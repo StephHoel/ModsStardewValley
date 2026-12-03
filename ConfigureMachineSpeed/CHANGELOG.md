@@ -2,6 +2,46 @@
 
 All notable changes to Configure Machine Speed are documented in this file.
 
+## 2.1.6
+
+### Fixed
+
+- Mark Casks already holding an iridium-quality item as ready for harvest, even when their previous aging state is stale.
+- Ensure Cask aging progresses through silver and gold quality and stops only at iridium quality.
+- Preserve independent Cask interaction state so collecting one Cask cannot interfere with another.
+- Apply configured processing times immediately after output collection for Worm Bins, Deluxe Worm Bins, Bait Makers, and Bait Maker Deluxe.
+- Initialize the Wood Chipper timer with its configured duration immediately after a successful item insertion, including when vanilla has not initialized the timer.
+- Prevent integer overflow while normalizing extreme configured processing-time values.
+
+### Changed
+
+- Use qualified machine IDs as the source of truth for configuration, retaining legacy Name matching only for migration.
+- Normalize duplicate machine entries and apply explicit machine exclusions before configured timing.
+- Safely skip and report unresolved legacy machine names instead of applying ambiguous matches.
+- Keep Cask aging separate from the regular machine-timer configuration path.
+- Initialize processing timers at the correct lifecycle event: item insertion or output collection, depending on the machine.
+- Keep special day-update-dependent machines excluded while allowing Worm Bins and Bait Makers to use their configured processing times.
+- Make Harmony patch registration idempotent and improve recovery from partial patch failures.
+
+### Tests
+
+- Add regression coverage for Cask aging progression, harvest readiness, and independent interaction state.
+- Cover machine classification, configured-time initialization, exclusion precedence, qualified IDs, legacy-name migration, and processing-time normalization.
+- Validate minimum and maximum processing times, rounding to 10-minute increments, and extreme integer values.
+
+### Nexus Mods release notes
+
+- Fixed Cask aging progression through Silver and Gold quality, stopping only at Iridium.
+- Fixed Casks containing an Iridium-quality item that were not marked ready for harvest.
+- Fixed independent Cask state so collecting one Cask no longer affects another.
+- Fixed Worm Bin and Deluxe Worm Bin timers to apply configured processing times immediately after collecting output.
+- Fixed Bait Maker and Bait Maker Deluxe timers to apply configured processing times when a new cycle starts after collection.
+- Fixed Wood Chipper timer initialization after inserting an item, including Hardwood, so the configured duration is applied immediately instead of retaining the vanilla timer.
+- Improved machine configuration reliability by using qualified machine IDs and safely migrating legacy name-based settings.
+- Improved exclusion handling so excluded machines cannot be affected by forced timer initialization.
+- Improved processing-time normalization with a 10-minute minimum, 10-minute increments, configured upper bounds, and overflow protection.
+- Improved Harmony patch registration to avoid duplicate patches and handle partial failures safely.
+
 ## 2.1.5
 
 ### Fixed

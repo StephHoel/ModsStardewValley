@@ -20,11 +20,10 @@ public static class ObjectDropInPatch
             || !__result
             || !__instance.bigCraftable.Value
             || dropInItem == null
-            || __instance.Location == null
-            || __instance.Name.IsMachineExcluded())
+            || __instance.Location == null)
             return;
 
-        bool timerMayNotBeInitialized = __instance.QualifiedItemId.Equals("(BC)211", StringComparison.OrdinalIgnoreCase);
+        bool timerMayNotBeInitialized = __instance.QualifiedItemId.IsTimerInitializedByDropIn();
 
         __instance.ConfigureOneMachine(
             ModEntry.Instance!.Helper.ReadConfig<ModConfig>(),

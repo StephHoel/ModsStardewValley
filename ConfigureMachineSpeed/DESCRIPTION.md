@@ -23,25 +23,33 @@
 [*]Enjoy!
 [/list]
 
-[size=4]Config File:[/size]
+[size=4]Config File and Processing Rules:[/size]
 [list]
-[*]The "config.json" file contains only the list of machines and their processing times.
-[*]Each machine has three main fields: Id, Name and Time.
-[*]Id and Name are identifiers and should not be changed, as doing so may cause the mod to stop working correctly.
-[*]Time defines the processing time in in-game minutes.
-[*]The minimum time is 10 minutes (always rounded to the nearest multiple of 10).
-[*]The maximum time is limited to the machine's original time.
-[*]Duplicate machines are not allowed in the config.
+[*]The "config.json" file contains the machine IDs and their configured processing times.
+[*]Qualified machine IDs are the source of truth. The legacy Name field is read to migrate older configurations to IDs; unresolved legacy names are skipped safely and reported in the SMAPI log.
+[*]Time defines the processing time in in-game minutes. Values are normalized to a minimum of 10 minutes and rounded to the nearest multiple of 10.
+[*]The configured time is an upper bound: a machine is never made slower than its original processing time.
+[*]Qualified IDs take precedence over legacy internal-name matching. Explicit exclusions take precedence over all configured values.
+[*]Duplicate machine IDs are collapsed during normalization.
+[*]Casks use a dedicated aging path. Aging advances through Silver and Gold quality and stops only at Iridium. Processing is bounded to at most 100 DayUpdate calls per execution and stops if the held item changes. A Cask already holding an Iridium-quality item is marked ready for harvest, even if its previous state was stale.
+[*]Machines whose processing depends on DayUpdate, including bee houses, coffee makers, crab pots, mushroom logs and incubators, are intentionally excluded from the accelerated processing path.
+[*]Tapper, Heavy Tapper, Lightning Rod, Solar Panel and Anvil are also excluded.
+[*]Worm Bins and Bait Makers are configured after output collection because that action starts their next processing cycle.
+[*]The Wood Chipper is configured immediately after a successful item insertion, even if the game has not initialized its vanilla timer yet.
 [/list]
 
 [size=4]Recent Updates:[/size]
 [list]
-[*]Fixed machine timer initialization for the Wood Chipper. Its configured processing time is now applied immediately after a successful item insertion, including cases where the game has not initialized the machine timer yet.
-[*]Fixed processing-time updates for Worm Bins and Deluxe Worm Bins after collecting their output, so the next processing cycle uses the configured duration.
-[*]Fixed Bait Maker and Bait Maker Deluxe cycle timing after output collection.
-[*]Improved Cask collection handling by isolating each interaction's state, preventing interactions with different Casks from interfering with one another.
-[*]Improved Harmony patch registration to prevent duplicate patching and provide safer recovery if patch application fails.
-[*]Casks continue aging through Silver and Gold quality and stop aging only at Iridium quality.
+[*]Fixed Cask aging progression through Silver and Gold quality, stopping only at Iridium.
+[*]Fixed Casks containing an Iridium-quality item that were not marked ready for harvest.
+[*]Fixed independent Cask state so collecting one Cask no longer affects another.
+[*]Fixed Worm Bin and Deluxe Worm Bin timers to apply configured processing times immediately after collecting output.
+[*]Fixed Bait Maker and Bait Maker Deluxe timers to apply configured processing times when a new cycle starts after collection.
+[*]Fixed Wood Chipper timer initialization after inserting an item, including Hardwood, so the configured duration is applied immediately instead of retaining the vanilla timer.
+[*]Improved machine configuration reliability by using qualified machine IDs and safely migrating legacy name-based settings.
+[*]Improved exclusion handling so excluded machines cannot be affected by forced timer initialization.
+[*]Improved processing-time normalization with a 10-minute minimum, 10-minute increments, configured upper bounds, and overflow protection.
+[*]Improved Harmony patch registration to avoid duplicate patches and handle partial failures safely.
 [/list]
 
 [size=4]Mod Behavior:[/size]
@@ -50,8 +58,8 @@
 [*]Machines that restart their cycle upon item collection have their configured time applied immediately after collection.
 [*]The Wood Chipper receives its configured processing time immediately after a successful item insertion.
 [*]Cask collection state is tracked independently for each interaction, so collecting one Cask does not interfere with another.
-[*]Casks continue aging through Silver and Gold quality and stop aging only at Iridium quality.
-[*]Some machines depend on the start-of-day update to finish their processing cycle. See the list below.
+[*]Casks continue aging through Silver and Gold quality and stop aging only at Iridium quality. Casks already holding Iridium quality are made ready for harvest.
+[*]Some machines depend on the start-of-day update to complete their processing cycle. See the list below.
 [/list]
 
 [size=4]Tested and Supported Machines:[/size]
