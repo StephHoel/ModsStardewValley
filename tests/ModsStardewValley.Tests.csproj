@@ -29,6 +29,7 @@
         <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\Patches\CaskActionState.cs" Link="ConfigureMachineSpeed/CaskActionState.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\CaskAgingProgression.cs" Link="ConfigureMachineSpeed/CaskAgingProgression.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\Config\MachineList.cs" Link="ConfigureMachineSpeed/MachineList.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\MachineTimeRules.cs" Link="ConfigureMachineSpeed/MachineTimeRules.cs" />
     </ItemGroup>
 
     <ItemGroup>

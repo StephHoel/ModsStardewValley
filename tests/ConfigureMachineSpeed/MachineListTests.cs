@@ -19,6 +19,8 @@ public class MachineListTests
     [InlineData("(BC)264")]
     [InlineData("(BC)9")]
     [InlineData("(BC)105")]
+    [InlineData("(BC)231")]
+    [InlineData("(BC)Anvil")]
     [InlineData("(BC)101")]
     public void IsMachineExcluded_WhenSpecialMachine_ReturnsTrue(string machineId)
     {
@@ -52,6 +54,54 @@ public class MachineListTests
     public void IsOutputCollectedMachine_WhenOtherMachine_ReturnsFalse(string machineId)
     {
         Assert.False(machineId.IsOutputCollectedMachine());
+    }
+
+    [Theory]
+    [InlineData("(BC)211")]
+    [InlineData("(bc)211")]
+    public void IsTimerInitializedByDropIn_WhenWoodChipper_ReturnsTrue(string machineId)
+    {
+        Assert.True(machineId.IsTimerInitializedByDropIn());
+    }
+
+    [Theory]
+    [InlineData("(BC)BaitMaker")]
+    [InlineData("(BC)154")]
+    [InlineData("(BC)DeluxeWormBin")]
+    public void IsTimerInitializedByDropIn_WhenMachineUsesCollectionCycle_ReturnsFalse(string machineId)
+    {
+        Assert.False(machineId.IsTimerInitializedByDropIn());
+    }
+
+    [Theory]
+    [InlineData("(BC)21")]
+    [InlineData("(bc)21")]
+    public void IsCrystalarium_WhenQualifiedIdMatches_ReturnsTrue(string machineId)
+    {
+        Assert.True(machineId.IsCrystalarium());
+    }
+
+    [Theory]
+    [InlineData("(BC)22")]
+    [InlineData("Crystalarium")]
+    [InlineData(null)]
+    public void IsCrystalarium_WhenQualifiedIdDoesNotMatch_ReturnsFalse(string? machineId)
+    {
+        Assert.False(machineId.IsCrystalarium());
+    }
+
+    [Theory]
+    [InlineData("(BC)10")]
+    [InlineData("(BC)246")]
+    [InlineData("710")]
+    [InlineData("(BC)Dehydrator")]
+    [InlineData("(BC)MushroomLog")]
+    [InlineData("(BC)101")]
+    [InlineData("(BC)254")]
+    [InlineData("(BC)156")]
+    public void IsMachineExcluded_WhenDayUpdateOrIncubatorMachine_ReturnsTrue(string machineId)
+    {
+        Assert.True(machineId.IsMachineExcluded());
     }
 
     [Fact]
