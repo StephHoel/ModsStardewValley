@@ -29,6 +29,7 @@ jobs:
         with:
           dotnet-version: |
             6.0.x
+            8.0.x
 
       - name: Validar estrutura dos projetos .NET
         shell: bash
@@ -90,6 +91,9 @@ jobs:
 
       - name: Executar testes da ferramenta de atualização de versão
         run: dotnet test VersionUpdater.Tests/VersionUpdater.Tests.csproj --configuration Release
+
+      - name: Executar testes de isolamento do Configure Machine Speed
+        run: dotnet test ConfigureMachineSpeed.Tests/ConfigureMachineSpeed.Tests.csproj --configuration Release
 
       - name: Restaurar ferramenta de resumo de traduções
         run: dotnet restore TranslationSummary/TranslationSummary.csproj
