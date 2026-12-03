@@ -4,7 +4,6 @@ As especificações são propostas para revisão, não instruções para impleme
 
 | Spec | Mod / área | Prioridade | Foco | Situação |
 | --- | --- | ---: | --- | --- |
-| [010](010-machinespeed-processing-rules.md) | Configure Machine Speed | P1 | Regras e exceções de processamento | Planejada |
 | [011](011-utils-location-api-compatibility.md) | Utils | P1 | API pública de localidades | Planejada |
 | [012](012-build-portability-and-ci.md) | Solução / CI | P1 | Compilação portátil e pipeline | Planejada |
 | [014](014-quality-automation-and-regression-tests.md) | Todos os mods | P1 | Infraestrutura de testes | Planejada |
