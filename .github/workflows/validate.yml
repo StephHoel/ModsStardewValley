@@ -29,6 +29,7 @@ jobs:
         with:
           dotnet-version: |
             6.0.x
+            8.0.x
 
       - name: Validar estrutura dos projetos .NET
         shell: bash
@@ -87,9 +88,6 @@ jobs:
 
               print(f"Manifesto válido: {path}")
           PY
-
-      - name: Executar testes da ferramenta de atualização de versão
-        run: dotnet test VersionUpdater.Tests/VersionUpdater.Tests.csproj --configuration Release
 
       - name: Restaurar ferramenta de resumo de traduções
         run: dotnet restore TranslationSummary/TranslationSummary.csproj
@@ -192,7 +190,6 @@ jobs:
               if not matching_projects:
                   continue
 
-              # Em projetos aninhados, associa o arquivo ao .csproj mais próximo.
               project_path = max(
                   matching_projects,
                   key=lambda path: len(os.path.dirname(path))
@@ -211,9 +208,7 @@ jobs:
 
               projects.add(project_path)
 
-
           projects_result = json.dumps(sorted(projects))
-
           print(f"Projetos .NET alterados: {projects_result}")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageVersion Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+        <PackageVersion Include="Pathoschild.Stardew.ModTranslationClassBuilder" Version="2.2.1" />
+
+        <PackageVersion Include="Markdig" Version="0.41.3" />
+        <PackageVersion Include="Newtonsoft.Json" Version="13.0.3" />
+
+        <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+        <PackageVersion Include="xunit" Version="2.9.2" />
+        <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
+    </ItemGroup>
+</Project>

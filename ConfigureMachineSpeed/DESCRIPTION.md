@@ -34,11 +34,24 @@
 [*]Duplicate machines are not allowed in the config.
 [/list]
 
+[size=4]Recent Updates:[/size]
+[list]
+[*]Fixed machine timer initialization for the Wood Chipper. Its configured processing time is now applied immediately after a successful item insertion, including cases where the game has not initialized the machine timer yet.
+[*]Fixed processing-time updates for Worm Bins and Deluxe Worm Bins after collecting their output, so the next processing cycle uses the configured duration.
+[*]Fixed Bait Maker and Bait Maker Deluxe cycle timing after output collection.
+[*]Improved Cask collection handling by isolating each interaction's state, preventing interactions with different Casks from interfering with one another.
+[*]Improved Harmony patch registration to prevent duplicate patching and provide safer recovery if patch application fails.
+[*]Casks continue aging through Silver and Gold quality and stop aging only at Iridium quality.
+[/list]
+
 [size=4]Mod Behavior:[/size]
 [list]
 [*]Machine times are automatically updated whenever the in-game clock updates (every 10 minutes).
-[*]Machines that restart their cycle upon item collection (such as Crystalarium) have their time updated immediately after collection.
-[*]Machines whose behavior depends on the start of the day are not affected by the mod (currently under investigation for future support).
+[*]Machines that restart their cycle upon item collection have their configured time applied immediately after collection.
+[*]The Wood Chipper receives its configured processing time immediately after a successful item insertion.
+[*]Cask collection state is tracked independently for each interaction, so collecting one Cask does not interfere with another.
+[*]Casks continue aging through Silver and Gold quality and stop aging only at Iridium quality.
+[*]Some machines depend on the start-of-day update to finish their processing cycle. See the list below.
 [/list]
 
 [size=4]Tested and Supported Machines:[/size]
@@ -49,6 +62,8 @@
 [*]Cheese Press
 [*]Crystalarium
 [*]Deconstructor
+[*]Dehydrator
+[*]Deluxe Worm Bin
 [*]Fish Smoker
 [*]Furnace
 [*]Geode Crusher
@@ -62,21 +77,19 @@
 [*]Seed Maker
 [*]Slime Egg-Press
 [*]Wood Chipper
+[*]Worm Bin
 [/list]
 
 [size=4]Day-Update Dependent Machines:[/size]
-(these still require sleeping to complete their process)
+(these still require the start-of-day update to complete their process)
 [list]
 [*]Bee House
 [*]Coffee Maker
 [*]Crab Pot
-[*]Dehydrator
-[*]Deluxe Worm Bin
 [*]Incubator
 [*]Mushroom Log
 [*]Ostrich Incubator
 [*]Slime Incubator
-[*]Worm Bin
 [/list]
 
 [size=4]Original [url=https://www.nexusmods.com/stardewvalley/mods/3519]mod[/url] by [url=https://www.nexusmods.com/stardewvalley/users/65621396]BayesianBandit[/url][/size]

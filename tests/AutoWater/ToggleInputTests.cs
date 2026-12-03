@@ -1,7 +1,7 @@
 using StephHoel.AutoWater;
 using Xunit;
 
-namespace AutoWater.Tests;
+namespace ModsStardewValley.Tests.AutoWater;
 
 public class ToggleInputTests
 {

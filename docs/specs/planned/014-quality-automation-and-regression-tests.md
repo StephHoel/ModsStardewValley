@@ -20,3 +20,18 @@ A solução aparentemente não possui um projeto dedicado a testes automatizados
 - A lógica determinística central possui testes automatizados e reproduzíveis.
 - Os testes são executados no CI e suas falhas impedem a validação.
 - Há instruções de testes manuais para comportamentos que não podem ser cobertos de forma confiável por testes unitários.
+
+
+## Implementação já incorporada
+
+A infraestrutura de testes foi consolidada e conectada ao CI:
+
+- Os testes dos mods e da ferramenta VersionUpdater estão reunidos em `tests/ModsStardewValley.Tests.csproj`, com alvo .NET 6.
+- Os arquivos de teste permanecem organizados em subpastas por projeto dentro de `tests/`.
+- As versões dos pacotes de teste são fornecidas por Central Package Management em `Directory.Packages.props`.
+- O workflow `.github/workflows/tests.yml` executa a suíte consolidada para alterações relevantes e mantém jobs separados de validação de traduções para AddMoney, AutoWater e ConfigureMachineSpeed.
+- O workflow geral `.github/workflows/validate.yml` permanece separado e não executa novamente a suíte de testes.
+
+## Estado dos critérios
+
+A consolidação e a execução automatizada da suíte estão implementadas. Ainda é necessário manter a validação manual no jogo para comportamentos que dependem de SMAPI, Harmony, GMCM e do runtime do Stardew Valley. A spec permanece planejada enquanto esses cenários e os demais critérios originais não forem concluídos.

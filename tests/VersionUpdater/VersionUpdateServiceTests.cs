@@ -3,7 +3,7 @@ using VersionUpdater.Models;
 using VersionUpdater.Services;
 using Xunit;
 
-namespace VersionUpdater.Tests;
+namespace ModsStardewValley.Tests.VersionUpdater;
 
 public sealed class VersionUpdateServiceTests
 {

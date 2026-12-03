@@ -6,35 +6,45 @@
     "configurations": [
         {
             "name": "ConfigureMachineSpeed",
-            "type": "dotnet",
+            "type": "coreclr",
             "request": "launch",
-            "projectPath": "${workspaceFolder}\\ConfigureMachineSpeed\\ConfigureMachineSpeed.csproj",
-            "launchConfigurationId": "TargetFramework=;ConfigureMachineSpeed",
-            "requireExactSource": false,
+            "preLaunchTask": "build ConfigureMachineSpeed (Release)",
+            "program": "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley/StardewModdingAPI.exe",
+            "args": [],
+            "cwd": "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley",
+            "console": "integratedTerminal",
+            "stopAtEntry": false
         },
         {
             "name": "AddMoney",
-            "type": "dotnet",
+            "type": "coreclr",
             "request": "launch",
-            "projectPath": "${workspaceFolder}\\AddMoney\\AddMoney.csproj",
-            "launchConfigurationId": "TargetFramework=;AddMoney",
-            "requireExactSource": false,
+            "preLaunchTask": "build AddMoney (Release)",
+            "program": "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley/StardewModdingAPI.exe",
+            "args": [],
+            "cwd": "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley",
+            "console": "integratedTerminal",
+            "stopAtEntry": false
         },
         {
             "name": "AutoWater",
-            "type": "dotnet",
+            "type": "coreclr",
             "request": "launch",
-            "projectPath": "${workspaceFolder}\\AutoWater\\AutoWater.csproj",
-            "launchConfigurationId": "TargetFramework=;AutoWater",
-            "requireExactSource": false,
+            "preLaunchTask": "build AutoWater (Release)",
+            "program": "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley/StardewModdingAPI.exe",
+            "args": [],
+            "cwd": "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley",
+            "console": "integratedTerminal",
+            "stopAtEntry": false
         },
         {
             "name": "TranslationSummary",
-            "type": "dotnet",
+            "type": "coreclr",
             "request": "launch",
-            "projectPath": "${workspaceFolder}\\TranslationSummary\\TranslationSummary.csproj",
-            "launchConfigurationId": "TargetFramework=;TranslationSummary",
-            "requireExactSource": false,
+            "preLaunchTask": "build TranslationSummary (Debug)",
+            "program": "${workspaceFolder}/TranslationSummary/bin/Debug/net6.0/TranslationSummary.dll",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
         },
         {
             "name": "VersionUpdater (interativo)",
@@ -42,7 +52,9 @@
             "request": "launch",
             "preLaunchTask": "build VersionUpdater (Debug)",
             "program": "${workspaceFolder}/VersionUpdater/bin/Debug/net6.0/VersionUpdater.dll",
-            "args": ["--interactive"],
+            "args": [
+                "--interactive"
+            ],
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal"
         }

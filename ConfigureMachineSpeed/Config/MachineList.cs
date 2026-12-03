@@ -4,7 +4,6 @@ public static class MachineList
 {
     private static readonly Dictionary<string, string> ExcludedMachines = new()
     {
-        { "(BC)BaitMaker", "Bait Maker"},
         { "(BC)264", "Heavy Tapper"},
         { "(BC)9", "Lightning Rod"},
         { "(BC)231", "Solar Panel"}, // TODO reavaliar
@@ -35,8 +34,20 @@ public static class MachineList
     {
         var isExcluded = ExcludedMachines.Any(m => m.Key.Equals(machineId, StringComparison.InvariantCultureIgnoreCase));
 
-        return isExcluded || IsDayUpdateMachine(machineId) || IsIncubatorMachine(machineId);
+        // Worm Bins and bait makers start their next cycle when their output is collected.
+        // They need the normal timing configuration despite their special update flow.
+        return isExcluded
+            || (IsDayUpdateMachine(machineId) && !IsOutputCollectedMachine(machineId))
+            || IsIncubatorMachine(machineId);
     }
+
+    public static bool IsOutputCollectedMachine(this string? machineId)
+        => machineId is not null && (
+            machineId.Equals("(BC)154", StringComparison.OrdinalIgnoreCase)
+            || machineId.Equals("(BC)DeluxeWormBin", StringComparison.OrdinalIgnoreCase)
+            || machineId.Equals("(BC)BaitMaker", StringComparison.OrdinalIgnoreCase)
+            || machineId.Equals("(BC)BaitMakerDeluxe", StringComparison.OrdinalIgnoreCase)
+            || machineId.Equals("(BC)DeluxeBaitMaker", StringComparison.OrdinalIgnoreCase));
 
     public static bool IsDayUpdateMachine(this string? machineId)
         => DayUpdateMachines.Any(m => m.Key.Equals(machineId, StringComparison.InvariantCultureIgnoreCase));
