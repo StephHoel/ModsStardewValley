@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using StardewModdingAPI;
 using StephHoel.ConfigureMachineSpeed.Config;
 using Utils;
@@ -8,6 +8,8 @@ namespace StephHoel.ConfigureMachineSpeed;
 public class ModEntry : Mod
 {
     internal static ModEntry? Instance;
+    private static readonly object PatchSync = new();
+    private static bool patchesApplied;
 
     public override void Entry(IModHelper helper)
     {
@@ -16,8 +18,37 @@ public class ModEntry : Mod
 
         Instance = this;
 
-        var harmony = new Harmony(ModManifest.UniqueID);
-        harmony.PatchAll();
+        lock (PatchSync)
+        {
+            if (!patchesApplied)
+            {
+                var harmony = new Harmony(ModManifest.UniqueID);
+
+                try
+                {
+                    harmony.PatchAll();
+                    patchesApplied = true;
+                    Monitor.Log($"Harmony patches applied successfully for {ModManifest.UniqueID}.", LogLevel.Trace);
+                }
+                catch (Exception ex)
+                {
+                    try
+                    {
+                        harmony.UnpatchAll(ModManifest.UniqueID);
+                    }
+                    catch (Exception rollbackException)
+                    {
+                        Monitor.Log(
+                            $"Failed to roll back partially applied Harmony patches for {ModManifest.UniqueID}: {rollbackException}",
+                            LogLevel.Error);
+                    }
+
+                    Monitor.Log(
+                        $"Failed to apply Harmony patches for {ModManifest.UniqueID}. The mod will continue loading without its patches: {ex}",
+                        LogLevel.Error);
+                }
+            }
+        }
 
         helper.Events.Display.RenderedActiveMenu += (_, _)
             => GenericModConfigMenu.Register(ModManifest, helper, Monitor);

@@ -8,25 +8,22 @@ namespace StephHoel.ConfigureMachineSpeed.Patches;
 [HarmonyPatch(typeof(Object), nameof(Object.checkForAction))]
 public static class MachineCollectPatch
 {
-    static bool wasReady;
-    static Object? previousHeld;
-
-    public static void Prefix(Object __instance)
+    public static void Prefix(Object __instance, out CaskActionState __state)
     {
-        if (__instance is Cask cask)
-        {
-            wasReady = cask.readyForHarvest.Value;
-            previousHeld = cask.heldObject.Value;
-        }
+        __state = __instance is Cask cask
+            ? CaskActionState.Capture(
+                isCask: true,
+                wasReady: cask.readyForHarvest.Value,
+                hadHeldObject: cask.heldObject.Value is not null)
+            : default;
     }
 
-    public static void Postfix(Object __instance, bool __result)
+    public static void Postfix(Object __instance, bool __result, CaskActionState __state)
     {
         if (__instance is Cask cask
-            && wasReady
-            && !cask.readyForHarvest.Value
-            && previousHeld != null
-            && cask.heldObject.Value == null)
+            && __state.ShouldResetMachine(
+                isReady: cask.readyForHarvest.Value,
+                hasHeldObject: cask.heldObject.Value is not null))
         {
             cask.ResetMachine();
         }
