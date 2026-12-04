@@ -52,20 +52,20 @@ jobs:
         run: dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
 
   testes-validador-traducoes:
-    name: Translation validator unit tests
+    name: Testes unitários do validador de traduções
     runs-on: ubuntu-latest
     steps:
       - name: Obter código
         uses: actions/checkout@v7
-      - name: Set up Python
+      - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Run translation validator tests
+      - name: Executar testes de validação de tradução
         run: python -m unittest discover -s tests/python -v
 
   validar-traducoes:
-    name: Validate translations (${{ matrix.mod }})
+    name: Validador de traduções (${{ matrix.mod }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -74,9 +74,9 @@ jobs:
     steps:
       - name: Obter código
         uses: actions/checkout@v7
-      - name: Set up Python
+      - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Validate translation keys
+      - name: Validador de chaves de tradução
         run: python scripts/validate-translations.py "${{ matrix.mod }}"
