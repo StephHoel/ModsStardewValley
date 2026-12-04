@@ -44,7 +44,7 @@ Run the automated test suite from the repository root:
 dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
 ```
 
-The `.github/workflows/tests.yml` workflow runs the consolidated test suite and validates translation-key parity independently for AddMoney, AutoWater, and ConfigureMachineSpeed. Each mod's `i18n/default.json` is the reference: every other JSON file must contain exactly the same keys. Missing keys, extra keys, missing reference files, and invalid JSON fail the corresponding job.
+The `.github/workflows/tests.yml` workflow runs the consolidated test suite and validates translation-key parity independently for AddMoney, AutoWater, and ConfigureMachineSpeed through `scripts/validate-translations.py`. Each mod's `i18n/default.json` is the reference: every other JSON file must contain exactly the same keys. Invalid JSON, duplicate keys, missing keys, extra keys, and missing reference files fail the corresponding job. The suite also covers TranslationSummary status and report generation.
 
 The `.github/workflows/validate.yml` workflow performs repository-level checks, including project XML, JSON and mod manifests, and building the TranslationSummary tool. It also validates version changes for affected .NET projects.
 
@@ -125,7 +125,7 @@ Os tipos aceitos são `patch`, `minor`, `major` e `specific` (também aceita `es
 
 ### Tests
 
-The tests for AddMoney, AutoWater, ConfigureMachineSpeed, and VersionUpdater are maintained in one project:
+The tests for AddMoney, AutoWater, ConfigureMachineSpeed, Utils, TranslationSummary, and VersionUpdater are maintained in one project:
 
 ```bash
 dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release

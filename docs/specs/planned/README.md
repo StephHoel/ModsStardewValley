@@ -5,7 +5,7 @@ As especificações são propostas para revisão, não instruções para impleme
 | Spec | Mod / área | Prioridade | Foco | Situação |
 | --- | --- | ---: | --- | --- |
 | [012](012-build-portability-and-ci.md) | Solução / CI | P1 | Compilação portátil e pipeline | Planejada |
-| [014](014-quality-automation-and-regression-tests.md) | Todos os mods | P1 | Infraestrutura de testes | Planejada |
+| [014](014-quality-automation-and-regression-tests.md) | Todos os mods | P1 | Infraestrutura de testes | Em andamento (PR #32) |
 | [017](017-addmoney-text-input-guard.md) | AddMoney | P1 | Não acionar atalho durante digitação | Planejada (WIP em Stash) |
 | [018](018-machinespeed-machine-coverage.md) | Configure Machine Speed | P1 | Cobertura, cálculo de tempo e ciclos especiais | Planejada |
 | [002](002-addmoney-config-and-nexus-consistency.md) | AddMoney | P2 | Valor padrão e descrição publicada | Planejada |

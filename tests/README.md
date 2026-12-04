@@ -1,0 +1,78 @@
+# Estratégia de testes
+
+## Execução automatizada
+
+Execute a suíte consolidada a partir da raiz do repositório:
+
+```bash
+dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
+```
+
+O projeto utiliza .NET 6 e Central Package Management em `Directory.Packages.props`.
+
+A suíte cobre:
+
+- **AddMoney:** carregamento de configurações válidas/inválidas, valores não positivos, limite de saldo, overflow, processamento e condições do evento.
+- **AutoWater:** bloqueios de entrada durante menus, chat, campos de texto, eventos e multiplayer; deduplicação de localidades por referência.
+- **ConfigureMachineSpeed:** arredondamento e limites de tempo, classificação de máquinas especiais, ciclo de Casks e isolamento do estado entre interações, precedência de IDs qualificados e fallback para nomes legados.
+- **Utils:** inclusão de localidades carregadas e interiores instanciados, deduplicação por identidade, preservação de instâncias distintas e enumeração preguiçosa.
+- **TranslationSummary:** status por idioma, idiomas ausentes, traduções incompletas, coleta de avisos e geração determinística de relatórios.
+- **VersionUpdater:** cálculo SemVer, validação de versões, descoberta de projetos e atualização isolada do campo `Version`.
+
+Os dublês de `GameLocation` e `Game1` em `tests/Utils/LocationsTests.cs` são intencionalmente mínimos. Eles permitem testar a regra de enumeração sem exigir assemblies ou instalação do Stardew Valley. Não representam um ambiente completo do jogo.
+
+## Validação de traduções
+
+O CI executa a validação de cada mod em um job independente. Também é possível executá-la localmente:
+
+```bash
+python scripts/validate-translations.py AddMoney
+python scripts/validate-translations.py AutoWater
+python scripts/validate-translations.py ConfigureMachineSpeed
+```
+
+O arquivo `i18n/default.json` é a referência. Todos os outros arquivos JSON do diretório devem possuir exatamente o mesmo conjunto de chaves. JSON inválido, raiz que não seja objeto, chaves duplicadas, ausentes ou adicionais causam falha.
+
+Essa validação verifica estrutura e paridade de chaves. Ela não substitui revisão de qualidade, correção semântica ou revisão linguística das traduções.
+
+## Verificações manuais dentro do jogo
+
+Os cenários abaixo dependem do runtime de Stardew Valley/SMAPI e devem ser executados em um perfil de teste, preferencialmente com backup do salvamento.
+
+### AddMoney
+
+- Testar valores zero e negativos; o saldo não deve mudar e o feedback deve ser apresentado.
+- Testar valor positivo e confirmar o saldo final.
+- Testar saldo próximo ao limite de inteiro e valor solicitado acima da capacidade restante; não deve ocorrer overflow e o feedback deve refletir o valor efetivamente adicionado.
+- Testar com o mundo não carregado.
+- Digitar em chat, menus, campos de texto e interfaces de mods de terceiros; o atalho não deve ser acionado enquanto o usuário estiver digitando.
+
+### AutoWater
+
+- Testar tecla padrão e tecla personalizada.
+- Digitar no chat e interagir com menus/campos de texto; a tecla não deve alternar o recurso.
+- Alternar o estado, abrir o GMCM, redefinir, salvar e reiniciar o jogo; interface, configuração e comportamento devem permanecer sincronizados.
+- Validar fazenda, estufa, galpões, interiores de construções e localidades personalizadas.
+- Confirmar que a mesma localidade não é processada repetidamente e observar o comportamento em mapas com muitos interiores.
+- Em multiplayer, confirmar que somente o anfitrião executa a rega.
+
+### Configure Machine Speed
+
+- Colocar várias máquinas em processamento e alternar interações entre elas; o estado de coleta de uma máquina não deve afetar outra.
+- Validar Crystalarium e Cask, incluindo progressão de qualidade, retirada do produto e reinício do ciclo.
+- Confirmar que máquinas dependentes de DayUpdate e máquinas excluídas continuam com o comportamento normal.
+- Testar arquivos de configuração atuais e configurações antigas com nomes legados, verificando a migração e os avisos para entradas não resolvidas.
+- Validar Worm Bin, Deluxe Worm Bin, Bait Makers e Wood Chipper com tempos configurados diferentes do tempo padrão.
+- Repetir os cenários em multiplayer como anfitrião e como farmhand.
+
+### Integração, compatibilidade e publicação
+
+- Compilar os mods em um ambiente com Stardew Valley/SMAPI detectados ou com `STARDEW_VALLEY_PATH` configurado.
+- Iniciar o jogo e conferir o log do SMAPI para erros de carregamento e registro de patches Harmony.
+- Abrir e salvar as configurações do GMCM, incluindo redefinição e reinicialização do jogo.
+- Conferir os ZIPs gerados em `_releases` e verificar se cada pacote contém somente os arquivos do mod correspondente.
+- Executar o workflow de publicação manual somente após revisar versão, nome e descrição enviados ao Nexus Mods.
+
+## Limites conhecidos
+
+Os testes automatizados cobrem regras determinísticas, não o runtime completo do jogo. Mods de terceiros, localidades personalizadas, multiplayer e diferenças entre versões devem ser verificados em instalações representativas antes de uma publicação. Relatos históricos de travamentos momentâneos não são considerados defeitos confirmados sem reprodução; os testes automatizados verificam propriedades observáveis de enumeração e processamento, e a observação de desempenho permanece parte da validação manual.
