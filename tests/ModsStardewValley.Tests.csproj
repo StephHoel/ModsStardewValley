@@ -31,7 +31,6 @@
         <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\CaskAgingProgression.cs" Link="ConfigureMachineSpeed/CaskAgingProgression.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\Config\MachineList.cs" Link="ConfigureMachineSpeed/MachineList.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\MachineTimeRules.cs" Link="ConfigureMachineSpeed/MachineTimeRules.cs" />
-        <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\MachineConfig.cs" Link="ConfigureMachineSpeed/MachineConfig.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\MachineConfigResolver.cs" Link="ConfigureMachineSpeed/MachineConfigResolver.cs" />
 
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\ModFolder.cs" Link="TranslationSummary/ModFolder.cs" />

@@ -2,14 +2,9 @@ using System.Text.Json.Serialization;
 
 namespace StephHoel.ConfigureMachineSpeed;
 
-public class MachineConfig
+public class MachineConfig(string id)
 {
-    public MachineConfig(string id)
-    {
-        Id = id;
-    }
-
-    public string Id { get; set; }
+    public string Id { get; set; } = id;
 
     // Read legacy names from existing config files so they can be migrated to IDs.
     // Once migrated, null names are omitted from the serialized configuration.

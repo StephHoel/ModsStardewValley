@@ -1,24 +1,29 @@
 namespace StephHoel.ConfigureMachineSpeed;
 
-/// <summary>Resolves machine settings using stable qualified IDs before legacy names.</summary>
+/// <summary>Resolves stable qualified machine IDs before legacy name mappings.</summary>
 public static class MachineConfigResolver
 {
     public static bool TryResolve(
-        IDictionary<string, MachineConfig> configsByQualifiedId,
-        IDictionary<string, MachineConfig> configsByLegacyName,
         string? qualifiedItemId,
         string? legacyName,
-        out MachineConfig config)
+        IReadOnlyDictionary<string, string> legacyNameToId,
+        out string? resolvedItemId)
     {
-        if (!string.IsNullOrWhiteSpace(qualifiedItemId)
-            && configsByQualifiedId.TryGetValue(qualifiedItemId, out config!))
+        if (!string.IsNullOrWhiteSpace(qualifiedItemId))
+        {
+            resolvedItemId = qualifiedItemId;
             return true;
+        }
 
         if (!string.IsNullOrWhiteSpace(legacyName)
-            && configsByLegacyName.TryGetValue(legacyName, out config!))
+            && legacyNameToId.TryGetValue(legacyName, out var mappedId)
+            && !string.IsNullOrWhiteSpace(mappedId))
+        {
+            resolvedItemId = mappedId;
             return true;
+        }
 
-        config = null!;
+        resolvedItemId = null;
         return false;
     }
 }

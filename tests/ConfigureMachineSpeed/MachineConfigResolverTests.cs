@@ -5,54 +5,39 @@ namespace ModsStardewValley.Tests.ConfigureMachineSpeed;
 
 public sealed class MachineConfigResolverTests
 {
-    [Fact]
-    public void TryResolve_PrefersQualifiedIdWhenBothKeysExist()
-    {
-        var qualified = new MachineConfig("(BC)10") { Time = 20 };
-        var legacy = new MachineConfig("") { Name = "Keg", Time = 60 };
-        var byId = new Dictionary<string, MachineConfig>(StringComparer.Ordinal)
+    private static readonly IReadOnlyDictionary<string, string> LegacyNames =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["(BC)10"] = qualified
-        };
-        var byName = new Dictionary<string, MachineConfig>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["Keg"] = legacy
+            ["Keg"] = "(BC)12",
+            ["Preserves Jar"] = "(BC)15"
         };
 
-        var found = MachineConfigResolver.TryResolve(byId, byName, "(BC)10", "Keg", out var result);
+    [Fact]
+    public void TryResolve_PreservesQualifiedIdWhenBothIdAndLegacyNameExist()
+    {
+        var found = MachineConfigResolver.TryResolve("(BC)10", "Keg", LegacyNames, out var result);
 
         Assert.True(found);
-        Assert.Same(qualified, result);
+        Assert.Equal("(BC)10", result);
     }
 
     [Fact]
-    public void TryResolve_FallsBackToLegacyNameWhenQualifiedIdIsMissing()
+    public void TryResolve_MapsLegacyNameToQualifiedId()
     {
-        var legacy = new MachineConfig("") { Name = "Keg", Time = 60 };
-        var byId = new Dictionary<string, MachineConfig>(StringComparer.Ordinal);
-        var byName = new Dictionary<string, MachineConfig>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["Keg"] = legacy
-        };
-
-        var found = MachineConfigResolver.TryResolve(byId, byName, "(BC)999", "Keg", out var result);
+        var found = MachineConfigResolver.TryResolve(null, "kEg", LegacyNames, out var result);
 
         Assert.True(found);
-        Assert.Same(legacy, result);
+        Assert.Equal("(BC)12", result);
     }
 
     [Theory]
     [InlineData(null, null)]
     [InlineData("", " ")]
     [InlineData("  ", null)]
-    public void TryResolve_ReturnsFalseWhenNoUsableKeyIsProvided(string? qualifiedId, string? legacyName)
+    [InlineData(null, "Unknown machine")]
+    public void TryResolve_ReturnsFalseWhenNoMappingCanBeResolved(string? qualifiedId, string? legacyName)
     {
-        var found = MachineConfigResolver.TryResolve(
-            new Dictionary<string, MachineConfig>(),
-            new Dictionary<string, MachineConfig>(),
-            qualifiedId,
-            legacyName,
-            out var result);
+        var found = MachineConfigResolver.TryResolve(qualifiedId, legacyName, LegacyNames, out var result);
 
         Assert.False(found);
         Assert.Null(result);

@@ -54,23 +54,22 @@ public static class ConfigUtils
 
     private static MachineConfig TryResolveId(MachineConfig machine, IMonitor? monitor = null)
     {
-        if (!string.IsNullOrWhiteSpace(machine.Id))
-            return machine;
-
         var legacyName = machine.Name;
-        if (string.IsNullOrWhiteSpace(legacyName))
-            return machine;
 
-        if (Machines.TryResolveLegacyNameToId(legacyName, out var machineId)
-            && !string.IsNullOrWhiteSpace(machineId))
+        if (Machines.TryResolveMachineId(machine.Id, legacyName, out var machineId))
         {
-            machine.Id = machineId;
+            if (!string.IsNullOrWhiteSpace(machine.Id))
+                return machine;
+
+            machine.Id = machineId!;
             machine.Name = null;
             monitor?.Log($"Migrated legacy machine name '{legacyName}' to qualified ID '{machine.Id}'.", LogLevel.Trace);
             return machine;
         }
 
-        if (legacyName.StartsWithIgnoreCase("(BC)"))
+        if (string.IsNullOrWhiteSpace(machine.Id)
+            && !string.IsNullOrWhiteSpace(legacyName)
+            && legacyName.StartsWithIgnoreCase("(BC)"))
         {
             machine.Id = legacyName;
             machine.Name = null;
