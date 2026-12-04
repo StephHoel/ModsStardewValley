@@ -88,3 +88,42 @@ jobs:
           python-version: "3.x"
       - name: Validador de chaves de tradução
         run: python scripts/validate-translations.py "${{ matrix.mod }}"
+
+  build-com-jogo:
+    name: Build com assemblies reais de Stardew Valley e SMAPI
+    if: github.event_name == 'workflow_dispatch' && vars.STARDEW_VALLEY_RUNNER_ENABLED == 'true'
+    runs-on: [self-hosted, windows, stardew-valley]
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v7
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+      - name: Validar instalação do jogo e SMAPI
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:STARDEW_VALLEY_PATH)) {
+            throw "STARDEW_VALLEY_PATH não está definido no ambiente do runner."
+          }
+
+          $requiredAssemblies = @(
+            "Stardew Valley.dll",
+            "StardewModdingAPI.dll"
+          )
+
+          foreach ($assembly in $requiredAssemblies) {
+            $assemblyPath = Join-Path $env:STARDEW_VALLEY_PATH $assembly
+            if (-not (Test-Path -LiteralPath $assemblyPath -PathType Leaf)) {
+              throw "Assembly obrigatória não encontrada: $assemblyPath"
+            }
+          }
+      - name: Compilar AddMoney
+        shell: pwsh
+        run: dotnet build AddMoney/AddMoney.csproj --configuration Release "-p:GamePath=$env:STARDEW_VALLEY_PATH"
+      - name: Compilar AutoWater
+        shell: pwsh
+        run: dotnet build AutoWater/AutoWater.csproj --configuration Release "-p:GamePath=$env:STARDEW_VALLEY_PATH"
+      - name: Compilar ConfigureMachineSpeed
+        shell: pwsh
+        run: dotnet build ConfigureMachineSpeed/ConfigureMachineSpeed.csproj --configuration Release "-p:GamePath=$env:STARDEW_VALLEY_PATH"
