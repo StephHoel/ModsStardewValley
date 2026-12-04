@@ -16,7 +16,7 @@ public static class MachineConfigurator
         monitor.Log("[ConfigureAllMachines] Starting machine configuration.", LogLevel.Trace);
 
         var (cfgById, cfgByLegacyName) = BuildMachineConfigDictionaries(config);
-        var locations = Locations.GetLocations().Distinct();
+        var locations = Locations.GetLocations();
 
         foreach (var location in locations)
         {
