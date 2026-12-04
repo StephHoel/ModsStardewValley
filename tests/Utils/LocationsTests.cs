@@ -146,6 +146,23 @@ namespace ModsStardewValley.Tests.Utils
         }
 
         [Fact]
+        public void GetLocations_DoesNotEnumerateTheSameParentInteriorsMoreThanOnce()
+        {
+            var interior = new StardewValley.GameLocation();
+            var farm = new StardewValley.GameLocation(interior);
+            StardewValley.Game1.locations = new List<StardewValley.GameLocation>
+            {
+                farm,
+                farm
+            };
+
+            var result = Locations.GetLocations().ToList();
+
+            Assert.Equal(new[] { farm, interior }, result);
+            Assert.Equal(1, farm.InteriorEnumerationCount);
+        }
+
+        [Fact]
         public void GetLocations_DoesNotEnumerateInteriorsUntilEnumerationStarts()
         {
             var farm = new StardewValley.GameLocation(new StardewValley.GameLocation());

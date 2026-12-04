@@ -1,37 +1,75 @@
 # 014 - Todos os mods: automação de qualidade e testes de regressão
 
 **Prioridade:** P1  
-**Área:** Transversal
+**Área:** Transversal  
+**Situação:** Em andamento na PR #32
 
 ## Contexto
 
-A solução aparentemente não possui um projeto dedicado a testes automatizados. Como é difícil exercitar integrações com o jogo em testes unitários comuns, os limites entre testes automatizados e verificações manuais devem ser definidos deliberadamente.
+A solução não possuía uma suíte consolidada de testes automatizados. Como integrações com Stardew Valley, SMAPI, Harmony e GMCM dependem do runtime do jogo, os limites entre testes automatizados e verificações manuais precisam ser explícitos.
 
 ## Requisitos
 
-- Introduzir um projeto de testes para lógica pura: validação de configurações, cálculos de tempo, mapeamento de IDs e comparação de traduções.
-- Criar abstrações ou dublês restritos para dependências do GMCM e do jogo quando isso melhorar a testabilidade.
-- Adicionar verificações básicas de compilação e carregamento para integrações com SMAPI e Harmony, quando viável.
-- Transformar relatos históricos conhecidos, incluindo cobertura de galpões/interiores, processamento duplicado e travamentos momentâneos, em cenários de regressão, sem tratar relatos não verificados como defeitos confirmados.
-- Documentar quais comportamentos exigem verificação manual dentro do jogo.
+- [x] Introduzir um projeto de testes para lógica pura: validação de configurações, cálculos de tempo, mapeamento de IDs e comparação de traduções.
+- [x] Criar dublês restritos para dependências do jogo quando isso melhorar a testabilidade, sem replicar desnecessariamente APIs externas.
+- [ ] Compilar manualmente os três mods com as assemblies reais do jogo/SMAPI em ambiente local.
+- [ ] Validar o carregamento dos mods e patches Harmony em runtime.
+- [x] Transformar relatos históricos conhecidos, incluindo cobertura de galpões/interiores e processamento duplicado, em cenários de regressão sem tratar relatos não verificados como defeitos confirmados.
+- [x] Documentar quais comportamentos exigem verificação manual dentro do jogo.
 
 ## Critérios de aceitação
 
-- A lógica determinística central possui testes automatizados e reproduzíveis.
-- Os testes são executados no CI e suas falhas impedem a validação.
-- Há instruções de testes manuais para comportamentos que não podem ser cobertos de forma confiável por testes unitários.
+- [x] A lógica determinística central possui testes automatizados e reproduzíveis.
+- [x] Os testes são executados no CI e suas falhas impedem a validação.
+- [x] Há instruções de testes manuais para todos os comportamentos que não podem ser cobertos de forma confiável por testes unitários.
+- [ ] Os três mods são compilados manualmente com as assemblies reais e a integração SMAPI/Harmony é validada em runtime.
 
+## Implementação
 
-## Implementação já incorporada
+### Suíte automatizada
 
-A infraestrutura de testes foi consolidada e conectada ao CI:
+A suíte consolidada está em `tests/ModsStardewValley.Tests.csproj`, com alvo .NET 6, pacotes gerenciados por `Directory.Packages.props` e coleta de cobertura via `coverlet.collector`. Os testes ficam organizados em subpastas por área:
 
-- Os testes dos mods e da ferramenta VersionUpdater estão reunidos em `tests/ModsStardewValley.Tests.csproj`, com alvo .NET 6.
-- Os arquivos de teste permanecem organizados em subpastas por projeto dentro de `tests/`.
-- As versões dos pacotes de teste são fornecidas por Central Package Management em `Directory.Packages.props`.
-- O workflow `.github/workflows/tests.yml` executa a suíte consolidada para alterações relevantes e mantém jobs separados de validação de traduções para AddMoney, AutoWater e ConfigureMachineSpeed.
-- O workflow geral `.github/workflows/validate.yml` permanece separado e não executa novamente a suíte de testes.
+- **AddMoney:** carregamento de configuração válida/inválida, recuperação de defaults, cálculo seguro, limites de saldo, processamento e guards do evento.
+- **AutoWater:** tabela de bloqueios do atalho, inversão de estado, seleção por identidade de instância, entradas nulas, enumeração lazy e reenumeração.
+- **ConfigureMachineSpeed:** limites e arredondamento de tempo com testes de propriedades, classificação de máquinas especiais, máquinas por DayUpdate/incubadoras, ciclos de coleta, progressão de qualidade de Casks, isolamento do estado de interação e resolução de configurações por ID qualificado/fallback legado.
+- **Utils:** enumeração de localidades e interiores, preservação da identidade das instâncias, deduplicação e avaliação preguiçosa.
+- **TranslationSummary:** descoberta de mods, renomeação por UniqueID, exclusão de pastas arquivadas, status completo/incompleto/ausente, detecção de TODO, JSON inválido, comparação case-insensitive, coleta de avisos e geração de Markdown.
+- **VersionUpdater:** cálculo SemVer, validação de entradas, overflow, descoberta e ordenação de projetos, validação XML/DTD, escrita isolada do campo de versão e preservação do manifesto.
+- **Validador de traduções:** testes Python para igualdade de chaves, chaves ausentes/adicionais, JSON inválido, chaves duplicadas, raiz JSON inválida, ausência do arquivo de referência e seleção de mod não suportado.
 
-## Estado dos critérios
+Os arquivos de domínio são vinculados diretamente ao projeto de testes quando isso permite testar a lógica sem carregar as assemblies do jogo. Os testes de `Utils/Locations` usam dublês mínimos de `GameLocation` e `Game1`; eles não pretendem simular o runtime completo.
 
-A consolidação e a execução automatizada da suíte estão implementadas. Ainda é necessário manter a validação manual no jogo para comportamentos que dependem de SMAPI, Harmony, GMCM e do runtime do Stardew Valley. A spec permanece planejada enquanto esses cenários e os demais critérios originais não forem concluídos.
+### CI
+
+- `.github/workflows/tests.yml` executa a suíte consolidada .NET para alterações relevantes em projetos, testes e dependências, coletando cobertura de linhas e branches com Coverlet e publicando o relatório Cobertura como artefato `dotnet-coverage`.
+- O mesmo workflow executa os testes unitários Python do validador e a validação de paridade de chaves em jobs independentes por mod.
+- A validação geral do repositório permanece em `.github/workflows/validate.yml`, sem repetir a suíte de testes.
+
+A validação de traduções compara cada arquivo JSON com o respectivo `i18n/default.json`. JSON inválido, raiz que não seja objeto, chaves duplicadas, chaves ausentes ou chaves adicionais fazem o job falhar. Os testes unitários do script cobrem também os cenários negativos, sem depender dos arquivos reais dos mods.
+
+### Cenários de regressão
+
+Os testes cobrem regras determinísticas relacionadas a saldo, tempos, classificação de máquinas, estado independente de Casks, deduplicação de localidades e descoberta de interiores. Os relatos históricos de travamentos momentâneos não são tratados como defeitos confirmados: os testes verificam propriedades observáveis, como enumeração preguiçosa e ausência de processamento repetido da mesma instância.
+
+## Limitações e pendências
+
+- A compilação dos mods não faz parte dos workflows do GitHub Actions. Ela deve ser executada manualmente em ambiente local com Stardew Valley e SMAPI instalados.
+- `Utils/Utils.csproj` não depende mais de um caminho absoluto de instalação. As referências são resolvidas por `GamePath` ou pela variável de ambiente `STARDEW_VALLEY_PATH`; a compilação falha com mensagem explícita quando as assemblies não são encontradas.
+- A compilação manual verifica as referências reais e as dependências de build dos mods, incluindo a configuração de Harmony do ConfigureMachineSpeed. Ela não comprova o carregamento real de SMAPI/Harmony; essa parte exige execução e inspeção do log do SMAPI dentro do jogo.
+- Os cenários de jogo descritos em [tests/README.md](../../../tests/README.md) precisam ser executados manualmente antes de considerar esta spec concluída.
+- A validação de chaves no CI não substitui verificações de qualidade de tradução ou revisão linguística.
+
+## Validação local
+
+Execute a partir da raiz do repositório:
+
+```bash
+dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
+python -m unittest discover -s tests/python -v
+python scripts/validate-translations.py AddMoney
+python scripts/validate-translations.py AutoWater
+python scripts/validate-translations.py ConfigureMachineSpeed
+```
+
+A spec deve permanecer em andamento até que os três mods sejam compilados manualmente e os cenários de carregamento, Harmony, GMCM e comportamento sejam validados dentro do jogo.

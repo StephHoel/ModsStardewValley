@@ -5,14 +5,24 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <DebugType>none</DebugType>
+        <GamePath Condition="'$(GamePath)' == ''">$(STARDEW_VALLEY_PATH)</GamePath>
     </PropertyGroup>
 
     <ItemGroup>
         <Reference Include="Stardew Valley">
-            <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Stardew Valley\Stardew Valley.dll</HintPath>
+            <HintPath>$(GamePath)\Stardew Valley.dll</HintPath>
         </Reference>
         <Reference Include="StardewModdingAPI">
-            <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Stardew Valley\StardewModdingAPI.dll</HintPath>
+            <HintPath>$(GamePath)\StardewModdingAPI.dll</HintPath>
         </Reference>
     </ItemGroup>
+
+    <Target Name="ValidateStardewValleyReferences" BeforeTargets="ResolveReferences">
+        <Error Condition="'$(GamePath)' == ''"
+               Text="Stardew Valley path not configured. Set the GamePath MSBuild property or STARDEW_VALLEY_PATH environment variable." />
+        <Error Condition="!Exists('$(GamePath)\Stardew Valley.dll')"
+               Text="Stardew Valley.dll was not found under '$(GamePath)'. Set GamePath to the Stardew Valley installation directory." />
+        <Error Condition="!Exists('$(GamePath)\StardewModdingAPI.dll')"
+               Text="StardewModdingAPI.dll was not found under '$(GamePath)'. Install SMAPI or set GamePath to the correct game directory." />
+    </Target>
 </Project>
