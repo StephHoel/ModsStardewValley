@@ -2,7 +2,6 @@
 
 **Prioridade original:** P2  
 **Área:** TranslationSummary  
-**Situação:** Cancelada
 
 ## Justificativa do cancelamento
 

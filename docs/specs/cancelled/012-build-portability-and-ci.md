@@ -2,6 +2,7 @@
 
 **Prioridade:** P1  
 **Área:** Solução / CI
+**Situação:** Cancelada
 
 ## Contexto
 
@@ -21,7 +22,6 @@ O arquivo `Utils.csproj` aparentemente contém um HintPath absoluto para a insta
 - O CI valida todos os projetos suportados.
 - Os arquivos de lançamento contêm os arquivos pretendidos do mod, sem incluir diretórios de código-fonte não relacionados.
 - Não há valores provisórios nos workflows ativos de publicação.
-
 
 ## Implementação já incorporada
 
