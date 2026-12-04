@@ -1,0 +1,93 @@
+using Utils;
+using Xunit;
+
+namespace StardewValley
+{
+    // Minimal test doubles keep the shared enumeration logic testable without
+    // requiring a locally installed Stardew Valley game assembly in CI.
+    public class GameLocation
+    {
+        private readonly IEnumerable<GameLocation> interiors;
+
+        public GameLocation(params GameLocation[] interiors)
+        {
+            this.interiors = interiors;
+        }
+
+        public virtual IEnumerable<GameLocation> GetInstancedBuildingInteriors()
+            => interiors;
+    }
+
+    public static class Game1
+    {
+        public static IList<GameLocation> locations { get; set; } = new List<GameLocation>();
+    }
+}
+
+namespace ModsStardewValley.Tests.Utils
+{
+    public class LocationsTests
+    {
+        [Fact]
+        public void GetLocations_IncludesTopLevelLocationsAndInstancedInteriors()
+        {
+            var farmhouse = new StardewValley.GameLocation();
+            var shedInterior = new StardewValley.GameLocation();
+            var farm = new StardewValley.GameLocation(shedInterior);
+            StardewValley.Game1.locations = new List<StardewValley.GameLocation>
+            {
+                farm,
+                farmhouse
+            };
+
+            var result = Locations.GetLocations().ToList();
+
+            Assert.Equal(new[] { farm, shedInterior, farmhouse }, result);
+        }
+
+        [Fact]
+        public void GetLocations_ReturnsEachInstanceOnlyOnce()
+        {
+            var sharedInterior = new StardewValley.GameLocation();
+            var first = new StardewValley.GameLocation(sharedInterior, sharedInterior);
+            var second = new StardewValley.GameLocation(sharedInterior);
+            StardewValley.Game1.locations = new List<StardewValley.GameLocation>
+            {
+                first,
+                first,
+                second,
+                sharedInterior
+            };
+
+            var result = Locations.GetLocations().ToList();
+
+            Assert.Equal(new[] { first, sharedInterior, second }, result);
+            Assert.Equal(result.Count, result.Distinct(ReferenceEqualityComparer.Instance).Count());
+        }
+
+        [Fact]
+        public void GetLocations_IncludesCustomLoadedLocations()
+        {
+            var customLocation = new StardewValley.GameLocation();
+            StardewValley.Game1.locations = new List<StardewValley.GameLocation>
+            {
+                customLocation
+            };
+
+            Assert.Same(customLocation, Assert.Single(Locations.GetLocations()));
+        }
+
+        [Fact]
+        public void GetLocations_DoesNotInventUnloadedLocations()
+        {
+            var loaded = new StardewValley.GameLocation();
+            _ = new StardewValley.GameLocation();
+            StardewValley.Game1.locations = new List<StardewValley.GameLocation>
+            {
+                loaded
+            };
+
+            Assert.Same(loaded, Assert.Single(Locations.GetLocations()));
+        }
+    }
+}
