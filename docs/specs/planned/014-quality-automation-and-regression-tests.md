@@ -12,7 +12,7 @@ A solução não possuía uma suíte consolidada de testes automatizados. Como i
 
 - [x] Introduzir um projeto de testes para lógica pura: validação de configurações, cálculos de tempo, mapeamento de IDs e comparação de traduções.
 - [x] Criar dublês restritos para dependências do jogo quando isso melhorar a testabilidade, sem replicar desnecessariamente APIs externas.
-- [ ] Adicionar verificações básicas de compilação e carregamento para integrações com SMAPI e Harmony, quando viável.
+- [ ] Executar verificações de compilação com as assemblies reais do jogo/SMAPI e validar o carregamento dos mods e patches Harmony em runtime, quando houver runner configurado.
 - [x] Transformar relatos históricos conhecidos, incluindo cobertura de galpões/interiores e processamento duplicado, em cenários de regressão sem tratar relatos não verificados como defeitos confirmados.
 - [x] Documentar quais comportamentos exigem verificação manual dentro do jogo.
 
@@ -42,6 +42,7 @@ Os arquivos de domínio são vinculados diretamente ao projeto de testes quando 
 ### CI
 
 - `.github/workflows/tests.yml` executa a suíte consolidada .NET para alterações relevantes em projetos, testes e dependências.
+- O mesmo workflow oferece um job manual e opcional de build dos três mods em runner Windows próprio. Ele só é habilitado quando a variável de repositório `STARDEW_VALLEY_RUNNER_ENABLED` está definida como `true`; o runner precisa ter as labels `self-hosted`, `windows` e `stardew-valley`, além da variável de ambiente `STARDEW_VALLEY_PATH`.
 - O mesmo workflow executa os testes unitários Python do validador e a validação de paridade de chaves em jobs independentes por mod.
 - A validação geral do repositório permanece em `.github/workflows/validate.yml`, sem repetir a suíte de testes.
 
@@ -53,8 +54,9 @@ Os testes cobrem regras determinísticas relacionadas a saldo, tempos, classific
 
 ## Limitações e pendências
 
-- O runner hospedado do workflow não inicializa Stardew Valley nem carrega SMAPI, Harmony ou GMCM. Portanto, a suíte não comprova carregamento real dos mods nem compatibilidade de runtime.
-- A compilação completa dos mods ainda não é viável no runner atual: `Utils/Utils.csproj` referencia `Stardew Valley.dll` e `StardewModdingAPI.dll` por caminhos absolutos de uma instalação Steam local do Windows. Não há uma instalação do jogo ou runner de integração configurado nesta pipeline.
+- O runner hospedado padrão não possui Stardew Valley/SMAPI e não executa o job de build específico do jogo. Esse job depende de um runner Windows próprio, com a instalação do jogo e SMAPI, e permanece desativado até a configuração da variável `STARDEW_VALLEY_RUNNER_ENABLED=true` no repositório.
+- `Utils/Utils.csproj` não depende mais de um caminho absoluto de instalação. As referências são resolvidas por `GamePath` ou pela variável de ambiente `STARDEW_VALLEY_PATH`; a compilação falha com mensagem explícita quando as assemblies não são encontradas.
+- O job opcional verifica a compilação com as referências reais e as dependências de build dos mods, incluindo a configuração de Harmony do ConfigureMachineSpeed. Ele não inicia o jogo nem comprova carregamento real de SMAPI/Harmony; essa parte continua exigindo execução e inspeção do log do SMAPI em jogo.
 - Os cenários de jogo descritos em [tests/README.md](../../../tests/README.md) precisam ser executados manualmente antes de considerar esta spec concluída.
 - A validação de chaves no CI não substitui verificações de qualidade de tradução ou revisão linguística.
 
@@ -70,4 +72,4 @@ python scripts/validate-translations.py AutoWater
 python scripts/validate-translations.py ConfigureMachineSpeed
 ```
 
-A spec deve permanecer em andamento até que os cenários manuais sejam executados e que exista um ambiente com as dependências do jogo para validar compilação e integração SMAPI/Harmony.
+A spec deve permanecer em andamento até que o job de build seja executado em um runner configurado e os cenários manuais de carregamento, Harmony, GMCM e comportamento dos mods sejam validados dentro do jogo.
