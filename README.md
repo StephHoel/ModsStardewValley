@@ -49,7 +49,7 @@ The `.github/workflows/tests.yml` workflow runs the consolidated .NET test suite
 
 The `.github/workflows/validate.yml` workflow performs repository-level checks, including project XML, JSON and mod manifests, and building the TranslationSummary tool. It also validates version changes for affected .NET projects.
 
-For a build against the actual Stardew Valley/SMAPI assemblies, `Utils/Utils.csproj` accepts the `GamePath` MSBuild property or the `STARDEW_VALLEY_PATH` environment variable. The `tests.yml` workflow also provides an optional manual build job for a configured Windows self-hosted runner. See [the test guide](tests/README.md#build-com-as-dependencias-do-jogo) for setup instructions. This checks compilation only; loading and runtime behavior still require manual in-game validation.
+For a build against the actual Stardew Valley/SMAPI assemblies, `Utils/Utils.csproj` accepts the `GamePath` MSBuild property or the `STARDEW_VALLEY_PATH` environment variable. Mod compilation is always performed manually in an environment with the game and SMAPI installed, before preparing the release packages. After the changes reach `main`, use the corresponding publishing workflow to upload the manually built packages. See [the test guide](tests/README.md#compilação-manual-com-as-dependências-do-jogo) for the commands and validation steps. Compilation and in-game runtime checks are separate manual steps.
 
 ## Dev
 

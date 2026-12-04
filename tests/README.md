@@ -38,9 +38,9 @@ O arquivo `i18n/default.json` é a referência. Todos os outros arquivos JSON do
 
 Essa validação verifica estrutura e paridade de chaves. Os testes em `tests/python/test_validate_translations.py` cobrem os cenários válidos e inválidos do script, incluindo chaves ausentes/adicionais, JSON malformado, chaves duplicadas, raiz que não seja objeto, referência ausente e argumento de mod não suportado. A validação não substitui revisão de qualidade, correção semântica ou revisão linguística das traduções.
 
-## Build com as dependências do jogo
+## Compilação manual com as dependências do jogo
 
-`Utils/Utils.csproj` resolve as assemblies do jogo pelo parâmetro MSBuild `GamePath` ou pela variável de ambiente `STARDEW_VALLEY_PATH`. No PowerShell, configure o diretório de instalação do Stardew Valley (que também contém `StardewModdingAPI.dll`) e compile cada mod:
+A compilação dos mods não é executada no GitHub Actions. Ela deve ser feita manualmente em uma máquina com Stardew Valley e SMAPI instalados, antes de preparar os pacotes para publicação. `Utils/Utils.csproj` resolve as assemblies pelo parâmetro MSBuild `GamePath` ou pela variável de ambiente `STARDEW_VALLEY_PATH`. No PowerShell:
 
 ```powershell
 $env:STARDEW_VALLEY_PATH = "C:\Program Files (x86)\Steam\steamapps\common\Stardew Valley"
@@ -50,18 +50,7 @@ dotnet build AutoWater/AutoWater.csproj --configuration Release "-p:GamePath=$en
 dotnet build ConfigureMachineSpeed/ConfigureMachineSpeed.csproj --configuration Release "-p:GamePath=$env:STARDEW_VALLEY_PATH"
 ```
 
-O build valida a resolução das referências e a compilação dos mods com suas dependências, incluindo a configuração de Harmony do ConfigureMachineSpeed. Ele não substitui o teste de carregamento em runtime.
-
-### Job opcional no GitHub Actions
-
-O workflow `.github/workflows/tests.yml` possui um job manual para essa compilação. Para habilitá-lo:
-
-1. Configure um runner Windows próprio com as labels `self-hosted`, `windows` e `stardew-valley`.
-2. Defina `STARDEW_VALLEY_PATH` no ambiente do serviço do runner, apontando para a pasta que contém `Stardew Valley.dll` e `StardewModdingAPI.dll`.
-3. Crie a variável de repositório `STARDEW_VALLEY_RUNNER_ENABLED` com o valor `true`.
-4. Execute manualmente o workflow **Testes automatizados** pela aba Actions.
-
-Sem essa variável, o job específico do jogo permanece desativado e o CI hospedado continua independente da instalação local. O job compila os mods, mas não inicia o jogo nem verifica o carregamento dos patches Harmony.
+Após a compilação, confira os artefatos e valide o carregamento dos mods no jogo, incluindo os patches Harmony e as configurações GMCM. Somente depois dessa revisão os pacotes devem ser enviados pelo workflow de publicação correspondente, quando as alterações já estiverem na `main`. O workflow de upload não compila os projetos.
 
 ## Verificações manuais dentro do jogo
 
@@ -95,7 +84,6 @@ Os cenários abaixo dependem do runtime de Stardew Valley/SMAPI e devem ser exec
 
 ### Integração, compatibilidade e publicação
 
-- Compilar os mods em um ambiente com Stardew Valley/SMAPI detectados ou com `STARDEW_VALLEY_PATH` configurado.
 - Iniciar o jogo e conferir o log do SMAPI para erros de carregamento e registro de patches Harmony.
 - Abrir e salvar as configurações do GMCM, incluindo redefinição e reinicialização do jogo.
 - Conferir os ZIPs gerados em `_releases` e verificar se cada pacote contém somente os arquivos do mod correspondente.
