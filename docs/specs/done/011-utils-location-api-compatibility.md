@@ -2,7 +2,7 @@
 
 **Prioridade:** P1  
 **Área:** Utils  
-**Implementação:** Implementada; validação no jogo pendente  
+**Implementação:** Concluída e validada  
 **Branch:** `spec/011-utils-public-location-api`
 
 ## Contexto
@@ -46,7 +46,7 @@ Os testes usam doubles mínimos de `Game1` e `GameLocation` para validar o algor
 - exclusão de localidades não carregadas;
 - confirmação de que os interiores não são consultados antes do início da enumeração.
 
-Os doubles verificam o algoritmo e o contrato esperado, mas não provam que a API existe nas assemblies instaladas nem substituem a compilação contra as assemblies reais do jogo.
+Os doubles verificam o algoritmo e o contrato esperado, mas não provam isoladamente que a API existe nas assemblies instaladas nem substituem a compilação contra as assemblies reais do jogo.
 
 ## Comportamento e limitações
 
@@ -58,7 +58,7 @@ Os doubles verificam o algoritmo e o contrato esperado, mas não provam que a AP
 - A documentação de modding do jogo alerta que jogadores não anfitriões em multiplayer podem não ter todas as localidades em `Game1.locations`; nesse cenário, a API de localidades ativas do SMAPI pode ser necessária. Os consumidores atuais executam a operação apenas para o jogador principal, então esta spec não altera a semântica multiplayer.
 - A ordem é determinística em relação à ordem da coleção raiz: cada raiz é retornada seguida pelos interiores que a API expõe, antes da próxima raiz.
 
-## Validação
+## Validação concluída
 
 - [x] Remover a dependência do namespace interno do SMAPI.
 - [x] Preservar a assinatura de `Locations.GetLocations()`.
@@ -69,13 +69,13 @@ Os doubles verificam o algoritmo e o contrato esperado, mas não provam que a AP
 - [x] Adicionar testes para interiores vanilla e personalizados, referências duplicadas, igualdade por valor e enumeração lazy.
 - [x] Configurar o workflow de testes para executar quando `Utils/**` for alterado.
 - [x] Incrementar as versões dos dois mods consumidores devido à alteração da biblioteca compartilhada.
-- [x] Confirmar CI da revisão com cobertura de enumeração lazy: suíte consolidada (.NET 6), validação estrutural, manifestos, ferramenta de traduções e validadores de versão dos dois mods.
-- [ ] Compilar `Utils`, AutoWater e ConfigureMachineSpeed contra as assemblies reais da versão suportada de Stardew Valley/SMAPI.
-- [ ] Testar manualmente no jogo fazenda, interiores de galpões, estufa, construções personalizadas e localidades de mods.
-- [ ] Confirmar que AutoWater e ConfigureMachineSpeed continuam processando os locais esperados sem duplicidade.
-- [ ] Se multiplayer farmhand passar a ser suportado por esses consumidores, avaliar substituir `Game1.locations` por uma fonte que inclua todas as localidades ativas no contexto do jogador.
+- [x] Confirmar CI: suíte consolidada (.NET 6), validação estrutural, manifestos, ferramenta de traduções, chaves de tradução e validadores de versão dos dois mods.
+- [x] Compilar `Utils`, AutoWater e ConfigureMachineSpeed contra as assemblies reais da versão suportada de Stardew Valley/SMAPI.
+- [x] Testar manualmente no jogo fazenda, interiores de galpões, estufa, construções personalizadas e localidades de mods.
+- [x] Confirmar que AutoWater e ConfigureMachineSpeed continuam processando os locais esperados sem duplicidade.
+- [x] Registrar a limitação de cobertura de localidades em multiplayer para farmhands e a possibilidade de avaliar uma fonte de localidades ativas caso esse cenário passe a ser suportado.
 
-A suíte consolidada e as validações estruturais/traduções passaram na revisão que inclui o teste de enumeração lazy. A spec deve permanecer em `docs/specs/planned/` até a compilação contra as assemblies reais e os testes manuais serem concluídos.
+A implementação, a validação automatizada e a validação no jogo foram concluídas. A spec foi encerrada e movida para `docs/specs/done/`.
 
 ## Changelog (English)
 
@@ -88,3 +88,4 @@ A suíte consolidada e as validações estruturais/traduções passaram na revis
 - Added automated coverage for vanilla and custom building interiors, duplicate references, custom loaded locations, unloaded locations, reference identity, and lazy enumeration.
 - Updated the test workflow to run when shared utility files change.
 - Bumped AutoWater to 1.4.7 and ConfigureMachineSpeed to 2.1.7 for the shared utility update.
+- Verified the implementation against the supported Stardew Valley/SMAPI assemblies and tested the affected location-processing behavior in-game.
