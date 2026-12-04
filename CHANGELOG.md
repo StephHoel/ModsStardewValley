@@ -14,4 +14,4 @@ Repository-wide quality automation and regression test improvements.
 
 - Updated the Spec 014 documentation to distinguish automated coverage, manual in-game validation, and integration checks that require a Stardew Valley/SMAPI environment.
 - Clarified that SMAPI/Harmony integration validation remains deferred until a suitable game-enabled build runner is available.
-- Archived the redundant Spec 013 under cancelled specifications because translation-key validation is covered by Spec 014.
+- Restored Spec 013 under planned specifications. Spec 012 remains cancelled as previously intended.
