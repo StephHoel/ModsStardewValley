@@ -16,8 +16,13 @@ namespace StardewValley
 
         public string? EqualityKey { get; set; }
 
+        public int InteriorEnumerationCount { get; private set; }
+
         public virtual IEnumerable<GameLocation> GetInstancedBuildingInteriors()
-            => interiors;
+        {
+            InteriorEnumerationCount++;
+            return interiors;
+        }
 
         public override bool Equals(object? obj)
             => obj is GameLocation other
@@ -138,6 +143,25 @@ namespace ModsStardewValley.Tests.Utils
             };
 
             Assert.Same(loaded, Assert.Single(Locations.GetLocations()));
+        }
+
+        [Fact]
+        public void GetLocations_DoesNotEnumerateInteriorsUntilEnumerationStarts()
+        {
+            var farm = new StardewValley.GameLocation(new StardewValley.GameLocation());
+            StardewValley.Game1.locations = new List<StardewValley.GameLocation> { farm };
+
+            var locations = Locations.GetLocations();
+
+            Assert.Equal(0, farm.InteriorEnumerationCount);
+
+            using var enumerator = locations.GetEnumerator();
+            Assert.True(enumerator.MoveNext());
+            Assert.Same(farm, enumerator.Current);
+            Assert.Equal(0, farm.InteriorEnumerationCount);
+
+            Assert.True(enumerator.MoveNext());
+            Assert.Equal(1, farm.InteriorEnumerationCount);
         }
     }
 }
