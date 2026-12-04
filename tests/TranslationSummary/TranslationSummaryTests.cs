@@ -1,0 +1,121 @@
+using TranslationSummary;
+using TranslationSummary.Enums;
+using Xunit;
+
+namespace ModsStardewValley.Tests.TranslationSummary;
+
+public sealed class ModFolderTests
+{
+    [Fact]
+    public void GetStatusForLocale_ReturnsStoredStatusAndMarksMissingLocales()
+    {
+        var folder = new ModFolder(new DirectoryInfo("AddMoney"), "AddMoney", "Add Money");
+        folder.TranslationStatus["i18n"] = new Dictionary<string, TranslationStatusEnum>
+        {
+            ["pt"] = TranslationStatusEnum.Complete,
+            ["de"] = TranslationStatusEnum.Incomplete
+        };
+
+        var result = folder.GetStatusForLocale("pt");
+
+        Assert.Equal(TranslationStatusEnum.Complete, result["i18n"]);
+        Assert.Equal(TranslationStatusEnum.Missing, folder.GetStatusForLocale("fr")["i18n"]);
+    }
+
+    [Fact]
+    public void GetStatusForLocale_DoesNotMutateStoredStatuses()
+    {
+        var folder = new ModFolder(new DirectoryInfo("AddMoney"), "AddMoney", "Add Money");
+        folder.TranslationStatus["i18n"] = new Dictionary<string, TranslationStatusEnum>
+        {
+            ["pt"] = TranslationStatusEnum.Complete
+        };
+
+        _ = folder.GetStatusForLocale("fr");
+
+        Assert.Single(folder.TranslationStatus["i18n"]);
+        Assert.DoesNotContain("fr", folder.TranslationStatus["i18n"].Keys);
+    }
+}
+
+public sealed class WarningCollectorTests
+{
+    [Fact]
+    public void Collect_ReturnsOnlyModsWithWarnings()
+    {
+        var clean = new ModFolder(new DirectoryInfo("CleanMod"), "CleanMod", "Clean Mod");
+        var warned = new ModFolder(new DirectoryInfo("WarnedMod"), "WarnedMod", "Warned Mod");
+        warned.Warnings.Add("Missing translation key: title");
+
+        var result = WarningCollector.Collect(new[] { clean, warned }).ToArray();
+
+        var warning = Assert.Single(result);
+        Assert.Equal("Warned Mod", warning.ModName);
+        Assert.Equal("WarnedMod", warning.RelativePath);
+        Assert.Contains("Missing translation key: title", warning.Warnings);
+    }
+
+    [Fact]
+    public void Collect_ReturnsStableOrderFromInput()
+    {
+        var first = new ModFolder(new DirectoryInfo("First"), "First", "First");
+        var second = new ModFolder(new DirectoryInfo("Second"), "Second", "Second");
+        first.Warnings.Add("first");
+        second.Warnings.Add("second");
+
+        var result = WarningCollector.Collect(new[] { first, second }).ToArray();
+
+        Assert.Equal(new[] { "First", "Second" }, result.Select(item => item.ModName));
+    }
+}
+
+public sealed class MarkdownGeneratorTests
+{
+    [Fact]
+    public void GenerateSummary_ContainsModNameAndTranslationStatuses()
+    {
+        var folder = new ModFolder(new DirectoryInfo("AddMoney"), "AddMoney", "Add Money");
+        folder.TranslationStatus["i18n"] = new Dictionary<string, TranslationStatusEnum>
+        {
+            ["pt"] = TranslationStatusEnum.Complete,
+            ["de"] = TranslationStatusEnum.Missing
+        };
+
+        var markdown = MarkdownGenerator.GenerateSummary(new[] { folder });
+
+        Assert.Contains("Add Money", markdown);
+        Assert.Contains("pt.json", markdown);
+        Assert.Contains("✓", markdown);
+        Assert.Contains("❑", markdown);
+    }
+
+    [Fact]
+    public void GenerateSummary_IsDeterministicForTheSameInput()
+    {
+        var folder = new ModFolder(new DirectoryInfo("AddMoney"), "AddMoney", "Add Money");
+        folder.TranslationStatus["i18n"] = new Dictionary<string, TranslationStatusEnum>
+        {
+            ["pt"] = TranslationStatusEnum.Complete,
+            ["de"] = TranslationStatusEnum.Incomplete
+        };
+
+        var first = MarkdownGenerator.GenerateSummary(new[] { folder });
+        var second = MarkdownGenerator.GenerateSummary(new[] { folder });
+
+        Assert.Equal(first, second);
+    }
+
+    [Fact]
+    public void GenerateWarnings_ContainsModPathAndWarningDetails()
+    {
+        var warnings = new[]
+        {
+            ("AutoWater", "AutoWater", new HashSet<string> { "Missing token {0}" })
+        };
+
+        var markdown = MarkdownGenerator.GenerateWarnings(warnings);
+
+        Assert.Contains("AutoWater", markdown);
+        Assert.Contains("Missing token {0}", markdown);
+    }
+}
