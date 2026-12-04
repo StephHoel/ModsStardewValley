@@ -1,15 +1,34 @@
 # 013 - TranslationSummary: validação e relatórios
 
-**Prioridade original:** P2  
-**Área:** TranslationSummary  
+**Prioridade:** P2  
+**Área:** TranslationSummary
 
-## Justificativa do cancelamento
+## Contexto
 
-Esta especificação foi cancelada porque a validação de traduções via CI já foi incluída em outra especificação e incorporada ao planejamento de automação. A criação desta spec duplicava um trabalho que já estava contemplado no escopo existente.
+A ferramenta de console compara `default.json` com os arquivos de tradução. A análise estática sugere que `PopulateTranslationStatusEnum` pode ser chamado mais de uma vez para cada mod.
 
-A validação automatizada de arquivos de tradução por mod permanece coberta pela especificação que incorporou essa implementação. Esta spec não deve ser retomada como trabalho independente.
+## Requisitos
 
-## Histórico
+- Validar a sintaxe dos arquivos JSON e informar o caminho do arquivo e uma localização útil do erro.
+- Relatar chaves ausentes, adicionais e obsoletas nas traduções.
+- Detectar divergências em marcadores e tokens, preservando os tokens de formatação.
+- Evitar a duplicação do preenchimento de status e tornar o processamento determinístico.
+- Disponibilizar códigos de saída úteis para integração com CI.
 
-- Movida de `docs/specs/planned/` para `docs/specs/cancelled/` em 2026-12-04.
-- Nenhuma implementação adicional é necessária a partir desta especificação.
+## Critérios de aceitação
+
+- Os casos de teste cobrem arquivos válidos e inválidos, chaves ausentes e adicionais e divergências de marcadores.
+- Execuções repetidas produzem resultados estáveis.
+- O CI consegue distinguir sucesso, falhas de validação e erros da ferramenta.
+
+## Validação de chaves no CI
+
+Foi adicionada uma validação independente por mod no workflow `.github/workflows/tests.yml`:
+
+- AddMoney: compara todos os arquivos `AddMoney/i18n/*.json` com `AddMoney/i18n/default.json`.
+- AutoWater: compara todos os arquivos `AutoWater/i18n/*.json` com `AutoWater/i18n/default.json`.
+- ConfigureMachineSpeed: compara todos os arquivos `ConfigureMachineSpeed/i18n/*.json` com `ConfigureMachineSpeed/i18n/default.json`.
+
+Cada job falha quando encontra JSON inválido, arquivo de referência ausente, chaves ausentes ou chaves extras. Os jobs são independentes, permitindo identificar diretamente qual mod apresenta divergências.
+
+Essa verificação cobre a igualdade do conjunto de chaves no CI, mas não substitui os requisitos desta spec para a ferramenta TranslationSummary, como análise de marcadores/tokens, relatórios detalhados e códigos de saída específicos. Esses requisitos continuam pendentes.
