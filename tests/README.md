@@ -2,13 +2,16 @@
 
 ## Execução automatizada
 
-Execute a suíte consolidada a partir da raiz do repositório:
+Execute a suíte consolidada .NET a partir da raiz do repositório:
 
 ```bash
 dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
+python -m unittest discover -s tests/python -v
 ```
 
 O projeto utiliza .NET 6 e Central Package Management em `Directory.Packages.props`.
+
+Os comandos acima executam tanto a suíte .NET quanto os testes unitários Python do validador de traduções.
 
 A suíte cobre:
 
@@ -33,7 +36,7 @@ python scripts/validate-translations.py ConfigureMachineSpeed
 
 O arquivo `i18n/default.json` é a referência. Todos os outros arquivos JSON do diretório devem possuir exatamente o mesmo conjunto de chaves. JSON inválido, raiz que não seja objeto, chaves duplicadas, ausentes ou adicionais causam falha.
 
-Essa validação verifica estrutura e paridade de chaves. Ela não substitui revisão de qualidade, correção semântica ou revisão linguística das traduções.
+Essa validação verifica estrutura e paridade de chaves. Os testes em `tests/python/test_validate_translations.py` cobrem os cenários válidos e inválidos do script, incluindo chaves ausentes/adicionais, JSON malformado, chaves duplicadas, raiz que não seja objeto, referência ausente e argumento de mod não suportado. A validação não substitui revisão de qualidade, correção semântica ou revisão linguística das traduções.
 
 ## Verificações manuais dentro do jogo
 

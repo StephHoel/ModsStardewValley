@@ -20,7 +20,7 @@ A solução não possuía uma suíte consolidada de testes automatizados. Como i
 
 - [x] A lógica determinística central possui testes automatizados e reproduzíveis.
 - [x] Os testes são executados no CI e suas falhas impedem a validação.
-- [ ] Há instruções de testes manuais para todos os comportamentos que não podem ser cobertos de forma confiável por testes unitários.
+- [x] Há instruções de testes manuais para todos os comportamentos que não podem ser cobertos de forma confiável por testes unitários.
 - [ ] As verificações de integração com SMAPI/Harmony são executadas em um ambiente que disponha das dependências do jogo, quando essa infraestrutura estiver disponível.
 
 ## Implementação
@@ -35,16 +35,17 @@ A suíte consolidada está em `tests/ModsStardewValley.Tests.csproj`, com alvo .
 - **Utils:** enumeração de localidades e interiores, preservação da identidade das instâncias, deduplicação e avaliação preguiçosa.
 - **TranslationSummary:** status por idioma, detecção de traduções incompletas, coleta de avisos e geração determinística de relatórios.
 - **VersionUpdater:** cálculo de versões, descoberta de projetos e atualização isolada do campo de versão.
+- **Validador de traduções:** testes Python para igualdade de chaves, chaves ausentes/adicionais, JSON inválido, chaves duplicadas, raiz JSON inválida, ausência do arquivo de referência e seleção de mod não suportado.
 
 Os arquivos de domínio são vinculados diretamente ao projeto de testes quando isso permite testar a lógica sem carregar as assemblies do jogo. Os testes de `Utils/Locations` usam dublês mínimos de `GameLocation` e `Game1`; eles não pretendem simular o runtime completo.
 
 ### CI
 
-- `.github/workflows/tests.yml` executa a suíte consolidada para alterações relevantes em projetos, testes e dependências.
-- O mesmo workflow executa validação de paridade de chaves de tradução em jobs independentes por mod, usando `scripts/validate-translations.py`.
+- `.github/workflows/tests.yml` executa a suíte consolidada .NET para alterações relevantes em projetos, testes e dependências.
+- O mesmo workflow executa os testes unitários Python do validador e a validação de paridade de chaves em jobs independentes por mod.
 - A validação geral do repositório permanece em `.github/workflows/validate.yml`, sem repetir a suíte de testes.
 
-A validação de traduções compara cada arquivo JSON com o respectivo `i18n/default.json`. JSON inválido, raiz que não seja objeto, chaves duplicadas, chaves ausentes ou chaves adicionais fazem o job falhar.
+A validação de traduções compara cada arquivo JSON com o respectivo `i18n/default.json`. JSON inválido, raiz que não seja objeto, chaves duplicadas, chaves ausentes ou chaves adicionais fazem o job falhar. Os testes unitários do script cobrem também os cenários negativos, sem depender dos arquivos reais dos mods.
 
 ### Cenários de regressão
 
@@ -52,20 +53,21 @@ Os testes cobrem regras determinísticas relacionadas a saldo, tempos, classific
 
 ## Limitações e pendências
 
-- O runner hospedado do workflow de testes não inicializa Stardew Valley nem carrega SMAPI, Harmony ou GMCM. Portanto, a suíte não comprova carregamento real dos mods nem compatibilidade de runtime.
-- A compilação completa dos mods depende da infraestrutura de build e das dependências descritas na Spec 012.
-- Os cenários de jogo descritos em [tests/README.md](../../../tests/README.md) ainda precisam ser executados manualmente antes de considerar esta spec concluída.
-- A validação de chaves de tradução no CI não substitui verificações de qualidade de tradução ou revisão linguística.
+- O runner hospedado do workflow não inicializa Stardew Valley nem carrega SMAPI, Harmony ou GMCM. Portanto, a suíte não comprova carregamento real dos mods nem compatibilidade de runtime.
+- A compilação completa dos mods ainda não é viável no runner atual: `Utils/Utils.csproj` referencia `Stardew Valley.dll` e `StardewModdingAPI.dll` por caminhos absolutos de uma instalação Steam local do Windows. Não há uma instalação do jogo ou runner de integração configurado nesta pipeline.
+- Os cenários de jogo descritos em [tests/README.md](../../../tests/README.md) precisam ser executados manualmente antes de considerar esta spec concluída.
+- A validação de chaves no CI não substitui verificações de qualidade de tradução ou revisão linguística.
 
-## Validação
+## Validação local
 
-Execute localmente:
+Execute a partir da raiz do repositório:
 
 ```bash
 dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
+python -m unittest discover -s tests/python -v
 python scripts/validate-translations.py AddMoney
 python scripts/validate-translations.py AutoWater
 python scripts/validate-translations.py ConfigureMachineSpeed
 ```
 
-A spec deve permanecer em andamento até que os cenários manuais e as verificações de integração viáveis sejam executados e registrados.
+A spec deve permanecer em andamento até que os cenários manuais sejam executados e que exista um ambiente com as dependências do jogo para validar compilação e integração SMAPI/Harmony.
