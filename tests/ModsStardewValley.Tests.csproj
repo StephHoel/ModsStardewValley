@@ -23,7 +23,7 @@
         <Compile Include="$(MSBuildThisFileDirectory)..\AddMoney\MoneyAdditionEventProcessor.cs" Link="AddMoney/MoneyAdditionEventProcessor.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\AddMoney\ConfigLoader.cs" Link="AddMoney/ConfigLoader.cs" />
 
-        <Compile Include="$(MSBuildThisFileDirectory)..\\Utils\\Locations.cs" Link="Utils/Locations.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\Utils\Locations.cs" Link="Utils/Locations.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\AutoWater\ToggleInput.cs" Link="AutoWater/ToggleInput.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\AutoWater\LocationSelection.cs" Link="AutoWater/LocationSelection.cs" />
 
