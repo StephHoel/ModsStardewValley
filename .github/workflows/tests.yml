@@ -1,4 +1,4 @@
-name: Automated tests
+name: Testes automatizados
 
 on:
   pull_request:
@@ -38,20 +38,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tests:
-    name: Consolidated test suite (.NET 6)
+  testes:
+    name: Suíte consolidada (.NET 6)
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Obter código
         uses: actions/checkout@v7
-      - name: Set up .NET
+      - name: Configurar .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
-      - name: Run all tests
+      - name: Executar todos os testes
         run: dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
 
-  validate-translations:
+  validar-traducoes:
     name: Validate translations (${{ matrix.mod }})
     runs-on: ubuntu-latest
     strategy:
@@ -59,7 +59,7 @@ jobs:
       matrix:
         mod: [AddMoney, AutoWater, ConfigureMachineSpeed]
     steps:
-      - name: Check out repository
+      - name: Obter código
         uses: actions/checkout@v7
       - name: Set up Python
         uses: actions/setup-python@v5
