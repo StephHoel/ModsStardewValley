@@ -31,6 +31,7 @@ A rotina compartilhada é consumida pelo AutoWater e pelo ConfigureMachineSpeed.
 - Não carregar localidades sob demanda. O helper enumera apenas o estado atualmente carregado do mundo.
 - Manter a enumeração lazy, sem materializar toda a coleção antes do consumo.
 - Os consumidores desta rotina só devem aplicar uma segunda deduplicação se ela também usar identidade de referência. O ConfigureMachineSpeed agora consome diretamente o resultado já único do helper.
+- Como a biblioteca Utils é compartilhada, a versão do AutoWater foi incrementada de 1.4.6 para 1.4.7 e a do ConfigureMachineSpeed de 2.1.6 para 2.1.7.
 
 ## Cobertura automatizada
 
@@ -66,13 +67,14 @@ Os doubles verificam o algoritmo e o contrato esperado, mas não provam que a AP
 - [x] Remover `.Distinct()` com igualdade padrão do consumidor ConfigureMachineSpeed.
 - [x] Adicionar testes para interiores vanilla e personalizados, referências duplicadas e igualdade por valor.
 - [x] Configurar o workflow de testes para executar quando `Utils/**` for alterado.
-- [ ] Confirmar o CI da revisão mais recente após as alterações finais.
+- [x] Incrementar as versões dos dois mods consumidores devido à alteração da biblioteca compartilhada.
+- [ ] Confirmar a conclusão do CI da revisão mais recente após as alterações finais (suíte consolidada, validação estrutural, manifestos, ferramenta de traduções e versões dos dois mods).
 - [ ] Compilar `Utils`, AutoWater e ConfigureMachineSpeed contra as assemblies reais da versão suportada de Stardew Valley/SMAPI.
 - [ ] Testar manualmente no jogo fazenda, interiores de galpões, estufa, construções personalizadas e localidades de mods.
 - [ ] Confirmar que AutoWater e ConfigureMachineSpeed continuam processando os locais esperados sem duplicidade.
 - [ ] Se multiplayer farmhand passar a ser suportado por esses consumidores, avaliar substituir `Game1.locations` por uma fonte que inclua todas as localidades ativas no contexto do jogador.
 
-A spec deve permanecer em `docs/specs/planned/` até a compilação contra as assemblies reais e os testes manuais serem concluídos.
+A suíte consolidada passou em uma revisão anterior da branch. A revisão final, que também inclui os testes adicionais e os incrementos de versão, está com os workflows em execução. A spec deve permanecer em `docs/specs/planned/` até o CI final, a compilação contra as assemblies reais e os testes manuais serem concluídos.
 
 ## Changelog (English)
 
@@ -84,3 +86,4 @@ A spec deve permanecer em `docs/specs/planned/` até a compilação contra as as
 - Removed the default equality-based `Distinct()` call from ConfigureMachineSpeed because the shared helper already returns unique instances.
 - Added automated coverage for vanilla and custom building interiors, duplicate references, custom loaded locations, unloaded locations, and reference identity.
 - Updated the test workflow to run when shared utility files change.
+- Bumped AutoWater to 1.4.7 and ConfigureMachineSpeed to 2.1.7 for the shared utility update.
