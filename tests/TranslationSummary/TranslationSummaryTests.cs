@@ -36,6 +36,14 @@ public sealed class ModFolderTests
         Assert.Single(folder.TranslationStatus["i18n"]);
         Assert.DoesNotContain("fr", folder.TranslationStatus["i18n"].Keys);
     }
+
+    [Fact]
+    public void GetStatusForLocale_ReturnsEmptyDictionaryWhenNoTranslationDirectoriesExist()
+    {
+        var folder = new ModFolder(new DirectoryInfo("Empty"), "Empty", "Empty");
+
+        Assert.Empty(folder.GetStatusForLocale("pt"));
+    }
 }
 
 public sealed class WarningCollectorTests
@@ -56,7 +64,15 @@ public sealed class WarningCollectorTests
     }
 
     [Fact]
-    public void Collect_ReturnsStableOrderFromInput()
+    public void Collect_ReturnsEmptySequenceWhenNoWarningsExist()
+    {
+        var folder = new ModFolder(new DirectoryInfo("CleanMod"), "CleanMod", "Clean Mod");
+
+        Assert.Empty(WarningCollector.Collect(new[] { folder }));
+    }
+
+    [Fact]
+    public void Collect_PreservesInputOrder()
     {
         var first = new ModFolder(new DirectoryInfo("First"), "First", "First");
         var second = new ModFolder(new DirectoryInfo("Second"), "Second", "Second");
@@ -99,10 +115,18 @@ public sealed class MarkdownGeneratorTests
             ["de"] = TranslationStatusEnum.Incomplete
         };
 
-        var first = MarkdownGenerator.GenerateSummary(new[] { folder });
-        var second = MarkdownGenerator.GenerateSummary(new[] { folder });
+        Assert.Equal(
+            MarkdownGenerator.GenerateSummary(new[] { folder }),
+            MarkdownGenerator.GenerateSummary(new[] { folder }));
+    }
 
-        Assert.Equal(first, second);
+    [Fact]
+    public void GenerateSummary_HandlesEmptyModCollection()
+    {
+        var markdown = MarkdownGenerator.GenerateSummary(Array.Empty<ModFolder>());
+
+        Assert.Contains("## Translating the mods", markdown);
+        Assert.Contains("German", markdown);
     }
 
     [Fact]
@@ -117,5 +141,12 @@ public sealed class MarkdownGeneratorTests
 
         Assert.Contains("AutoWater", markdown);
         Assert.Contains("Missing token {0}", markdown);
+    }
+
+    [Fact]
+    public void GenerateWarnings_HandlesEmptyCollection()
+    {
+        Assert.Contains("## Warnings", MarkdownGenerator.GenerateWarnings(
+            Array.Empty<(string ModName, string RelativePath, HashSet<string> Warnings)>()));
     }
 }
