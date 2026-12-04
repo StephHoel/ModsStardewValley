@@ -43,7 +43,8 @@ Os testes usam doubles mínimos de `Game1` e `GameLocation` para validar o algor
 - interiores repetidos na mesma origem ou compartilhados entre origens;
 - duas instâncias distintas que retornam igualdade por valor;
 - localidades personalizadas registradas na coleção carregada;
-- exclusão de localidades não carregadas.
+- exclusão de localidades não carregadas;
+- confirmação de que os interiores não são consultados antes do início da enumeração.
 
 Os doubles verificam o algoritmo e o contrato esperado, mas não provam que a API existe nas assemblies instaladas nem substituem a compilação contra as assemblies reais do jogo.
 
@@ -65,16 +66,16 @@ Os doubles verificam o algoritmo e o contrato esperado, mas não provam que a AP
 - [x] Deduplicar por identidade de referência.
 - [x] Manter localidades personalizadas já carregadas.
 - [x] Remover `.Distinct()` com igualdade padrão do consumidor ConfigureMachineSpeed.
-- [x] Adicionar testes para interiores vanilla e personalizados, referências duplicadas e igualdade por valor.
+- [x] Adicionar testes para interiores vanilla e personalizados, referências duplicadas, igualdade por valor e enumeração lazy.
 - [x] Configurar o workflow de testes para executar quando `Utils/**` for alterado.
 - [x] Incrementar as versões dos dois mods consumidores devido à alteração da biblioteca compartilhada.
-- [ ] Confirmar a conclusão do CI da revisão mais recente após as alterações finais (suíte consolidada, validação estrutural, manifestos, ferramenta de traduções e versões dos dois mods).
+- [x] Confirmar CI da revisão com cobertura de enumeração lazy: suíte consolidada (.NET 6), validação estrutural, manifestos, ferramenta de traduções e validadores de versão dos dois mods.
 - [ ] Compilar `Utils`, AutoWater e ConfigureMachineSpeed contra as assemblies reais da versão suportada de Stardew Valley/SMAPI.
 - [ ] Testar manualmente no jogo fazenda, interiores de galpões, estufa, construções personalizadas e localidades de mods.
 - [ ] Confirmar que AutoWater e ConfigureMachineSpeed continuam processando os locais esperados sem duplicidade.
 - [ ] Se multiplayer farmhand passar a ser suportado por esses consumidores, avaliar substituir `Game1.locations` por uma fonte que inclua todas as localidades ativas no contexto do jogador.
 
-A suíte consolidada passou em uma revisão anterior da branch. A revisão final, que também inclui os testes adicionais e os incrementos de versão, está com os workflows em execução. A spec deve permanecer em `docs/specs/planned/` até o CI final, a compilação contra as assemblies reais e os testes manuais serem concluídos.
+A suíte consolidada e as validações estruturais/traduções passaram na revisão que inclui o teste de enumeração lazy. A spec deve permanecer em `docs/specs/planned/` até a compilação contra as assemblies reais e os testes manuais serem concluídos.
 
 ## Changelog (English)
 
@@ -84,6 +85,6 @@ A suíte consolidada passou em uma revisão anterior da branch. A revisão final
 - Preserved distinct location instances even when their value equality considers them equal.
 - Preserved loaded non-instanced and custom locations already registered in the game's location collection.
 - Removed the default equality-based `Distinct()` call from ConfigureMachineSpeed because the shared helper already returns unique instances.
-- Added automated coverage for vanilla and custom building interiors, duplicate references, custom loaded locations, unloaded locations, and reference identity.
+- Added automated coverage for vanilla and custom building interiors, duplicate references, custom loaded locations, unloaded locations, reference identity, and lazy enumeration.
 - Updated the test workflow to run when shared utility files change.
 - Bumped AutoWater to 1.4.7 and ConfigureMachineSpeed to 2.1.7 for the shared utility update.
