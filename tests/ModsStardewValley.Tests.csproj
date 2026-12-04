@@ -35,6 +35,7 @@
         <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\MachineConfigResolver.cs" Link="ConfigureMachineSpeed/MachineConfigResolver.cs" />
 
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\ModFolder.cs" Link="TranslationSummary/ModFolder.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\ModScanner.cs" Link="TranslationSummary/ModScanner.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\WarningCollector.cs" Link="TranslationSummary/WarningCollector.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\MarkdownGenerator.cs" Link="TranslationSummary/MarkdownGenerator.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\Constants.cs" Link="TranslationSummary/Constants.cs" />
