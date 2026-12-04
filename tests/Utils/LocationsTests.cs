@@ -14,8 +14,18 @@ namespace StardewValley
             this.interiors = interiors;
         }
 
+        public string? EqualityKey { get; set; }
+
         public virtual IEnumerable<GameLocation> GetInstancedBuildingInteriors()
             => interiors;
+
+        public override bool Equals(object? obj)
+            => obj is GameLocation other
+                && EqualityKey is not null
+                && EqualityKey == other.EqualityKey;
+
+        public override int GetHashCode()
+            => EqualityKey?.GetHashCode() ?? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
     }
 
     public static class Game1
@@ -63,6 +73,46 @@ namespace ModsStardewValley.Tests.Utils
 
             Assert.Equal(new[] { first, sharedInterior, second }, result);
             Assert.Equal(result.Count, result.Distinct(ReferenceEqualityComparer.Instance).Count());
+        }
+
+        [Fact]
+        public void GetLocations_IncludesVanillaAndCustomBuildingInteriors()
+        {
+            var vanillaShedInterior = new StardewValley.GameLocation();
+            var customBuildingInterior = new StardewValley.GameLocation();
+            var farm = new StardewValley.GameLocation(vanillaShedInterior);
+            var customFarm = new StardewValley.GameLocation(customBuildingInterior);
+            StardewValley.Game1.locations = new List<StardewValley.GameLocation>
+            {
+                farm,
+                customFarm
+            };
+
+            var result = Locations.GetLocations().ToList();
+
+            Assert.Equal(
+                new[] { farm, vanillaShedInterior, customFarm, customBuildingInterior },
+                result);
+        }
+
+        [Fact]
+        public void GetLocations_PreservesDifferentInstancesThatCompareEqual()
+        {
+            var first = new StardewValley.GameLocation { EqualityKey = "same-location" };
+            var second = new StardewValley.GameLocation { EqualityKey = "same-location" };
+            StardewValley.Game1.locations = new List<StardewValley.GameLocation>
+            {
+                first,
+                second
+            };
+
+            var result = Locations.GetLocations().ToList();
+
+            Assert.Equal(first, second);
+            Assert.NotSame(first, second);
+            Assert.Equal(2, result.Count);
+            Assert.Same(first, result[0]);
+            Assert.Same(second, result[1]);
         }
 
         [Fact]
