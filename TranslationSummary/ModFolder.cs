@@ -23,6 +23,6 @@ public record ModFolder(DirectoryInfo ModDir, string RelativePath, string ModNam
     }
 }
 
-public record ModLanguage(string Name, bool Required = true, string Url = null);
+public record ModLanguage(string Name, bool Required = true, string? Url = null);
 
-public record Manifest(string UniqueId, string Name);
+public record Manifest(string? UniqueId, string Name);

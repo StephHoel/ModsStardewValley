@@ -66,7 +66,6 @@ public class ModScanner
         var knownLocales = GetKnownLocales(modFolders, languages);
         foreach (var folder in modFolders)
         {
-            PopulateTranslationStatusEnum(folder);
             foreach (var entry in folder.TranslationStatus.Values)
             {
                 foreach (var locale in knownLocales)

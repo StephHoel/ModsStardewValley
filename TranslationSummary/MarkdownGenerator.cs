@@ -11,8 +11,6 @@ public class MarkdownGenerator
         var languages = Constants.Languages;
 
         var style = TableStyleEnum.Auto;
-        bool linkMissingToFolder = true;
-        bool linkToFiles = true;
 
         var locales = (
                 from locale in GetKnownLocales(modFolders, languages)
@@ -49,11 +47,11 @@ public class MarkdownGenerator
 
             foreach (var (locale, row) in from locale in locales let row = new string[modFolders.Length + 1] select (locale, row))
             {
-                row[0] = locale.Metadata?.Url != null ? $"[{locale.Metadata.Name}]" : (locale.Metadata?.Name ?? locale.Locale);
+                row[0] = RenderLocaleCell(locale.Locale, locale.Metadata);
                 int i = 1;
 
                 foreach (var mod in modFolders)
-                    row[i++] = RenderStatusCell(mod, locale.Locale, linkToFiles, linkMissingToFolder);
+                    row[i++] = RenderStatusCell(mod, locale.Locale);
 
                 table.Rows.Add(row);
             }
@@ -72,7 +70,7 @@ public class MarkdownGenerator
                 row[i++] = mod.ModName;
 
                 foreach (var (Locale, Metadata) in locales)
-                    row[i++] = RenderStatusCell(mod, Locale, linkToFiles, linkMissingToFolder);
+                    row[i++] = RenderStatusCell(mod, Locale);
 
                 table.Rows.Add(row);
             }
@@ -107,32 +105,18 @@ public class MarkdownGenerator
         return sb.ToString();
     }
 
-    private static string RenderLocaleCell(string locale, ModLanguage data)
+    private static string RenderLocaleCell(string locale, ModLanguage? data)
     {
         return data?.Url != null ? $"[{data.Name}]" : (data?.Name ?? locale);
     }
 
-    private static string RenderStatusCell(ModFolder modFolder, string locale, bool linkToFiles, bool linkMissingToFolder)
+    private static string RenderStatusCell(ModFolder modFolder, string locale)
     {
-        if (!linkToFiles)
-        {
-            var statuses = modFolder.GetStatusForLocale(locale).Values.Distinct().ToArray();
-
-            return statuses switch
-            {
-                var arr when arr.All(p => p == TranslationStatusEnum.Complete) => "✓",
-                var arr when arr.All(p => p == TranslationStatusEnum.Missing) => "❑",
-                _ => "↻"
-            };
-        }
-
         return string.Join("<br />",
             modFolder.GetStatusForLocale(locale).Select(p =>
             {
                 string relativePath = p.Key;
-
                 TranslationStatusEnum status = p.Value;
-
                 string symbol = status switch
                 {
                     TranslationStatusEnum.Missing => "❑",
@@ -140,19 +124,13 @@ public class MarkdownGenerator
                     _ => "↻"
                 };
 
-                if (status == TranslationStatusEnum.Missing && !linkMissingToFolder)
-                    return symbol;
-
                 string url = Path.Combine(modFolder.RelativePath, relativePath);
-
                 if (status != TranslationStatusEnum.Missing)
                     url = Path.Combine(url, $"{locale}.json");
 
                 url = url.Replace("\\", "/").Replace(" ", "%20").Replace("[", "%5B").Replace("]", "%5D");
-
                 return $"[{symbol}]({url})";
-            })
-        );
+            }));
     }
 
     private static HashSet<string> GetKnownLocales(ModFolder[] folders, Dictionary<string, ModLanguage> languages)
@@ -176,7 +154,7 @@ public class MarkdownGenerator
         int[] colWidths = new int[columns.Length];
 
         for (int i = 0; i < columns.Length; i++)
-            colWidths[i] = columns[i].ColumnName?.Length ?? 0;
+            colWidths[i] = columns[i].ColumnName.Length;
 
         foreach (DataRow row in rows)
         {
@@ -186,12 +164,27 @@ public class MarkdownGenerator
 
         var str = new StringBuilder();
 
-        str.AppendLine(string.Join(" | ", columns.Select((col, i) => $"{col.ColumnName}".PadRight(colWidths[i]))).TrimEnd());
+        var headerCells = new string[columns.Length];
+        var separatorCells = new string[columns.Length];
 
-        str.AppendLine(string.Join(" | ", columns.Select((col, i) => ":".PadRight(colWidths[i], '-'))));
+        for (int i = 0; i < columns.Length; i++)
+        {
+            headerCells[i] = columns[i].ColumnName.PadRight(colWidths[i]);
+            separatorCells[i] = ":".PadRight(colWidths[i], '-');
+        }
+
+        str.AppendLine(string.Join(" | ", headerCells).TrimEnd());
+        str.AppendLine(string.Join(" | ", separatorCells));
 
         foreach (var row in rows)
-            str.AppendLine(string.Join(" | ", row.ItemArray.Select((field, i) => $"{field}".PadRight(colWidths[i]))).TrimEnd());
+        {
+            var rowCells = new string[columns.Length];
+
+            for (int i = 0; i < columns.Length; i++)
+                rowCells[i] = $"{row[i]}".PadRight(colWidths[i]);
+
+            str.AppendLine(string.Join(" | ", rowCells).TrimEnd());
+        }
 
         return str.ToString();
     }
