@@ -4,7 +4,7 @@ namespace StephHoel.ConfigureMachineSpeed.Config;
 
 public class GenericModConfigMenu
 {
-    public static void Register(
+    public static bool Register(
         IManifest manifest,
         IModHelper helper,
         IMonitor monitor
@@ -15,7 +15,7 @@ public class GenericModConfigMenu
         if (configMenu is null)
         {
             // monitor.Log("[GenericModConfigMenu] GenericModConfigMenu not found", LogLevel.Trace);
-            return;
+            return false;
         }
 
         monitor.Log("[GenericModConfigMenu] Registering options with GenericModConfigMenu", LogLevel.Trace);
@@ -53,6 +53,8 @@ public class GenericModConfigMenu
                 max: 200
             );
         }
+
+        return true;
     }
 
     private static void SaveMod(IModHelper helper, ModConfig config)

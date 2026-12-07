@@ -10,6 +10,7 @@ public class ModEntry : Mod
     internal static ModEntry? Instance;
     private static readonly object PatchSync = new();
     private static bool patchesApplied;
+    private readonly GmcmRegistrationState gmcmRegistration = new();
 
     public override void Entry(IModHelper helper)
     {
@@ -56,8 +57,14 @@ public class ModEntry : Mod
             config.NormalizeMachineConfig(Monitor);
             helper.WriteConfig(config);
 
-            GenericModConfigMenu.Register(ModManifest, helper, Monitor);
+            gmcmRegistration.TryRegister(() => GenericModConfigMenu.Register(ModManifest, helper, Monitor));
         };
+
+        helper.Events.Display.RenderedActiveMenu += (_, _) =>
+            gmcmRegistration.TryRegister(() => GenericModConfigMenu.Register(ModManifest, helper, Monitor));
+
+        helper.Events.Content.LocaleChanged += (_, _) =>
+            gmcmRegistration.Refresh(() => GenericModConfigMenu.Register(ModManifest, helper, Monitor));
 
         helper.Events.GameLoop.DayStarted += (_, _) =>
         {
