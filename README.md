@@ -41,12 +41,16 @@ The solution uses Central Package Management through `Directory.Packages.props`.
 Run the automated test suite from the repository root:
 
 ```bash
-dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
+dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release --settings tests/coverlet.runsettings --collect:"XPlat Code Coverage"
+python3 scripts/check_coverage.py tests/TestResults --min-line 99 --min-branch 99
+python -m unittest discover -s tests/python -v
 ```
 
-The `.github/workflows/tests.yml` workflow runs the consolidated test suite and validates translation-key parity independently for AddMoney, AutoWater, and ConfigureMachineSpeed. Each mod's `i18n/default.json` is the reference: every other JSON file must contain exactly the same keys. Missing keys, extra keys, missing reference files, and invalid JSON fail the corresponding job.
+The `.github/workflows/tests.yml` workflow runs the consolidated .NET test suite with Coverlet line/branch coverage collection using `tests/coverlet.runsettings` (including linked source files in the test assembly), enforces minimums of 99% for lines and branches through `scripts/check_coverage.py`, publishes the Cobertura report as the `dotnet-coverage` artifact, runs the Python unit tests for the translation validator, and validates translation-key parity independently for AddMoney, AutoWater, and ConfigureMachineSpeed through `scripts/validate-translations.py`. Each mod's `i18n/default.json` is the reference: every other JSON file must contain exactly the same keys. Invalid JSON, duplicate keys, missing keys, extra keys, and missing reference files fail the corresponding job. The suite also covers TranslationSummary status and report generation.
 
 The `.github/workflows/validate.yml` workflow performs repository-level checks, including project XML, JSON and mod manifests, and building the TranslationSummary tool. It also validates version changes for affected .NET projects.
+
+`Utils/Utils.csproj` keeps absolute references to the game assemblies in the standard Stardew Valley installation path. Do not modify this project or parameterize these references, because doing so can prevent the local game installation from launching. Build the mods manually only in a local environment that matches this path. GitHub Actions runs tests and validators only; it does not build the mods. See [the test guide](tests/README.md#compilacao-manual-com-as-dependencias-do-jogo) for the limitation and manual validation steps. Uploads are handled by the corresponding publishing workflow after changes reach `main`.
 
 ## Dev
 
@@ -125,10 +129,10 @@ Os tipos aceitos são `patch`, `minor`, `major` e `specific` (também aceita `es
 
 ### Tests
 
-The tests for AddMoney, AutoWater, ConfigureMachineSpeed, and VersionUpdater are maintained in one project:
+The tests for AddMoney, AutoWater, ConfigureMachineSpeed, Utils, TranslationSummary, and VersionUpdater are maintained in one project:
 
 ```bash
-dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
+dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release --settings tests/coverlet.runsettings --collect:"XPlat Code Coverage"
 ```
 
 The project targets .NET 6. Package versions are managed centrally in `Directory.Packages.props`.

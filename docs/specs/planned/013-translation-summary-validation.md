@@ -21,7 +21,6 @@ A ferramenta de console compara `default.json` com os arquivos de tradução. A 
 - Execuções repetidas produzem resultados estáveis.
 - O CI consegue distinguir sucesso, falhas de validação e erros da ferramenta.
 
-
 ## Validação de chaves no CI
 
 Foi adicionada uma validação independente por mod no workflow `.github/workflows/tests.yml`:
