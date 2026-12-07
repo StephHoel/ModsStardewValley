@@ -17,20 +17,38 @@ public class MachineTimeRulesTests
     [InlineData(int.MinValue, 10)]
     [InlineData(int.MaxValue, 2147483640)]
     public void RoundToNearestTen_ClampsAndRoundsSafely(int value, int expected)
-    {
-        Assert.Equal(expected, MachineTimeRules.RoundToNearestTen(value));
-    }
+        => Assert.Equal(expected, MachineTimeRules.RoundToNearestTen(value));
 
     [Theory]
     [InlineData(100, 300, 100)]
     [InlineData(500, 300, 300)]
     [InlineData(15, 300, 20)]
     [InlineData(15, 18, 18)]
-    public void CalculateTarget_NeverExceedsOriginalProcessingTime(
-        int configuredTime,
-        int originalTime,
-        int expected)
+    [InlineData(0, 5, 5)]
+    [InlineData(-10, 5, 5)]
+    public void CalculateTarget_NeverExceedsOriginalProcessingTime(int configuredTime, int originalTime, int expected)
+        => Assert.Equal(expected, MachineTimeRules.CalculateTarget(configuredTime, originalTime));
+
+    [Fact]
+    public void RoundToNearestTen_AlwaysReturnsPositiveMultipleOfTenWithinIntRange()
     {
-        Assert.Equal(expected, MachineTimeRules.CalculateTarget(configuredTime, originalTime));
+        for (var value = -100_000; value <= 100_000; value++)
+        {
+            var result = MachineTimeRules.RoundToNearestTen(value);
+            Assert.InRange(result, 10, int.MaxValue - int.MaxValue % 10);
+            Assert.Equal(0, result % 10);
+        }
+    }
+
+    [Fact]
+    public void RoundToNearestTen_IsMonotonicForIncreasingInputs()
+    {
+        var previous = MachineTimeRules.RoundToNearestTen(-100_000);
+        for (var value = -99_999; value <= 100_000; value++)
+        {
+            var current = MachineTimeRules.RoundToNearestTen(value);
+            Assert.True(current >= previous);
+            previous = current;
+        }
     }
 }

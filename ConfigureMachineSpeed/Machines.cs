@@ -53,16 +53,26 @@ public static class Machines
         return [.. identified.Concat(legacy)];
     }
 
-    public static bool TryResolveLegacyNameToId(string legacyName, out string? machineId)
+    public static bool TryResolveMachineId(string? qualifiedItemId, string? legacyName, out string? machineId)
     {
-        machineId = null;
+        if (!string.IsNullOrWhiteSpace(qualifiedItemId))
+            return MachineConfigResolver.TryResolve(qualifiedItemId, null, EmptyLegacyNameMap, out machineId);
 
         if (string.IsNullOrWhiteSpace(legacyName) || !Context.IsGameLaunched)
+        {
+            machineId = null;
             return false;
+        }
 
         CachedLegacyNameToId ??= BuildLegacyNameToIdMap();
-        return CachedLegacyNameToId.TryGetValue(legacyName, out machineId);
+        return MachineConfigResolver.TryResolve(null, legacyName, CachedLegacyNameToId, out machineId);
     }
+
+    public static bool TryResolveLegacyNameToId(string legacyName, out string? machineId)
+        => TryResolveMachineId(null, legacyName, out machineId);
+
+    private static readonly IReadOnlyDictionary<string, string> EmptyLegacyNameMap =
+        new Dictionary<string, string>();
 
     private static List<MachineConfig> GetMachines()
     {

@@ -7,9 +7,12 @@ on:
       - "AddMoney/**"
       - "AutoWater/**"
       - "ConfigureMachineSpeed/**"
+      - "TranslationSummary/**"
       - "VersionUpdater/**"
       - "Utils/**"
       - "tests/**"
+      - "scripts/check_coverage.py"
+      - "scripts/validate-translations.py"
       - "Directory.Packages.props"
       - "ModsStardewValley.sln"
       - ".github/workflows/tests.yml"
@@ -19,18 +22,23 @@ on:
       - "AddMoney/**"
       - "AutoWater/**"
       - "ConfigureMachineSpeed/**"
+      - "TranslationSummary/**"
       - "VersionUpdater/**"
       - "Utils/**"
       - "tests/**"
+      - "scripts/check_coverage.py"
+      - "scripts/validate-translations.py"
       - "Directory.Packages.props"
       - "ModsStardewValley.sln"
       - ".github/workflows/tests.yml"
+
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: testes-${{ github.workflow }}-${{ github.ref }}
+  group: tests-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -44,167 +52,43 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
-      - name: Executar todos os testes
-        run: dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release
+      - name: Executar todos os testes com coleta de cobertura
+        run: dotnet test tests/ModsStardewValley.Tests.csproj --configuration Release --settings tests/coverlet.runsettings --collect:"XPlat Code Coverage"
+      - name: Verificar limites mínimos de cobertura
+        run: python3 scripts/check_coverage.py tests/TestResults --min-line 99 --min-branch 99
+      - name: Publicar relatório de cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-coverage
+          path: "**/TestResults/**/coverage.cobertura.xml"
+          if-no-files-found: error
 
-  validar-traducoes-addmoney:
-    name: Validar chaves de tradução (AddMoney)
+  testes-validador-traducoes:
+    name: Testes unitários do validador de traduções
     runs-on: ubuntu-latest
     steps:
       - name: Obter código
         uses: actions/checkout@v7
-      - name: Comparar chaves de tradução
-        env:
-          MOD_PATH: AddMoney
-        shell: bash
-        run: |
-          python - <<'PY'
-          import glob
-          import json
-          import os
-          import sys
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Executar testes de validação de tradução
+        run: python -m unittest discover -s tests/python -v
 
-          mod_path = os.environ['MOD_PATH']
-          reference_path = f'{mod_path}/i18n/default.json'
-          files = sorted(glob.glob(f'{mod_path}/i18n/*.json'))
-          if not files or reference_path not in files:
-              raise SystemExit(f'{mod_path}: default.json ou arquivos de tradução ausentes.')
-
-          def load_keys(path):
-              with open(path, encoding='utf-8-sig') as file:
-                  data = json.load(file)
-              if not isinstance(data, dict):
-                  raise ValueError('o conteúdo JSON deve ser um objeto')
-              return set(data)
-
-          try:
-              reference = load_keys(reference_path)
-          except (OSError, json.JSONDecodeError, ValueError) as error:
-              raise SystemExit(f'ERRO: {reference_path}: {error}')
-
-          failed = False
-          for path in files:
-              try:
-                  keys = load_keys(path)
-              except (OSError, json.JSONDecodeError, ValueError) as error:
-                  print(f'ERRO: {path}: {error}')
-                  failed = True
-                  continue
-              missing = sorted(reference - keys)
-              extra = sorted(keys - reference)
-              if missing or extra:
-                  print(f'FALHA: {path}: ausentes={missing}, extras={extra}')
-                  failed = True
-              else:
-                  print(f'OK: {path}')
-          if failed:
-              sys.exit('As traduções do AddMoney não possuem o mesmo conjunto de chaves.')
-          PY
-
-  validar-traducoes-autowater:
-    name: Validar chaves de tradução (AutoWater)
+  validar-traducoes:
+    name: Validador de traduções (${{ matrix.mod }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: [AddMoney, AutoWater, ConfigureMachineSpeed]
     steps:
       - name: Obter código
         uses: actions/checkout@v7
-      - name: Comparar chaves de tradução
-        env:
-          MOD_PATH: AutoWater
-        shell: bash
-        run: |
-          python - <<'PY'
-          import glob
-          import json
-          import os
-          import sys
-
-          mod_path = os.environ['MOD_PATH']
-          reference_path = f'{mod_path}/i18n/default.json'
-          files = sorted(glob.glob(f'{mod_path}/i18n/*.json'))
-          if not files or reference_path not in files:
-              raise SystemExit(f'{mod_path}: default.json ou arquivos de tradução ausentes.')
-
-          def load_keys(path):
-              with open(path, encoding='utf-8-sig') as file:
-                  data = json.load(file)
-              if not isinstance(data, dict):
-                  raise ValueError('o conteúdo JSON deve ser um objeto')
-              return set(data)
-
-          try:
-              reference = load_keys(reference_path)
-          except (OSError, json.JSONDecodeError, ValueError) as error:
-              raise SystemExit(f'ERRO: {reference_path}: {error}')
-
-          failed = False
-          for path in files:
-              try:
-                  keys = load_keys(path)
-              except (OSError, json.JSONDecodeError, ValueError) as error:
-                  print(f'ERRO: {path}: {error}')
-                  failed = True
-                  continue
-              missing = sorted(reference - keys)
-              extra = sorted(keys - reference)
-              if missing or extra:
-                  print(f'FALHA: {path}: ausentes={missing}, extras={extra}')
-                  failed = True
-              else:
-                  print(f'OK: {path}')
-          if failed:
-              sys.exit('As traduções do AutoWater não possuem o mesmo conjunto de chaves.')
-          PY
-
-  validar-traducoes-configuremachinespeed:
-    name: Validar chaves de tradução (ConfigureMachineSpeed)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Obter código
-        uses: actions/checkout@v7
-      - name: Comparar chaves de tradução
-        env:
-          MOD_PATH: ConfigureMachineSpeed
-        shell: bash
-        run: |
-          python - <<'PY'
-          import glob
-          import json
-          import os
-          import sys
-
-          mod_path = os.environ['MOD_PATH']
-          reference_path = f'{mod_path}/i18n/default.json'
-          files = sorted(glob.glob(f'{mod_path}/i18n/*.json'))
-          if not files or reference_path not in files:
-              raise SystemExit(f'{mod_path}: default.json ou arquivos de tradução ausentes.')
-
-          def load_keys(path):
-              with open(path, encoding='utf-8-sig') as file:
-                  data = json.load(file)
-              if not isinstance(data, dict):
-                  raise ValueError('o conteúdo JSON deve ser um objeto')
-              return set(data)
-
-          try:
-              reference = load_keys(reference_path)
-          except (OSError, json.JSONDecodeError, ValueError) as error:
-              raise SystemExit(f'ERRO: {reference_path}: {error}')
-
-          failed = False
-          for path in files:
-              try:
-                  keys = load_keys(path)
-              except (OSError, json.JSONDecodeError, ValueError) as error:
-                  print(f'ERRO: {path}: {error}')
-                  failed = True
-                  continue
-              missing = sorted(reference - keys)
-              extra = sorted(keys - reference)
-              if missing or extra:
-                  print(f'FALHA: {path}: ausentes={missing}, extras={extra}')
-                  failed = True
-              else:
-                  print(f'OK: {path}')
-          if failed:
-              sys.exit('As traduções do ConfigureMachineSpeed não possuem o mesmo conjunto de chaves.')
-          PY
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validador de chaves de tradução
+        run: python scripts/validate-translations.py "${{ matrix.mod }}"
