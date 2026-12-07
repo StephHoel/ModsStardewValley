@@ -181,6 +181,10 @@ jobs:
           projects = set()
 
           for changed_path in changed:
+              if changed_path.lower().endswith(".md"):
+                  print(f"Alteração Markdown ignorada na validação de versão: {changed_path}")
+                  continue
+
               matching_projects = [
                   project_path
                   for project_path in project_files

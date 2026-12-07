@@ -9,6 +9,7 @@ Esta pasta reúne especificações cuja implementação e validação foram conc
 | [003](003-autowater-toggle-keybind.md) | AutoWater | P1 | Comportamento da tecla de alternância | Concluída e validada manualmente no jogo |
 | [004](004-autowater-gmcm-reset-state.md) | AutoWater | P1 | Estado após redefinição no GMCM | Concluída e validada manualmente no jogo |
 | [005](005-autowater-location-coverage.md) | AutoWater | P1 | Cobertura de interiores e localidades personalizadas | Concluída e validada manualmente no jogo |
+| [006](006-autowater-compatibility-metadata.md) | AutoWater | P2 | Auditoria de compatibilidade e alinhamento da documentação | Concluída, auditoria técnica e documentação revisadas |
 | [009](009-machinespeed-state-and-patch-isolation.md) | Configure Machine Speed | P1 | Isolamento de estado dos patches Harmony | Concluída e validada manualmente no jogo |
 | [010](010-machinespeed-processing-rules.md) | Configure Machine Speed | P1 | Regras e exceções de processamento | Concluída e validada manualmente no jogo |
 | [011](011-utils-location-api-compatibility.md) | Utils | P1 | Migração para API pública de localidades, deduplicação por referência e integração dos consumidores | Concluída, CI aprovado e validada no jogo |
