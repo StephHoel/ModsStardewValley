@@ -31,8 +31,8 @@ A configuração, o menu do Generic Mod Config Menu (GMCM) e a documentação de
 ### Menu do GMCM
 
 - O campo de quantidade utiliza `AddTextOption`, permitindo digitar diretamente o valor em vez de usar o scroller horizontal de `AddNumberOption`.
-- O texto é convertido com cultura invariável e somente inteiros não negativos válidos dentro do intervalo de `int` são aceitos.
-- Entradas inválidas não substituem o valor atualmente configurado.
+- O texto é convertido com cultura invariável. Inteiros não negativos válidos dentro do intervalo de `int` são preservados.
+- Entradas inválidas ou fora do formato inteiro aceito são convertidas para `0` e aplicadas à configuração.
 - `GoldToAdd` permanece como `int`; o formato do `config.json` não muda.
 
 ### Limite da carteira
@@ -48,7 +48,8 @@ A configuração, o menu do Generic Mod Config Menu (GMCM) e a documentação de
 - [x] Decimais não negativos truncados em direção a zero, sem arredondamento.
 - [x] Valores negativos, inteiros ou decimais, normalizados para `0`, com aviso e persistência da configuração corrigida.
 - [x] Valores acima de `int.MaxValue` limitados a `int.MaxValue`, sem perder outras configurações válidas e com a configuração corrigida persistida.
-- [x] GMCM permite entrada textual direta, valida inteiros não negativos e mantém `GoldToAdd` como `int`.
+- [x] GMCM permite entrada textual direta; inteiros não negativos válidos são aceitos e entradas inválidas são convertidas para `0`.
+- [x] `GoldToAdd` permanece como `int`.
 - [x] Proteção do saldo preservada.
 - [x] Adição parcial quando a solicitação excede a capacidade restante, com mensagem localizada informando o valor efetivamente adicionado e a limitação da carteira.
 - [x] README, manifesto, changelog e descrição para o Nexus alinhados.
@@ -71,7 +72,7 @@ A configuração, o menu do Generic Mod Config Menu (GMCM) e a documentação de
 - `ModConfig` mantém o token JSON original de `GoldToAdd` durante a desserialização, permitindo conversão explícita.
 - `ConfigUtils.Normalize` converte valores negativos para `0`, trunca decimais não negativos e limita o campo monetário a `int.MaxValue` quando o valor excede esse limite.
 - `ModEntry` registra avisos e persiste as correções aplicadas à configuração monetária.
-- `OnGameLaunched` registra a opção textual do GMCM e valida a entrada antes de atualizar a configuração.
+- `OnGameLaunched` registra a opção textual do GMCM; entradas que não podem ser interpretadas como inteiros não negativos são convertidas para `0`.
 - A classe redundante `MoneyMath` foi removida; o cálculo do saldo continua centralizado em `MoneyAdditionCalculator`.
 - A mensagem de adição parcial informa o valor real creditado e a limitação da carteira, com traduções em todos os idiomas suportados.
 

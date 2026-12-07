@@ -52,11 +52,12 @@ public class OnGameLaunched(
             getValue: () => getConfig().GoldToAdd.ToString(CultureInfo.InvariantCulture),
             setValue: value =>
             {
-                if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var amount))
-                    amount = 0;
+                var amount = int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var parsedAmount)
+                    ? parsedAmount
+                    : 0;
 
                 var cfg = getConfig();
-                cfg.GoldToAdd = Math.Max(0, amount);
+                cfg.GoldToAdd = amount;
                 setConfig(cfg);
             }
         );
