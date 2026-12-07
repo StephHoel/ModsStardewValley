@@ -6,3 +6,4 @@
 - Values above the supported 32-bit integer range are clamped to `int.MaxValue`, preserving other valid settings.
 - Negative values in `config.json` are normalized to zero, logged, and saved.
 - The GMCM amount field now accepts values from zero through `int.MaxValue`.
+- Partial additions now report the actual amount added and explain when the wallet limit prevents adding the full requested amount.

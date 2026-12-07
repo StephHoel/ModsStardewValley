@@ -5,5 +5,6 @@
   "ConfigGoldToAddName": "追加するゴールドの量",
   "InvalidAmount": "設定する金額は0より大きい必要があります。お金は追加されませんでした。",
   "BalanceLimitReached": "所持金が対応可能な最大額に達しています。お金は追加されませんでした。",
-  "PlayerUnavailable": "プレイヤーを利用できません。お金は追加されませんでした。"
+  "PlayerUnavailable": "プレイヤーを利用できません。お金は追加されませんでした。",
+  "PartialAddition": "所持金の上限により、要求された金額の全額を追加できません。"
 }

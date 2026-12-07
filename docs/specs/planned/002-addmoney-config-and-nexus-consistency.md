@@ -34,6 +34,8 @@ A configuração e o menu do Generic Mod Config Menu (GMCM) devem comunicar essa
 - O campo não permite valores negativos: declara `0` como mínimo e o setter também normaliza qualquer valor negativo recebido para `0`.
 - `int.MaxValue` é o limite máximo permitido pelo GMCM.
 - A proteção independente do saldo continua impedindo que a carteira ultrapasse `int.MaxValue`.
+- Quando o valor solicitado exceder a capacidade restante da carteira, adicionar somente o valor que ainda cabe, sem descartar a adição parcial.
+- Nesse caso, a mensagem exibida deve informar a quantidade efetivamente adicionada e explicar que o valor total não pôde ser adicionado por causa do limite da carteira.
 
 ## Critérios de aceitação
 
@@ -46,6 +48,7 @@ A configuração e o menu do Generic Mod Config Menu (GMCM) devem comunicar essa
 - [x] Valores decimais não negativos normalizados persistidos como inteiros.
 - [x] GMCM declara `0` como limite mínimo, `int.MaxValue` como limite máximo e protege o setter contra valores negativos.
 - [x] Proteção do saldo preservada.
+- [x] Adição parcial quando a solicitação excede a capacidade restante, com mensagem localizada informando o valor efetivamente adicionado e a limitação da carteira.
 - [x] README, manifesto, changelog e descrição para o Nexus alinhados.
 - [ ] Validação manual no Stardew Valley.
 - [ ] Descrição externa do Nexus atualizada e conferida.
@@ -59,6 +62,7 @@ A configuração e o menu do Generic Mod Config Menu (GMCM) devem comunicar essa
 - Preservação da tecla configurada quando o valor monetário é recuperado.
 - Serialização do valor normalizado como inteiro.
 - Os testes existentes de cálculo e limite do saldo permanecem como regressão.
+- Adição parcial: o resultado do processamento informa o valor realmente adicionado quando a solicitação excede a capacidade restante da carteira.
 
 ## Implementação
 
@@ -73,5 +77,5 @@ A configuração e o menu do Generic Mod Config Menu (GMCM) devem comunicar essa
 - Abrir o GMCM e confirmar que `0` é o mínimo, `int.MaxValue` é aceito e valores negativos não podem ser configurados.
 - Testar `123.99`, um valor negativo inteiro, um decimal negativo (inclusive `-0.99`, que deve resultar em `0`) e valores inteiros e decimais acima de `int.MaxValue` no `config.json`, confirmando que resultam em `int.MaxValue`.
 - Confirmar a preservação da tecla personalizada e o aviso no log após recuperação.
-- Revalidar adição normal, zero, negativos e saldo próximo ao limite.
+- Revalidar adição normal, zero, negativos e saldo próximo ao limite, confirmando que a mensagem informa o valor realmente adicionado quando houver adição parcial.
 - Atualizar e conferir manualmente a descrição externa do Nexus Mods. A descrição versionada em `AddMoney/DESCRIPTION.md` é o texto preparado para essa publicação.

@@ -3,8 +3,8 @@
   "InvalidAmount": "The configured amount must be greater than zero. No money was added.",
   "BalanceLimitReached": "Your wallet has reached the maximum supported balance. No money was added.",
   "PlayerUnavailable": "The player is unavailable. No money was added.",
-
   "ConfigTitleGeneralOptions": "Config Add Money",
   "ConfigButtonAddToMoneyKeyName": "Button to Add Money",
-  "ConfigGoldToAddName": "Gold to Add"
+  "ConfigGoldToAddName": "Gold to Add",
+  "PartialAddition": "Your wallet cannot hold the full requested amount."
 }

@@ -5,5 +5,6 @@
   "ConfigGoldToAddName": "要添加的金币数量",
   "InvalidAmount": "配置的金额必须大于零。未添加任何金钱。",
   "BalanceLimitReached": "你的钱包已达到支持的最高余额。未添加任何金钱。",
-  "PlayerUnavailable": "玩家当前不可用。未添加任何金钱。"
+  "PlayerUnavailable": "玩家当前不可用。未添加任何金钱。",
+  "PartialAddition": "由于钱包余额上限，无法添加全部请求金额。"
 }

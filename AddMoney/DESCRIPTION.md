@@ -10,7 +10,7 @@ Change the amount and activation key in `config.json`, or use Generic Mod Config
 [*]If `GoldToAdd` is decimal in `config.json`, its fractional part is discarded. For example, `123.99` is loaded as `123`.
 [*]Negative values in `config.json` are normalized to `0`, logged, and saved. The GMCM amount field accepts values from `0` to `2,147,483,647`.
 [*]If the configured number is greater than `2,147,483,647`, it is clamped to `2,147,483,647`, preserving other valid settings.
-[*]The wallet balance never exceeds the game's supported integer limit.
+[*]The wallet balance never exceeds the game's supported integer limit. If the requested amount exceeds the remaining capacity, only the amount that fits is added, and an in-game message reports the actual amount added and explains the wallet limitation.
 [/list]
 
 [size=4][url=https://github.com/StephHoel/ModsStardewValley/tree/main/AddMoney]Source Code[/url]
