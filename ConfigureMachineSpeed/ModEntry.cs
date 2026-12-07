@@ -55,6 +55,7 @@ public class ModEntry : Mod
         {
             var config = helper.ReadConfig<ModConfig>();
             config.NormalizeMachineConfig(Monitor);
+            config.Machines = config.Machines.OrderByMachineName(Monitor);
             helper.WriteConfig(config);
 
             gmcmRegistration.TryRegister(() => GenericModConfigMenu.Register(ModManifest, helper, Monitor));
