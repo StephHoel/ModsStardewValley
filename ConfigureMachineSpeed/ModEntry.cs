@@ -50,17 +50,13 @@ public class ModEntry : Mod
             }
         }
 
-        helper.Events.Display.RenderedActiveMenu += (_, _)
-            => GenericModConfigMenu.Register(ModManifest, helper, Monitor);
-
-        helper.Events.Content.LocaleChanged += (_, _)
-            => GenericModConfigMenu.Register(ModManifest, helper, Monitor);
-
         helper.Events.GameLoop.GameLaunched += (_, _) =>
         {
             var config = helper.ReadConfig<ModConfig>();
             config.NormalizeMachineConfig(Monitor);
             helper.WriteConfig(config);
+
+            GenericModConfigMenu.Register(ModManifest, helper, Monitor);
         };
 
         helper.Events.GameLoop.DayStarted += (_, _) =>
