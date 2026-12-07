@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <TargetFramework>net6.0</TargetFramework>
+        <LangVersion>12.0</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>
@@ -11,6 +12,10 @@
         <PackageReference Include="Microsoft.NET.Test.Sdk" />
         <PackageReference Include="Newtonsoft.Json" />
         <PackageReference Include="xunit" />
+        <PackageReference Include="coverlet.collector">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
         <PackageReference Include="xunit.runner.visualstudio">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>
@@ -22,6 +27,8 @@
         <Compile Include="$(MSBuildThisFileDirectory)..\AddMoney\MoneyAdditionProcessor.cs" Link="AddMoney/MoneyAdditionProcessor.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\AddMoney\MoneyAdditionEventProcessor.cs" Link="AddMoney/MoneyAdditionEventProcessor.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\AddMoney\ConfigLoader.cs" Link="AddMoney/ConfigLoader.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\AddMoney\ConfigUtils.cs" Link="AddMoney/ConfigUtils.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\AddMoney\ModConfig.cs" Link="AddMoney/ModConfig.cs" />
 
         <Compile Include="$(MSBuildThisFileDirectory)..\Utils\Locations.cs" Link="Utils/Locations.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\AutoWater\ToggleInput.cs" Link="AutoWater/ToggleInput.cs" />
@@ -31,6 +38,20 @@
         <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\CaskAgingProgression.cs" Link="ConfigureMachineSpeed/CaskAgingProgression.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\Config\MachineList.cs" Link="ConfigureMachineSpeed/MachineList.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\MachineTimeRules.cs" Link="ConfigureMachineSpeed/MachineTimeRules.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\MachineConfigResolver.cs" Link="ConfigureMachineSpeed/MachineConfigResolver.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\ConfigUtils.cs" Link="ConfigureMachineSpeed/ConfigUtils.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\Constants.cs" Link="ConfigureMachineSpeed/Constants.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\MachineConfig.cs" Link="ConfigureMachineSpeed/MachineConfig.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\ConfigureMachineSpeed\ModConfig.cs" Link="ConfigureMachineSpeed/ModConfig.cs" />
+
+        <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\ModFolder.cs" Link="TranslationSummary/ModFolder.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\ModScanner.cs" Link="TranslationSummary/ModScanner.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\WarningCollector.cs" Link="TranslationSummary/WarningCollector.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\MarkdownGenerator.cs" Link="TranslationSummary/MarkdownGenerator.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\Constants.cs" Link="TranslationSummary/Constants.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\Enums\TranslationStatus.cs" Link="TranslationSummary/Enums/TranslationStatus.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\Enums\TableStyle.cs" Link="TranslationSummary/Enums/TableStyle.cs" />
+
     </ItemGroup>
 
     <ItemGroup>
