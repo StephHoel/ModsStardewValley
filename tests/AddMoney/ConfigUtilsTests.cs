@@ -113,8 +113,9 @@ public sealed class AddMoneyConfigNumericTests
 
     [Theory]
     [InlineData("{\"ButtonToAddMoney\":\"H\",\"GoldToAdd\":2147483648}")]
+    [InlineData("{\"ButtonToAddMoney\":\"H\",\"GoldToAdd\":2147483648.99}")]
     [InlineData("{\"ButtonToAddMoney\":\"H\",\"GoldToAdd\":1e100}")]
-    public void Normalize_ResetsOutOfRangeValueAndPreservesOtherSettings(string json)
+    public void Normalize_ClampsValuesAboveIntMaxValueAndPreservesOtherSettings(string json)
     {
         var config = JsonConvert.DeserializeObject<ModConfig>(json)!;
         string? warning = null;
@@ -124,8 +125,8 @@ public sealed class AddMoneyConfigNumericTests
 
         Assert.Equal(1, writes);
         Assert.Equal(StardewModdingAPI.SButton.H, config.ButtonToAddMoney);
-        Assert.Equal(100_000, config.GoldToAdd);
-        Assert.Contains("supported range", warning);
+        Assert.Equal(int.MaxValue, config.GoldToAdd);
+        Assert.Contains("exceeds", warning, StringComparison.OrdinalIgnoreCase);
     }
 
 

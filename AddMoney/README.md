@@ -20,7 +20,7 @@ You can edit `config.json` directly or use Generic Mod Config Menu (GMCM).
 | `-123.99` | `0` |
 | `-0.99` | `0` |
 
-Negative values in `config.json` are normalized to `0`, logged, and saved while other valid settings are preserved. Non-negative decimal values have their fractional part discarded toward zero. The GMCM field is restricted to `0` through `2147483647`. Values above `int.MaxValue` are reset to `100000`; other valid settings, including the activation key, are preserved. Zero does not add gold.
+Negative values in `config.json` are normalized to `0`, logged, and saved while other valid settings are preserved. Non-negative decimal values have their fractional part discarded toward zero. The GMCM field is restricted to `0` through `2147483647`. Values above `int.MaxValue` are clamped to `2147483647`; other valid settings, including the activation key, are preserved. Zero does not add gold.
 
 The wallet balance is independently protected from exceeding `2147483647`.
 

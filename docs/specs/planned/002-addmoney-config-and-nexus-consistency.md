@@ -24,7 +24,7 @@ A configuração e o menu do Generic Mod Config Menu (GMCM) devem comunicar essa
 - Valores inteiros no intervalo de `0` a `int.MaxValue` são preservados.
 - Qualquer valor negativo, inteiro ou decimal, deve ser normalizado para `0` antes da truncagem. Isso inclui valores entre `-1` e `0`, como `-0.99`.
 - A normalização de valores negativos registra um aviso e persiste `GoldToAdd = 0`, preservando as demais configurações válidas.
-- Valores numéricos acima de `int.MaxValue` restauram somente `GoldToAdd` para o padrão `100000`, preservam as demais configurações válidas, registram um aviso e persistem a configuração corrigida.
+- Valores numéricos acima de `int.MaxValue` são limitados a `int.MaxValue` (`2147483647`), preservam as demais configurações válidas, registram um aviso e persistem a configuração corrigida.
 - Valores decimais não negativos normalizados também são persistidos como inteiros no `config.json`.
 - O valor `0` é permitido na configuração, mas não adiciona ouro.
 
@@ -42,7 +42,7 @@ A configuração e o menu do Generic Mod Config Menu (GMCM) devem comunicar essa
 - [x] Decimal positivo convertido sem arredondamento.
 - [x] Valores decimais não negativos truncados em direção a zero, sem arredondamento.
 - [x] Valores negativos, inteiros ou decimais, normalizados para `0` no `config.json`, com aviso e persistência da configuração corrigida.
-- [x] Valores acima de `int.MaxValue` recuperados sem perder outras configurações válidas e com a configuração corrigida persistida.
+- [x] Valores acima de `int.MaxValue` limitados a `int.MaxValue`, sem perder outras configurações válidas e com a configuração corrigida persistida.
 - [x] Valores decimais não negativos normalizados persistidos como inteiros.
 - [x] GMCM declara `0` como limite mínimo, `int.MaxValue` como limite máximo e protege o setter contra valores negativos.
 - [x] Proteção do saldo preservada.
@@ -55,7 +55,7 @@ A configuração e o menu do Generic Mod Config Menu (GMCM) devem comunicar essa
 - Inteiros nos limites mínimo (`0`) e máximo (`int.MaxValue`).
 - Normalização de valores negativos inteiros e decimais para `0`, incluindo valores entre -1 e 0.
 - Decimais não negativos truncados sem arredondamento.
-- Valores acima de `int.MaxValue` e fora da faixa de `decimal`.
+- Valores acima de `int.MaxValue`, incluindo decimais e números fora da faixa de `decimal`, limitados a `int.MaxValue`.
 - Preservação da tecla configurada quando o valor monetário é recuperado.
 - Serialização do valor normalizado como inteiro.
 - Os testes existentes de cálculo e limite do saldo permanecem como regressão.
@@ -63,7 +63,7 @@ A configuração e o menu do Generic Mod Config Menu (GMCM) devem comunicar essa
 ## Implementação
 
 - `ModConfig` mantém o token JSON original de `GoldToAdd` durante a desserialização, permitindo conversão explícita.
-- `ConfigUtils.Normalize` converte valores negativos para `0`, trunca decimais não negativos e restaura apenas o campo monetário para o padrão quando o valor excede `int.MaxValue`.
+- `ConfigUtils.Normalize` converte valores negativos para `0`, trunca decimais não negativos e limita o campo monetário a `int.MaxValue` quando o valor excede esse limite.
 - `ModEntry` registra avisos e persiste as correções aplicadas à configuração monetária.
 - `OnGameLaunched` define explicitamente os limites do GMCM.
 - A classe redundante `MoneyMath` foi removida; o cálculo do saldo continua centralizado em `MoneyAdditionCalculator`.
@@ -71,7 +71,7 @@ A configuração e o menu do Generic Mod Config Menu (GMCM) devem comunicar essa
 ## Validação manual pendente
 
 - Abrir o GMCM e confirmar que `0` é o mínimo, `int.MaxValue` é aceito e valores negativos não podem ser configurados.
-- Testar `123.99`, um valor negativo inteiro, um decimal negativo (inclusive `-0.99`, que deve resultar em `0`) e um valor acima de `int.MaxValue` no `config.json`.
+- Testar `123.99`, um valor negativo inteiro, um decimal negativo (inclusive `-0.99`, que deve resultar em `0`) e valores inteiros e decimais acima de `int.MaxValue` no `config.json`, confirmando que resultam em `int.MaxValue`.
 - Confirmar a preservação da tecla personalizada e o aviso no log após recuperação.
 - Revalidar adição normal, zero, negativos e saldo próximo ao limite.
 - Atualizar e conferir manualmente a descrição externa do Nexus Mods. A descrição versionada em `AddMoney/DESCRIPTION.md` é o texto preparado para essa publicação.

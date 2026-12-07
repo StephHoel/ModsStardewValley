@@ -7,11 +7,9 @@ namespace StephHoel.AddMoney;
 
 public static class ConfigUtils
 {
-    private const int DefaultGoldToAdd = 100_000;
-
     /// <summary>
-    /// Normalizes the raw configured number to a non-negative integer without rounding.
-    /// Negative values become zero; values above Int32.MaxValue reset independently.
+    /// Normalizes the raw configured number to the supported non-negative Int32 range.
+    /// Negative values become zero; values above Int32.MaxValue are clamped to Int32.MaxValue.
     /// </summary>
     public static ModConfig Normalize(
         ModConfig cfg,
@@ -24,8 +22,7 @@ public static class ConfigUtils
         if (token is null)
             return cfg;
 
-        // Check the sign before truncating decimals: even -0.99 must become zero,
-        // rather than being treated as an otherwise valid truncated zero.
+        // Check the sign before truncating decimals: even -0.99 must become zero.
         if (token.ToString(Formatting.None).StartsWith("-", StringComparison.Ordinal))
         {
             cfg.GoldToAdd = 0;
@@ -39,28 +36,46 @@ public static class ConfigUtils
         switch (token.Type)
         {
             case JTokenType.Integer:
-                if (BigInteger.TryParse(token.ToString(Formatting.None), NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer)
-                    && integer <= int.MaxValue)
+                var integer = BigInteger.Parse(
+                    token.ToString(Formatting.None),
+                    NumberStyles.Integer,
+                    CultureInfo.InvariantCulture
+                );
+                cfg.GoldToAdd = integer > int.MaxValue ? int.MaxValue : (int)integer;
+                if (integer > int.MaxValue)
                 {
-                    cfg.GoldToAdd = (int)integer;
-                    return cfg;
+                    onInvalidGoldToAdd?.Invoke(
+                        $"The configured GoldToAdd value exceeds {int.MaxValue}. It was clamped to {int.MaxValue}."
+                    );
+                    onNormalization?.Invoke(cfg);
                 }
 
-                break;
+                return cfg;
 
             case JTokenType.Float:
                 if (decimal.TryParse(token.ToString(Formatting.None), NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
                 {
                     var truncated = decimal.Truncate(number);
-                    if (truncated <= int.MaxValue)
+                    cfg.GoldToAdd = truncated > int.MaxValue ? int.MaxValue : (int)truncated;
+                    if (truncated > int.MaxValue)
                     {
-                        cfg.GoldToAdd = (int)truncated;
-                        onNormalization?.Invoke(cfg);
-                        return cfg;
+                        onInvalidGoldToAdd?.Invoke(
+                            $"The configured GoldToAdd value exceeds {int.MaxValue}. It was clamped to {int.MaxValue}."
+                        );
                     }
+
+                    onNormalization?.Invoke(cfg);
+                    return cfg;
                 }
 
-                break;
+                // A positive JSON number outside Decimal's representable range is
+                // necessarily above Int32.MaxValue and is safely clamped.
+                cfg.GoldToAdd = int.MaxValue;
+                onInvalidGoldToAdd?.Invoke(
+                    $"The configured GoldToAdd value exceeds {int.MaxValue}. It was clamped to {int.MaxValue}."
+                );
+                onNormalization?.Invoke(cfg);
+                return cfg;
 
             default:
                 throw new JsonSerializationException(
@@ -68,12 +83,5 @@ public static class ConfigUtils
                 );
         }
 
-        cfg.GoldToAdd = DefaultGoldToAdd;
-        onInvalidGoldToAdd?.Invoke(
-            $"The configured GoldToAdd value exceeds the supported range (0 to {int.MaxValue}). It was reset to the default value ({DefaultGoldToAdd})."
-        );
-        onNormalization?.Invoke(cfg);
-
-        return cfg;
     }
 }
