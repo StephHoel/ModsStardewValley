@@ -43,14 +43,18 @@ public class OnButtonPressed(Func<ModConfig> getConfig, IMonitor monitor)
 
             case MoneyAdditionStatus.Added:
                 Game1.player!.Money = operation.NewBalance!.Value;
-                Game1.addHUDMessage(new HUDMessage($"{operation.AmountAdded}{I18n.Message()}", 2));
 
                 if (operation.AmountAdded < config.GoldToAdd)
                 {
-                    monitor.Log($"The requested addition ({config.GoldToAdd}G) exceeded the remaining balance capacity. Added {operation.AmountAdded}G instead.", LogLevel.Info);
+                    Game1.addHUDMessage(new HUDMessage(
+                        $"{operation.AmountAdded}{I18n.Message()} {I18n.PartialAddition()}",
+                        2
+                    ));
+                    monitor.Log($"The requested addition ({config.GoldToAdd}G) exceeded the remaining wallet capacity. Added {operation.AmountAdded}G instead.", LogLevel.Info);
                 }
                 else
                 {
+                    Game1.addHUDMessage(new HUDMessage($"{operation.AmountAdded}{I18n.Message()}", 2));
                     monitor.Log($"{Game1.player.Name} added {operation.AmountAdded}G.", LogLevel.Debug);
                 }
                 return;

@@ -1,3 +1,4 @@
+using System.Globalization;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 
@@ -45,15 +46,19 @@ public class OnGameLaunched(
             }
         );
 
-        configMenu.AddNumberOption(
+        configMenu.AddTextOption(
             mod: manifest,
             name: I18n.ConfigGoldToAddName,
-            getValue: () => getConfig().GoldToAdd,
+            getValue: () => getConfig().GoldToAdd.ToString(CultureInfo.InvariantCulture),
             setValue: value =>
             {
+                var amount = int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var parsedAmount)
+                    ? parsedAmount
+                    : 0;
+
                 var cfg = getConfig();
-                cfg.GoldToAdd = value;
-                setConfig(ConfigUtils.Normalize(cfg));
+                cfg.GoldToAdd = Math.Max(0, amount);
+                setConfig(cfg);
             }
         );
     }

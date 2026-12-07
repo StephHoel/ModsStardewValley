@@ -2,7 +2,7 @@
   "Name": "Add Money",
   "Author": "Steph Hoel",
   "Version": "%ProjectVersion%",
-  "Description": "A mod for add money",
+  "Description": "Press the configured key to add 100,000 whole gold by default. Fractional amounts are not supported.",
   "UniqueID": "StephHoel.AddMoney",
   "EntryDll": "AddMoney.dll",
   "MinimumApiVersion": "4.2.0",

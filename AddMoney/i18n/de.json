@@ -5,5 +5,6 @@
   "ConfigGoldToAddName": "Menge des hinzuzufügenden Goldes",
   "InvalidAmount": "Der konfigurierte Betrag muss größer als null sein. Es wurde kein Geld hinzugefügt.",
   "BalanceLimitReached": "Dein Geldbeutel hat den maximal unterstützten Kontostand erreicht. Es wurde kein Geld hinzugefügt.",
-  "PlayerUnavailable": "Der Spieler ist nicht verfügbar. Es wurde kein Geld hinzugefügt."
+  "PlayerUnavailable": "Der Spieler ist nicht verfügbar. Es wurde kein Geld hinzugefügt.",
+  "PartialAddition": "Deine Geldbörse kann nicht den gesamten angeforderten Betrag aufnehmen."
 }

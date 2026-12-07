@@ -5,6 +5,7 @@ Esta pasta reúne especificações cuja implementação e validação foram conc
 | Spec | Mod / área | Prioridade | Foco | Situação |
 | --- | --- | ---: | --- | --- |
 | [001](001-addmoney-safety-and-feedback.md) | AddMoney | P1 | Validação do saldo e feedback | Concluída e validada manualmente no jogo |
+| [002](002-addmoney-config-and-nexus-consistency.md) | AddMoney | P2 | Normalização da configuração, entrada numérica no GMCM, limite da carteira e alinhamento com o Nexus | Concluída, testes automatizados e validação manual aprovados |
 | [003](003-autowater-toggle-keybind.md) | AutoWater | P1 | Comportamento da tecla de alternância | Concluída e validada manualmente no jogo |
 | [004](004-autowater-gmcm-reset-state.md) | AutoWater | P1 | Estado após redefinição no GMCM | Concluída e validada manualmente no jogo |
 | [005](005-autowater-location-coverage.md) | AutoWater | P1 | Cobertura de interiores e localidades personalizadas | Concluída e validada manualmente no jogo |

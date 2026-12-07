@@ -90,6 +90,22 @@ public class MoneyAdditionEventProcessorTests
     }
 
     [Fact]
+    public void Process_ReportsActualPartialAmount_WhenRequestedAmountExceedsWalletCapacity()
+    {
+        var result = MoneyAdditionEventProcessor.Process(
+            isWorldReady: true,
+            isConfiguredButton: true,
+            requestedAmount: 500,
+            getCurrentBalance: () => int.MaxValue - 100
+        );
+
+        Assert.True(result.ShouldHandle);
+        Assert.Equal(MoneyAdditionStatus.Added, result.Operation!.Value.Status);
+        Assert.Equal(int.MaxValue, result.Operation.Value.NewBalance);
+        Assert.Equal(100, result.Operation.Value.AmountAdded);
+    }
+
+    [Fact]
     public void Process_ReportsPlayerUnavailable_WhenBalanceCannotBeRead()
     {
         var result = MoneyAdditionEventProcessor.Process(

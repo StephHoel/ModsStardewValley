@@ -5,5 +5,6 @@
   "ConfigGoldToAddName": "Cantidad de oro que se añadirá",
   "InvalidAmount": "La cantidad configurada debe ser mayor que cero. No se añadió dinero.",
   "BalanceLimitReached": "Tu cartera ha alcanzado el saldo máximo permitido. No se añadió dinero.",
-  "PlayerUnavailable": "El jugador no está disponible. No se añadió dinero."
+  "PlayerUnavailable": "El jugador no está disponible. No se añadió dinero.",
+  "PartialAddition": "Tu cartera no puede almacenar la cantidad total solicitada."
 }

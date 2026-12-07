@@ -5,5 +5,6 @@
   "ConfigGoldToAddName": "Hozzáadandó arany mennyisége",
   "InvalidAmount": "A beállított összegnek nullánál nagyobbnak kell lennie. Nem történt pénzhozzáadás.",
   "BalanceLimitReached": "A pénztárcád elérte a támogatott maximális egyenleget. Nem történt pénzhozzáadás.",
-  "PlayerUnavailable": "A játékos nem érhető el. Nem történt pénzhozzáadás."
+  "PlayerUnavailable": "A játékos nem érhető el. Nem történt pénzhozzáadás.",
+  "PartialAddition": "A pénztárcád nem tudja befogadni a teljes kért összeget."
 }
