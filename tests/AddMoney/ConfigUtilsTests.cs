@@ -70,3 +70,22 @@ public class ConfigLoaderTests
         public int Amount { get; set; }
     }
 }
+
+public sealed class AddMoneyConfigUtilsTests
+{
+    [Fact]
+    public void Normalize_ReturnsSameConfigurationWithoutChangingConfiguredValues()
+    {
+        var config = new ModConfig
+        {
+            ButtonToAddMoney = StardewModdingAPI.SButton.H,
+            GoldToAdd = -25
+        };
+
+        var result = ConfigUtils.Normalize(config);
+
+        Assert.Same(config, result);
+        Assert.Equal(StardewModdingAPI.SButton.H, result.ButtonToAddMoney);
+        Assert.Equal(-25, result.GoldToAdd);
+    }
+}
