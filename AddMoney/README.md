@@ -14,7 +14,7 @@ You can edit `config.json` directly or use Generic Mod Config Menu (GMCM).
 `GoldToAdd` is an integer setting. Decimal values in the JSON file are accepted for compatibility, but the fractional part is discarded toward zero, without rounding:
 
 | Configured value | Loaded value |
-|---:|---:|
+| ---: | ---: |
 | `123.99` | `123` |
 | `123.50` | `123` |
 | `-123.99` | `0` |
