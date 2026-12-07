@@ -26,14 +26,7 @@ public static class Machines
     }
 
     public static MachineConfig[] OrderByMachineName(this MachineConfig[] machines, IMonitor monitor)
-    {
-        foreach (var machine in machines)
-            machine.Name = GetTranslation(machine.Id, monitor);
-
-        return machines
-            .OrderBy(m => GetTranslation(m.Id, monitor), StringComparer.CurrentCultureIgnoreCase)
-            .ToArray();
-    }
+        => LocalizedMachineSorter.OrderByLocalizedName(machines, machine => GetTranslation(machine.Id, monitor)).ToArray();
 
     public static List<MachineConfig> MachinesList => GetMachines();
 

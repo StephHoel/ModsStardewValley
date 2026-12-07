@@ -41,7 +41,7 @@ public class GenericModConfigMenu
         {
             configMenu.AddSectionTitle(
                 mod: manifest,
-                text: () => machine.Name ?? Machines.GetTranslation(machine.Id)
+                text: () => Machines.GetTranslation(machine.Id)
             );
 
             configMenu.AddNumberOption(
