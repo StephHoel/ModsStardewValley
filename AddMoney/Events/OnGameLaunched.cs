@@ -57,7 +57,7 @@ public class OnGameLaunched(
                     : 0;
 
                 var cfg = getConfig();
-                cfg.GoldToAdd = amount;
+                cfg.GoldToAdd = Math.Max(0, amount);
                 setConfig(cfg);
             }
         );
