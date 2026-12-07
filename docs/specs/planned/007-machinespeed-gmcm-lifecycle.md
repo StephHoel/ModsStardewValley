@@ -2,18 +2,18 @@
 
 **Prioridade:** P2  
 **Área:** Configure Machine Speed  
-**Status:** Planejada
+**Status:** Implementada; validação manual pendente
 
 ## Contexto atual
 
-O `ModEntry.Entry` registra atualmente callbacks de integração com o Generic Mod Config Menu (GMCM) em dois eventos:
+O `ModEntry.Entry` registrava callbacks de integração com o Generic Mod Config Menu (GMCM) em dois eventos:
 
-- `RenderedActiveMenu` chama `GenericModConfigMenu.Register` a cada renderização de um menu ativo.
-- `LocaleChanged` chama o mesmo método novamente quando o idioma muda.
+- `RenderedActiveMenu` chamava `GenericModConfigMenu.Register` a cada renderização de um menu ativo.
+- `LocaleChanged` chamava o mesmo método novamente quando o idioma mudava.
 
-Esse registro repetido é desnecessário e pode ocorrer diversas vezes durante uma sessão. Além disso, o evento `GameLaunched` já é utilizado para carregar, normalizar e persistir `ModConfig`, sendo o ponto de inicialização apropriado para registrar a integração uma única vez.
+Esse registro repetido era desnecessário e podia ocorrer diversas vezes durante uma sessão. O evento `GameLaunched` já era utilizado para carregar, normalizar e persistir `ModConfig`, sendo o ponto de inicialização apropriado para registrar a integração uma única vez.
 
-A implementação atual de `Config/GenericModConfigMenu.cs` já consulta a API opcional por `GetApi`, retorna sem erro quando o GMCM não está instalado e chama `Unregister` antes de registrar novamente as opções. Os callbacks existentes carregam a configuração, permitem redefini-la e persistem as alterações por `WriteConfig` após normalização.
+A implementação de `Config/GenericModConfigMenu.cs` consulta a API opcional por `GetApi`, retorna sem erro quando o GMCM não está instalado e chama `Unregister` antes de registrar novamente as opções. Os callbacks existentes carregam a configuração, permitem redefini-la e persistem as alterações por `WriteConfig`.
 
 ## Objetivo
 
@@ -39,8 +39,8 @@ Registrar as opções do Configure Machine Speed no GMCM uma única vez durante 
 
 ## Critérios de aceitação
 
-- [ ] `GenericModConfigMenu.Register` é chamado somente no fluxo de `GameLaunched`, depois da normalização e persistência inicial da configuração.
-- [ ] Não existem mais inscrições de registro do GMCM em `RenderedActiveMenu` ou `LocaleChanged`.
+- [x] `GenericModConfigMenu.Register` é chamado somente no fluxo de `GameLaunched`, depois da normalização e persistência inicial da configuração.
+- [x] Não existem mais inscrições de registro do GMCM em `RenderedActiveMenu` ou `LocaleChanged`.
 - [ ] Abrir, fechar e reabrir menus não provoca novas chamadas de registro.
 - [ ] Alterar o idioma durante a sessão não provoca novo registro e não impede o uso das opções já registradas.
 - [ ] Com o GMCM instalado, as opções continuam disponíveis, permitindo redefinir e salvar a configuração.
@@ -51,13 +51,13 @@ Registrar as opções do Configure Machine Speed no GMCM uma única vez durante 
 
 ### Automatizada
 
-- Verificar por testes ou inspeção automatizada que o registro está associado somente a `GameLaunched` e que os eventos `RenderedActiveMenu` e `LocaleChanged` não registram novamente o GMCM.
-- Executar a suíte de testes existente do repositório.
+- [x] Inspecionar o fluxo de inicialização para confirmar que o registro está associado somente a `GameLaunched`, depois da normalização e persistência, e que `RenderedActiveMenu` e `LocaleChanged` não registram novamente o GMCM.
+- [ ] Executar a suíte de testes existente do repositório.
 
 ### Manual no jogo
 
-- Iniciar o jogo com o GMCM instalado e confirmar que as opções do Configure Machine Speed aparecem.
-- Abrir e fechar diferentes menus repetidamente e confirmar que o registro não é repetido.
-- Alterar o idioma e confirmar que as opções continuam funcionando sem novo registro.
-- Alterar uma configuração, salvar, reiniciar o jogo e confirmar a persistência.
-- Repetir a inicialização sem o GMCM instalado e confirmar que o mod funciona sem erros da integração.
+- [ ] Iniciar o jogo com o GMCM instalado e confirmar que as opções do Configure Machine Speed aparecem.
+- [ ] Abrir e fechar diferentes menus repetidamente e confirmar que o registro não é repetido.
+- [ ] Alterar o idioma e confirmar que as opções continuam funcionando sem novo registro.
+- [ ] Alterar uma configuração, salvar, reiniciar o jogo e confirmar a persistência.
+- [ ] Repetir a inicialização sem o GMCM instalado e confirmar que o mod funciona sem erros da integração.

@@ -4,6 +4,10 @@ All notable changes to Configure Machine Speed are documented in this file.
 
 ## 2.1.9
 
+### Fixed
+
+- Register Generic Mod Config Menu options once during `GameLaunched`, after the machine configuration has been normalized and persisted, instead of registering again whenever an active menu is rendered or the game locale changes.
+
 ## 2.1.6
 
 ### Fixed
