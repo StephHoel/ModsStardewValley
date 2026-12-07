@@ -1,5 +1,8 @@
 # 007 - Configure Machine Speed: ciclo de vida do GMCM
 
+**Status:** Cancelada  
+**Motivo:** A alteração proposta não trouxe benefício prático e piorou a experiência de jogo. A implementação não deve ser aplicada.
+
 **Prioridade:** P2  
 **Área:** Configure Machine Speed
 
@@ -19,3 +22,7 @@ A integração com o GMCM aparentemente é registrada a partir de `RenderedActiv
 - O registro acontece uma única vez por inicialização do jogo.
 - Alterações feitas no GMCM entram em vigor e são preservadas após reiniciar o jogo.
 - O mod funciona mesmo quando o GMCM não está instalado.
+
+## Encerramento
+
+A spec foi cancelada após avaliação da implementação na PR #35. A PR foi fechada sem merge. Não retomar esta implementação sem uma nova necessidade identificada e uma nova especificação.
