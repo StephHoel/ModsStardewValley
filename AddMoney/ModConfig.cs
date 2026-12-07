@@ -21,7 +21,7 @@ public class ModConfig
 
     // Keep the original JSON number until normalization so decimal values can be
     // truncated explicitly instead of relying on Json.NET's numeric conversion.
-    [JsonProperty("GoldToAdd")]
+    [JsonProperty(nameof(GoldToAdd))]
     private JToken? GoldToAddJson
     {
         get => new JValue(GoldToAdd);
