@@ -49,7 +49,7 @@ jobs:
       - name: Obter código
         uses: actions/checkout@v7
       - name: Configurar .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 6.0.x
       - name: Executar todos os testes com coleta de cobertura
