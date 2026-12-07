@@ -17,7 +17,11 @@ public class ModEntry : Mod
         FileUtils.RemoveObsoleteFiles(helper, Monitor);
 
         Config = ConfigLoader.Load(
-            readConfig: () => ConfigUtils.Normalize(helper.ReadConfig<ModConfig>()),
+            readConfig: () => ConfigUtils.Normalize(
+                helper.ReadConfig<ModConfig>(),
+                message => Monitor.Log(message, LogLevel.Warn),
+                helper.WriteConfig
+            ),
             createDefault: () => new ModConfig(),
             writeConfig: config => helper.WriteConfig(config),
             onReadError: ex => Monitor.Log(

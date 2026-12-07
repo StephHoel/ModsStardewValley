@@ -52,9 +52,11 @@ public class OnGameLaunched(
             setValue: value =>
             {
                 var cfg = getConfig();
-                cfg.GoldToAdd = value;
-                setConfig(ConfigUtils.Normalize(cfg));
-            }
+                cfg.GoldToAdd = Math.Max(0, value);
+                setConfig(cfg);
+            },
+            min: 0,
+            max: int.MaxValue
         );
     }
 }
