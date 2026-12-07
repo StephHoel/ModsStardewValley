@@ -6,7 +6,18 @@ All notable changes to Configure Machine Speed are documented in this file.
 
 ### Fixed
 
-- Register Generic Mod Config Menu options once during `GameLaunched`, after the machine configuration has been normalized and persisted, instead of registering again whenever an active menu is rendered or the game locale changes.
+- Register Generic Mod Config Menu options after the machine configuration has been normalized and persisted.
+- Retry the optional GMCM registration through `RenderedActiveMenu` only until the API registration succeeds.
+- Rebuild GMCM options after locale changes so machine labels and alphabetical ordering use the current game language.
+- Resolve machine section labels directly from localized item data by machine ID instead of using the legacy name stored in the configuration.
+
+### Changed
+
+- Sort GMCM machine options by their current localized names without overwriting legacy machine names in the configuration.
+
+### Tests
+
+- Add regression tests for GMCM registration retries, locale refresh state, and localized machine ordering.
 
 ## 2.1.6
 

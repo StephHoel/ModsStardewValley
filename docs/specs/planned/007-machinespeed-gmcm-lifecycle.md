@@ -2,7 +2,7 @@
 
 **Prioridade:** P2  
 **Área:** Configure Machine Speed  
-**Status:** Revisada; implementação pendente de adequação e validação manual
+**Status:** Implementação concluída; validação automatizada e manual pendentes
 
 ## Contexto
 
@@ -16,7 +16,7 @@ O registro incondicional em RenderedActiveMenu é inadequado porque o evento oco
 
 Por outro lado, remover completamente LocaleChanged também é incorreto: as opções do mod incluem nomes de máquinas obtidos dos dados localizados do jogo e são ordenadas alfabeticamente por esses nomes. Ao trocar o idioma, os rótulos e a ordem precisam ser reconstruídos para refletir a localização atual.
 
-O teste manual também identificou que os nomes das máquinas permanecem em inglês independentemente do idioma selecionado. Esse comportamento deve ser corrigido como parte desta spec. O nome salvo em MachineConfig.Name não pode prevalecer sobre o nome localizado obtido pelo ID da máquina.
+O teste manual também identificou que os nomes das máquinas permanecem em inglês independentemente do idioma selecionado. A interface deve consultar o nome localizado pelo ID da máquina, sem reutilizar o nome legado armazenado na configuração.
 
 ## Objetivo
 
@@ -74,12 +74,10 @@ Manter a integração com o GMCM disponível durante toda a sessão, evitando re
 
 ### Automatizada
 
-- [ ] Verificar que o registro inicial ocorre após normalização e persistência da configuração.
-- [ ] Verificar que o fallback de RenderedActiveMenu só tenta registrar enquanto não houver registro bem-sucedido.
-- [ ] Verificar que LocaleChanged reconstrói as opções somente quando o GMCM já estiver registrado.
-- [ ] Verificar que os rótulos usam Machines.GetTranslation(machine.Id), sem fallback prioritário para MachineConfig.Name.
-- [ ] Verificar que a ordenação utiliza os nomes localizados.
+- [x] Implementar estado de registro isolado por instância, com cobertura para tentativa inicial, falha, retry, refresh por mudança de idioma e prevenção de chamadas repetidas.
+- [x] Implementar ordenação por nome localizado sem sobrescrever MachineConfig.Name, com teste de regressão para a ordenação e preservação dos nomes legados.
 - [ ] Executar a suíte de testes existente do repositório.
+- [ ] Buildar o projeto ConfigureMachineSpeed.
 
 ### Manual no jogo
 
