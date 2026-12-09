@@ -13,6 +13,8 @@ public class MoneyAdditionEventProcessorTests
         var result = MoneyAdditionEventProcessor.Process(
             isWorldReady: false,
             isConfiguredButton: true,
+            isTextInputActive: false,
+            isMenuOpen: false,
             requestedAmount: 100,
             getCurrentBalance: () =>
             {
@@ -34,6 +36,8 @@ public class MoneyAdditionEventProcessorTests
         var result = MoneyAdditionEventProcessor.Process(
             isWorldReady: true,
             isConfiguredButton: false,
+            isTextInputActive: false,
+            isMenuOpen: false,
             requestedAmount: 100,
             getCurrentBalance: () =>
             {
@@ -55,6 +59,8 @@ public class MoneyAdditionEventProcessorTests
         var result = MoneyAdditionEventProcessor.Process(
             isWorldReady: true,
             isConfiguredButton: true,
+            isTextInputActive: false,
+            isMenuOpen: false,
             requestedAmount: 250,
             getCurrentBalance: () =>
             {
@@ -79,6 +85,8 @@ public class MoneyAdditionEventProcessorTests
         var result = MoneyAdditionEventProcessor.Process(
             isWorldReady: true,
             isConfiguredButton: true,
+            isTextInputActive: false,
+            isMenuOpen: false,
             requestedAmount: requestedAmount,
             getCurrentBalance: () => 500
         );
@@ -95,6 +103,8 @@ public class MoneyAdditionEventProcessorTests
         var result = MoneyAdditionEventProcessor.Process(
             isWorldReady: true,
             isConfiguredButton: true,
+            isTextInputActive: false,
+            isMenuOpen: false,
             requestedAmount: 500,
             getCurrentBalance: () => int.MaxValue - 100
         );
@@ -111,6 +121,8 @@ public class MoneyAdditionEventProcessorTests
         var result = MoneyAdditionEventProcessor.Process(
             isWorldReady: true,
             isConfiguredButton: true,
+            isTextInputActive: false,
+            isMenuOpen: false,
             requestedAmount: 100,
             getCurrentBalance: () => null
         );
@@ -120,4 +132,50 @@ public class MoneyAdditionEventProcessorTests
         Assert.Null(result.Operation.Value.NewBalance);
         Assert.Equal(0, result.Operation.Value.AmountAdded);
     }
+    [Fact]
+    public void Process_DoesNotHandleEvent_WhenTextInputIsActive()
+    {
+        var balanceRead = false;
+
+        var result = MoneyAdditionEventProcessor.Process(
+            isWorldReady: true,
+            isConfiguredButton: true,
+            isTextInputActive: true,
+            isMenuOpen: false,
+            requestedAmount: 100,
+            getCurrentBalance: () =>
+            {
+                balanceRead = true;
+                return 500;
+            }
+        );
+
+        Assert.False(result.ShouldHandle);
+        Assert.Null(result.Operation);
+        Assert.False(balanceRead);
+    }
+
+    [Fact]
+    public void Process_DoesNotHandleEvent_WhenMenuIsOpenWithoutTextInput()
+    {
+        var balanceRead = false;
+
+        var result = MoneyAdditionEventProcessor.Process(
+            isWorldReady: true,
+            isConfiguredButton: true,
+            isTextInputActive: false,
+            isMenuOpen: true,
+            requestedAmount: 100,
+            getCurrentBalance: () =>
+            {
+                balanceRead = true;
+                return 500;
+            }
+        );
+
+        Assert.False(result.ShouldHandle);
+        Assert.Null(result.Operation);
+        Assert.False(balanceRead);
+    }
+
 }
