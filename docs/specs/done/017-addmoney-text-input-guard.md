@@ -1,7 +1,9 @@
 # 017 - AddMoney: respeitar campos de entrada de texto
 
 **Prioridade:** P1  
-**Área:** AddMoney
+**Área:** AddMoney  
+**Situação:** Concluída e validada manualmente no jogo  
+**Implementação:** PR [#48](https://github.com/StephHoel/ModsStardewValley/pull/48)
 
 ## Contexto
 
@@ -53,15 +55,19 @@ O atalho deve funcionar como comando de jogo, não como interceptador de texto o
 
 ## Validação manual
 
-- [ ] Abrir o Item Spawner e digitar `g` em um campo de texto: o saldo não deve mudar e o caractere deve ser inserido normalmente.
-- [ ] Digitar `g` em outros campos de texto de mods e menus do jogo.
-- [ ] Pressionar `g` em menus de mods sem campo de texto: o saldo não deve mudar.
-- [ ] Fechar o menu e pressionar a tecla configurada durante o jogo: o dinheiro deve ser adicionado normalmente.
-- [ ] Alterar a tecla configurada e repetir os cenários.
+- [x] Abrir o Item Spawner e digitar `g` em um campo de texto: o saldo não deve mudar e o caractere deve ser inserido normalmente.
+- [x] Digitar `g` em outros campos de texto de mods e menus do jogo.
+- [x] Pressionar `g` em menus de mods sem campo de texto: o saldo não deve mudar.
+- [x] Fechar o menu e pressionar a tecla configurada durante o jogo: o dinheiro deve ser adicionado normalmente.
+- [x] Alterar a tecla configurada e repetir os cenários.
 
 ## Critérios de aceitação
 
 - [x] Digitar a tecla configurada em um campo de texto não aciona o processador de adição de dinheiro.
 - [x] Menus de mods não acionam o atalho, mesmo que não registrem um assinante de teclado.
-- [x] O atalho continua funcionando fora de menus e campos de texto, conforme os testes automatizados.
-- [ ] A validação manual inclui o Item Spawner e outros menus de mods.
+- [x] O atalho continua funcionando fora de menus e campos de texto.
+- [x] A validação manual inclui o Item Spawner e outros menus de mods.
+
+## Encerramento
+
+A implementação, a cobertura automatizada e a validação manual foram concluídas e aprovadas. A Spec 017 está encerrada.
