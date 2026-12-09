@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-file MD024 -->
 # Changelog
 
 > **Historical note:** The repository history available for this review documents detailed changes through version 1.4.5. It contains a 1.4.7 release archive, but no verifiable release notes for versions 1.4.6–1.4.8. Those entries are intentionally omitted rather than reconstructed.

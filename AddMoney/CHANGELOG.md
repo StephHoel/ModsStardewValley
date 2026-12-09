@@ -1,4 +1,19 @@
+<!-- markdownlint-disable-file MD024 -->
 # Changelog
+
+## 1.3.5
+
+- O atalho do AddMoney não é mais acionado enquanto houver um campo de entrada de texto ativo.
+- O atalho também não é acionado enquanto qualquer menu estiver aberto, incluindo menus adicionados por outros mods.
+- A tecla pressionada continua sendo recebida normalmente pelo campo de texto ou menu ativo.
+- O atalho continua funcionando normalmente durante o jogo, quando não há menus abertos nem entrada de texto ativa.
+
+### NexusMods
+
+- The AddMoney hotkey is no longer triggered while a text input field is active.
+- The hotkey is also disabled while any menu is open, including menus added by other mods.
+- The pressed key is still passed through normally to the active text input or menu.
+- The hotkey continues to work as expected during gameplay when no menu or text input is active.
 
 ## 1.3.4
 
