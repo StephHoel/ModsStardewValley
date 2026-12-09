@@ -16,19 +16,14 @@ public static class ObjectDropInPatch
             return;
         }
 
-        if (probe
-            || !__result
-            || !__instance.bigCraftable.Value
-            || dropInItem == null
-            || __instance.Location == null)
+        if (probe || !__result || !__instance.bigCraftable.Value || dropInItem == null || __instance.Location == null)
             return;
 
         bool timerMayNotBeInitialized = __instance.QualifiedItemId.IsTimerInitializedByDropIn();
-
+        var mod = ModEntry.Instance!;
         __instance.ConfigureOneMachine(
-            RuntimeDiagnostics.ReadConfig<ModConfig>(
-                ModEntry.Instance!.Helper, ModEntry.Instance.Monitor, "ObjectDropInPatch"),
-            ModEntry.Instance.Monitor,
+            mod.GetActiveConfig("ObjectDropInPatch"),
+            mod.Monitor,
             forceConfiguredTimeWhenTimerMissing: timerMayNotBeInitialized);
     }
 }

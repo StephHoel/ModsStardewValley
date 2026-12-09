@@ -2,6 +2,21 @@
 
 All notable changes to Configure Machine Speed are documented in this file.
 
+## 2.1.16
+
+### Performance
+
+- Keep one active configuration instance in memory and reuse it in machine events and Harmony patches instead of rereading the JSON file for each operation.
+- Synchronize GMCM edits, reset, normalization, and save with the active in-memory configuration.
+- Add verbose diagnostics for active-config access, instance identity, fingerprints, cache replacement, disk reads/writes, GMCM lifecycle, and normalization.
+
+### Compatibility
+
+- External edits to the configuration file are loaded on the next game launch; live external-file watching is not introduced.
+
+
+All notable changes to Configure Machine Speed are documented in this file.
+
 ## 2.1.15
 
 ### Fixed

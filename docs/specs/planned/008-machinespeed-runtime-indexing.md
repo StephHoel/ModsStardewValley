@@ -91,12 +91,12 @@ As etapas devem ser implementadas em commits funcionais separados. A etapa 2 dep
 - Introduzir uma única referência em memória para a configuração ativa, com escopo de instância do mod sempre que possível.
 - Carregar e normalizar a configuração no fluxo de inicialização existente, preservando a gravação quando a normalização exigir persistência.
 - Fazer os caminhos recorrentes, incluindo `DayStarted`, `TimeChanged` e patches, consumirem a configuração ativa em memória em vez de reler o arquivo a cada chamada.
-- Atualizar a referência ativa quando o GMCM executar reset ou save. Os controles devem continuar modificando a configuração que será salva.
+- Manter os setters do GMCM apontando para a instância ativa; reset substitui a referência por uma nova configuração padrão e save normaliza e persiste a instância ativa.
 - Garantir que a configuração ativa reflita a versão normalizada efetivamente gravada.
-- Investigar e tratar o fluxo de recarga externa do arquivo de configuração, caso exista ou seja suportado pelo mod/SMAPI. Não assumir que alterações externas não ocorrem.
+- Não implementar observador de arquivo nesta etapa. Alterações externas no JSON serão carregadas na próxima inicialização do jogo; o salvamento do GMCM e do mod continuará sendo a única escrita durante a sessão.
 - Evitar manter cópias divergentes da configuração entre `ModEntry`, GMCM e patches.
 - Não introduzir cache adicional dos dicionários por ID/nome nesta etapa. A evidência atual não justifica essa otimização.
-- Manter a instrumentação até que a comparação confirme a redução de leituras sem perda de atualização.
+- Manter instrumentação detalhada em `Trace`: acessos à instância ativa por caller, identidade da instância, fingerprint, substituição da referência, mutações, reset, normalização, leituras/gravações físicas e duração do registro GMCM. Os logs devem permitir confirmar que as leituras físicas ficam restritas à inicialização.
 
 **Validação:**
 
@@ -104,7 +104,7 @@ As etapas devem ser implementadas em commits funcionais separados. A etapa 2 dep
 - Alterar valores pelo GMCM, salvar, fechar e reabrir o menu e confirmar que os valores persistem.
 - Executar reset pelo GMCM e confirmar que os valores padrão passam a ser os valores ativos.
 - Confirmar que os patches de inserção e coleta usam a configuração mais recente.
-- Verificar o comportamento após recarga externa do arquivo, se suportada.
+- Confirmar que alterações externas no JSON são aplicadas após reiniciar o jogo e documentar que não há recarga externa em tempo real.
 - Confirmar que não há leitura repetida do arquivo nos caminhos recorrentes depois da inicialização.
 - Comparar os resultados funcionais e os logs com a linha de base, sem alterar os tempos configurados nem o comportamento das máquinas.
 

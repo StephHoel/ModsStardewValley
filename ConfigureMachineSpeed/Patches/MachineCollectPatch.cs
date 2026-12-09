@@ -24,20 +24,17 @@ public static class MachineCollectPatch
             && __state.ShouldResetMachine(
                 isReady: cask.readyForHarvest.Value,
                 hasHeldObject: cask.heldObject.Value is not null))
-        {
             cask.ResetMachine();
-        }
 
         if (!__result)
             return;
 
-        // Worm Bins and bait makers start a new cycle when their output is collected.
         if (__instance.QualifiedItemId.IsOutputCollectedMachine())
         {
+            var mod = ModEntry.Instance!;
             __instance.ConfigureOneMachine(
-                RuntimeDiagnostics.ReadConfig<ModConfig>(
-                    ModEntry.Instance!.Helper, ModEntry.Instance.Monitor, "MachineCollectPatch.OutputCollected"),
-                ModEntry.Instance.Monitor,
+                mod.GetActiveConfig("MachineCollectPatch.OutputCollected"),
+                mod.Monitor,
                 forceConfiguredTimeWhenTimerMissing: true);
             return;
         }
@@ -46,9 +43,11 @@ public static class MachineCollectPatch
             return;
 
         if (__instance.QualifiedItemId.IsCrystalarium())
+        {
+            var mod = ModEntry.Instance!;
             __instance.ConfigureOneMachine(
-                RuntimeDiagnostics.ReadConfig<ModConfig>(
-                    ModEntry.Instance!.Helper, ModEntry.Instance.Monitor, "MachineCollectPatch.Crystalarium"),
-                ModEntry.Instance.Monitor);
+                mod.GetActiveConfig("MachineCollectPatch.Crystalarium"),
+                mod.Monitor);
+        }
     }
 }
