@@ -54,44 +54,25 @@ public class ModEntry : Mod
         {
             helper.Events.GameLoop.UpdateTicked -= RegisterConfigMenuAfterLocaleChanged;
             localeRegistrationPending = false;
-            Monitor.Log("[ConfigCache] Re-registering GMCM after locale change using the active in-memory configuration.", LogLevel.Trace);
             GenericModConfigMenu.Register(ModManifest, helper, Monitor, () => ActiveConfig, SetActiveConfig);
         }
 
         helper.Events.GameLoop.GameLaunched += (_, _) =>
         {
-            long started = RuntimeDiagnostics.Start(RuntimeDiagnostics.IsEnabled(Monitor));
-            ActiveConfig = RuntimeDiagnostics.ReadConfig<ModConfig>(helper, Monitor, "GameLaunched");
-            RuntimeDiagnostics.LogConfigState(ActiveConfig, Monitor, "GameLaunched.BeforeNormalize");
+            ActiveConfig = helper.ReadConfig<ModConfig>();
             ActiveConfig.NormalizeMachineConfig(Monitor);
-            RuntimeDiagnostics.LogConfigState(ActiveConfig, Monitor, "GameLaunched.AfterNormalize");
-            RuntimeDiagnostics.WriteConfig(helper, Monitor, ActiveConfig, "GameLaunched");
-            RuntimeDiagnostics.LogConfigCacheEvent(Monitor, "Initialized", ActiveConfig, "source=SMAPI.ReadConfig");
-            Monitor.Log($"[ConfigCache] Initialization completed elapsedMs={RuntimeDiagnostics.ElapsedMilliseconds(started, RuntimeDiagnostics.IsEnabled(Monitor)):F3}.", LogLevel.Trace);
+            helper.WriteConfig(ActiveConfig);
             GenericModConfigMenu.Register(ModManifest, helper, Monitor, () => ActiveConfig, SetActiveConfig);
         };
 
         helper.Events.GameLoop.DayStarted += (_, _) =>
-            GetActiveConfig("DayStarted").ConfigureAllMachines(Monitor);
+            GetActiveConfig().ConfigureAllMachines(Monitor);
 
         helper.Events.GameLoop.TimeChanged += (_, _) =>
-            GetActiveConfig("TimeChanged").ConfigureAllMachines(Monitor);
+            GetActiveConfig().ConfigureAllMachines(Monitor);
     }
 
-    internal ModConfig GetActiveConfig(string caller)
-    {
-        RuntimeDiagnostics.LogConfigAccess(Monitor, ActiveConfig, caller);
-        return ActiveConfig;
-    }
+    internal ModConfig GetActiveConfig() => ActiveConfig;
 
-    internal void SetActiveConfig(ModConfig config, string caller)
-    {
-        var previous = ActiveConfig;
-        ActiveConfig = config;
-        RuntimeDiagnostics.LogConfigCacheEvent(
-            Monitor,
-            "ReferenceReplaced",
-            ActiveConfig,
-            $"caller={caller} previousInstance={RuntimeDiagnostics.GetInstanceId(previous)}");
-    }
+    internal void SetActiveConfig(ModConfig config) => ActiveConfig = config;
 }

@@ -1,4 +1,5 @@
 using HarmonyLib;
+using StardewModdingAPI;
 using StardewValley.Objects;
 using StephHoel.ConfigureMachineSpeed.Config;
 using Object = StardewValley.Object;
@@ -33,7 +34,7 @@ public static class MachineCollectPatch
         {
             var mod = ModEntry.Instance!;
             __instance.ConfigureOneMachine(
-                mod.GetActiveConfig("MachineCollectPatch.OutputCollected"),
+                mod.GetActiveConfig(),
                 mod.Monitor,
                 forceConfiguredTimeWhenTimerMissing: true);
             return;
@@ -46,7 +47,7 @@ public static class MachineCollectPatch
         {
             var mod = ModEntry.Instance!;
             __instance.ConfigureOneMachine(
-                mod.GetActiveConfig("MachineCollectPatch.Crystalarium"),
+                mod.GetActiveConfig(),
                 mod.Monitor);
         }
     }

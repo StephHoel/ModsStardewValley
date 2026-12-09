@@ -41,7 +41,7 @@ Os resultados completos, limitações da impressão digital e detalhes do ambien
 - Avaliar e implementar a reutilização da configuração carregada em memória, se os caminhos de atualização puderem ser mantidos consistentes.
 - Preservar as alterações feitas pelo GMCM, redefinição, salvamento, normalização e gravação em arquivo.
 - Investigar como lidar com alterações externas do arquivo de configuração, sem assumir que o GMCM é o único ponto de alteração.
-- Manter a instrumentação necessária para comparar o comportamento antes e depois.
+- Remover a instrumentação temporária após concluir a comparação de desempenho.
 - Manter a avaliação de custo dos caminhos `ConfigureAllMachines` e `ConfigureOneMachine`.
 
 ### Fora do escopo
@@ -96,7 +96,7 @@ As etapas devem ser implementadas em commits funcionais separados. A etapa 2 dep
 - Não implementar observador de arquivo nesta etapa. Alterações externas no JSON serão carregadas na próxima inicialização do jogo; o salvamento do GMCM e do mod continuará sendo a única escrita durante a sessão.
 - Evitar manter cópias divergentes da configuração entre `ModEntry`, GMCM e patches.
 - Não introduzir cache adicional dos dicionários por ID/nome nesta etapa. A evidência atual não justifica essa otimização.
-- Manter instrumentação detalhada em `Trace`: acessos à instância ativa por caller, identidade da instância, fingerprint, substituição da referência, mutações, reset, normalização, leituras/gravações físicas e duração do registro GMCM. Os logs devem permitir confirmar que as leituras físicas ficam restritas à inicialização.
+- Remover a instrumentação temporária de diagnóstico após confirmar, por meio das coletas realizadas, que as leituras físicas do JSON ficam restritas à inicialização. A implementação final não deve manter contadores, fingerprints ou logs por acesso.
 
 **Validação:**
 
@@ -105,16 +105,16 @@ As etapas devem ser implementadas em commits funcionais separados. A etapa 2 dep
 - Executar reset pelo GMCM e confirmar que os valores padrão passam a ser os valores ativos.
 - Confirmar que os patches de inserção e coleta usam a configuração mais recente.
 - Confirmar que alterações externas no JSON são aplicadas após reiniciar o jogo e documentar que não há recarga externa em tempo real.
-- Confirmar que não há leitura repetida do arquivo nos caminhos recorrentes depois da inicialização.
-- Comparar os resultados funcionais e os logs com a linha de base, sem alterar os tempos configurados nem o comportamento das máquinas.
+- Confirmar que não há leitura repetida do arquivo nos caminhos recorrentes depois da inicialização. (Validado nas coletas 2.1.16.)
+- Comparar os resultados funcionais com a linha de base, sem alterar os tempos configurados nem o comportamento das máquinas.
 
 ## Requisitos de desempenho e instrumentação
 
 - Medir separadamente leitura/obtenção da configuração, construção dos dicionários, obtenção e enumeração das localidades, inspeção dos objetos e configuração das máquinas, na medida tecnicamente viável.
 - Registrar contagens e duração das etapas relevantes, evitando atribuir à construção dos dicionários o tempo gasto na varredura ou configuração.
-- Usar nível de log apropriado para diagnóstico, sem poluir o uso normal do mod.
+- Não manter logs temporários de medição no uso normal do mod; preservar apenas mensagens operacionais e de erro.
 - A instrumentação não deve modificar a frequência, a ordem ou os resultados das operações observadas.
-- Documentar como habilitar os logs e reproduzir os cenários.
+- Manter em `ConfigureMachineSpeed/PERFORMANCE.md` os resultados históricos e a metodologia das medições.
 - Comparar cenários equivalentes, registrando ambiente, mundo, quantidade de entradas, localidades, objetos e frequência das chamadas.
 - Manter os caminhos `ConfigureAllMachines` e `ConfigureOneMachine` separados na análise. Não somar resultados nem extrapolar o custo de um caminho a partir do outro.
 
@@ -139,6 +139,6 @@ As etapas devem ser implementadas em commits funcionais separados. A etapa 2 dep
 2. Implementar e validar a etapa 1 isoladamente; comparar a frequência de registro do GMCM e as leituras atribuídas a ele.
 3. Implementar a etapa 2 em commit(s) separados, somente após mapear os fluxos de atualização e recarga da configuração.
 4. Repetir os mesmos cenários de jogo e comparar as leituras, tempos e resultados funcionais.
-5. Validar manualmente o comportamento das máquinas e do GMCM antes de considerar a especificação concluída.
+5. Validar manualmente o comportamento das máquinas e do GMCM antes de considerar a especificação concluída. A instrumentação temporária de desempenho deve ser removida após a coleta de evidências, mantendo apenas os resultados históricos em `PERFORMANCE.md`.
 
 A validação de desempenho deve comparar cenários equivalentes. Diferenças de mundo, quantidade de objetos, configuração, frequência de chamadas ou ambiente precisam ser registradas para que não sejam interpretadas como ganho causado pela alteração.

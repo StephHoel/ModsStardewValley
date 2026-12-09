@@ -8,7 +8,6 @@ All notable changes to Configure Machine Speed are documented in this file.
 
 - Keep one active configuration instance in memory and reuse it in machine events and Harmony patches instead of rereading the JSON file for each operation.
 - Synchronize GMCM edits, reset, normalization, and save with the active in-memory configuration.
-- Add verbose diagnostics for active-config access, instance identity, fingerprints, cache replacement, disk reads/writes, GMCM lifecycle, and normalization.
 
 ### Compatibility
 
@@ -90,7 +89,7 @@ All notable changes to Configure Machine Speed are documented in this file.
 
 - Reconfigure Worm Bin and Deluxe Worm Bin immediately after output collection, including their next processing cycle.
 - Keep Worm Bins eligible for configured timing despite their special day-update classification.
-- Initialize the Wood Chipper timer with the configured duration immediately after a successful drop-in when vanilla has not initialized its timer yet.
+- Initialize the Wood Chipper timer with the configured duration immediately after a successful drop-in when vanilla has not initialized the timer yet.
 
 ### Tests
 
@@ -104,7 +103,7 @@ All notable changes to Configure Machine Speed are documented in this file.
 - Replaced the Cask collection patch's shared static state with an immutable snapshot scoped to each Harmony invocation through `__state`.
 - Preserved the original collection transition by checking both readiness and held-object presence before and after the action.
 - Made Harmony patch registration synchronized and idempotent.
-- Added rollback of partially applied patches when Harmony registration fails, with mod-specific success and failure logs.
+- Added rollback of partially applied Harmony patches when Harmony registration fails, with mod-specific success and failure logs.
 - Reconfigured Bait Maker and Bait Maker Deluxe immediately after output collection, when their next cycle starts.
 - Applied machine timing immediately after successful item drop-in even when the machine has not populated `heldObject` yet, fixing the Wood Chipper's delayed adjustment.
 - Kept Casks aging through silver and gold quality, stopping only at iridium quality.
