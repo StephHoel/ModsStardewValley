@@ -1,106 +1,144 @@
-# 008 - Configure Machine Speed: indexação durante a execução
+# 008 - Configure Machine Speed: otimização da configuração em tempo de execução
 
 **Prioridade:** P2  
 **Área:** Configure Machine Speed  
-**Status:** Planejada
+**Status:** Em implementação
 
 ## Objetivo
 
-Investigar e, somente se houver benefício mensurável, reduzir o custo da resolução das configurações de máquinas durante a execução do jogo.
+Investigar e reduzir, com base em medições reais, o custo de obtenção e uso da configuração de máquinas durante a execução do jogo.
 
-A especificação trata exclusivamente do custo de obtenção e uso dos índices de configuração. Não propõe alterar quais máquinas são reconhecidas, como seus tempos são calculados ou em quais eventos a configuração é aplicada.
+A coleta identificou dois custos distintos que devem ser tratados em etapas independentes:
 
-## Contexto
+1. O registro do GMCM está vinculado a `RenderedActiveMenu`, fazendo com que as opções sejam removidas e registradas novamente a cada renderização do menu.
+2. `ReadConfig<ModConfig>()` retorna uma nova instância em cada chamada observada, embora o conteúdo monitorado tenha permanecido inalterado durante toda a sessão analisada.
 
-O fluxo atual cria dicionários derivados da configuração para localizar definições por ID qualificado e por nome legado. Essa construção ocorre em ConfigureAllMachines e também em chamadas individuais de ConfigureOneMachine.
+A especificação mantém a otimização dos índices derivados da configuração condicionada a evidências. As medições não justificaram otimizar a construção dos dicionários nem a varredura do mundo.
 
-Além disso, ConfigureAllMachines percorre as localidades e os objetos existentes nelas. O método é acionado em mais de um evento do jogo, enquanto ConfigureOneMachine também é utilizado por patches específicos. Portanto, não se deve presumir que a construção dos dicionários seja o principal custo: a leitura da configuração, a obtenção das localidades, a varredura dos objetos e a frequência das chamadas também precisam ser consideradas.
+## Contexto e evidências
 
-O projeto já possui caches em Machines.cs para dados de máquinas e resolução de nomes legados. Esses caches existentes devem ser considerados na análise, sem confundi-los com os dicionários derivados da configuração construídos em MachineConfigurator.cs. A resolução por nome legado pode envolver nomes de exibição dependentes do idioma; qualquer reutilização desses dados precisa respeitar a mudança de idioma.
+Na coleta de 08/12/2026, com Configure Machine Speed 2.1.12, Stardew Valley 1.6.15 e SMAPI 4.5.2:
+
+- Foram registradas 3.937 chamadas de `ReadConfig<ModConfig>()` em aproximadamente 80 segundos de tempo real.
+- 2.988 chamadas vieram de `GMCM.Register`, com média de 2,810 ms por leitura e aproximadamente 8,396 segundos acumulados.
+- 911 chamadas vieram de `ObjectDropInPatch`, com média de 2,819 ms.
+- As chamadas observadas retornaram novas instâncias; nenhuma das comparações indicou mudança na impressão digital dos campos monitorados.
+- A impressão digital permaneceu igual em todas as leituras, e não houve alteração de configuração pelo GMCM durante a sessão.
+- `ConfigureOneMachine` teve duração média de 0,086 ms.
+- `ConfigureAllMachines` teve duração média de 4,109 ms, com 87 localidades, 1.225 objetos inspecionados e 315 correspondências.
+- A construção dos dois dicionários teve duração média combinada de aproximadamente 0,052 ms.
+
+A repetição de `GMCM.Register` é explicada pelo evento `RenderedActiveMenu` em `ModEntry`. O custo de construção dos dicionários é pequeno em relação às leituras repetidas e não justifica, por si só, introduzir cache.
+
+Os resultados completos, limitações da impressão digital e detalhes do ambiente devem permanecer documentados em `ConfigureMachineSpeed/PERFORMANCE.md`. A coleta cobriu aproximadamente 80 segundos de tempo real e cerca de 3h30 de tempo no jogo; não deve ser descrita como quatro horas reais.
 
 ## Escopo
 
 ### Incluído
 
-- Medir o custo dos caminhos ConfigureAllMachines e ConfigureOneMachine.
-- Separar, sempre que tecnicamente viável, o custo de:
-  - leitura/obtenção da configuração;
-  - construção dos dicionários por ID qualificado e nome legado;
-  - obtenção e enumeração das localidades;
-  - inspeção dos objetos encontrados nas localidades;
-  - resolução e configuração das máquinas.
-- Registrar quantidades que deem contexto aos tempos medidos, como chamadas, localidades visitadas, objetos inspecionados, máquinas reconhecidas e máquinas efetivamente configuradas.
-- Avaliar se a reutilização dos índices derivados da configuração reduz o custo de forma relevante.
-- Caso a medição justifique a otimização, definir e implementar uma estratégia de atualização ou invalidação compatível com as alterações da configuração.
+- Corrigir o ciclo de vida do registro do GMCM para que não seja executado a cada renderização do menu.
+- Preservar o registro inicial das opções e atualizá-lo quando o idioma do jogo mudar.
+- Avaliar e implementar a reutilização da configuração carregada em memória, se os caminhos de atualização puderem ser mantidos consistentes.
+- Preservar as alterações feitas pelo GMCM, redefinição, salvamento, normalização e gravação em arquivo.
+- Investigar como lidar com alterações externas do arquivo de configuração, sem assumir que o GMCM é o único ponto de alteração.
+- Manter a instrumentação necessária para comparar o comportamento antes e depois.
+- Manter a avaliação de custo dos caminhos `ConfigureAllMachines` e `ConfigureOneMachine`.
 
 ### Fora do escopo
 
 - Alterar fórmulas, limites, arredondamentos ou regras de cálculo dos tempos.
 - Alterar precedência entre IDs qualificados e nomes legados, ou remover a compatibilidade com nomes legados.
 - Alterar exclusões, cobertura de máquinas, ciclos especiais, persistência ou comportamento de coleta.
-- Alterar eventos, patches, ciclo de vida do GMCM ou ordenação/registro de máquinas.
-- Otimizar a varredura de localidades e objetos sem evidência específica de que ela seja um gargalo. Uma eventual otimização dessa varredura deve ser tratada separadamente.
+- Alterar a frequência ou a semântica funcional dos eventos e patches que aplicam configurações às máquinas.
+- Otimizar a varredura de localidades e objetos sem evidência específica de que ela seja um gargalo.
+- Otimizar a construção dos dicionários derivados apenas para reduzir alocações, sem benefício mensurável.
 - Reimplementar os objetivos das Specs 007 ou 018.
 
-## Requisitos
+## Plano de implementação
 
-### 1. Estabelecer uma linha de base
+As etapas devem ser implementadas em commits funcionais separados. A etapa 2 depende da conclusão da etapa 1, mas não deve ser misturada com ela.
 
-- Medir o comportamento atual dentro do jogo, em condições reproduzíveis.
-- Incluir cenários com diferentes quantidades de máquinas configuradas, usando como referência 25, 100 e 300 entradas, quando aplicável.
-- Variar também a quantidade de localidades e objetos presentes no mundo. A quantidade de entradas na configuração, isoladamente, não representa o volume percorrido por ConfigureAllMachines.
-- Considerar a frequência real dos caminhos de execução: chamadas de ConfigureAllMachines em eventos recorrentes e chamadas individuais de ConfigureOneMachine pelos patches.
-- Medir separadamente os dois caminhos. Não somar seus resultados nem extrapolar o custo de um a partir do outro.
-- Investigar o custo de ReadConfig<ModConfig>() nas chamadas recorrentes. Verificar se a leitura retorna a mesma instância ou uma nova instância e se isso afeta a viabilidade de reutilizar índices.
-- Registrar ambiente, cenário, quantidade de chamadas, quantidades processadas e tempos observados. Não preencher resultados com estimativas ou valores presumidos.
+### Etapa 1 - Corrigir o ciclo de vida do registro do GMCM
 
-### 2. Instrumentar sem alterar o comportamento
+**Problema:** `ModEntry` registra o GMCM por meio de `Display.RenderedActiveMenu`. Como o evento ocorre repetidamente enquanto um menu está sendo renderizado, `GenericModConfigMenu.Register` é chamado milhares de vezes durante uma sessão, executando `Unregister`, registrando novamente todas as opções e relendo a configuração.
 
-- Adicionar medições de desempenho com custo baixo e sem produzir logs excessivos.
-- Usar o nível de log apropriado para diagnóstico, permitindo que a coleta seja habilitada sem poluir o uso normal do mod.
-- Registrar contagens e duração das etapas relevantes, evitando atribuir à construção dos dicionários o tempo gasto na varredura ou na configuração das máquinas.
+**Implementação:**
+
+- Remover o registro de `GenericModConfigMenu.Register` do evento `RenderedActiveMenu`.
+- Realizar o registro inicial no evento `GameLaunched`, quando as APIs dos mods já estiverem disponíveis.
+- Manter o registro no evento `LocaleChanged`, para reconstruir os textos e opções quando o idioma mudar.
+- Não adicionar temporizadores, flags de renderização ou verificações por frame.
+- Preservar a implementação atual de `GenericModConfigMenu.Register`, incluindo a leitura da configuração, o `Unregister`, os controles, a ordenação apresentada, o reset e o save.
+- Preservar o comportamento quando o GMCM não estiver instalado: a API ausente deve continuar sendo tratada sem falha.
+- Não alterar a inicialização, normalização ou gravação da configuração que já ocorre em `GameLaunched`.
+
+**Validação:**
+
+- Confirmar que o registro inicial ocorre uma vez após o carregamento das APIs.
+- Abrir e manter menus abertos por vários minutos e confirmar que não há novas chamadas de `GMCM.Register` causadas por renderização.
+- Confirmar que a troca de idioma provoca novo registro e atualiza os textos.
+- Confirmar que abrir o GMCM continua exibindo as mesmas opções e valores.
+- Confirmar que reset e save continuam funcionando.
+- Confirmar que o mod carrega normalmente sem GMCM instalado.
+- Verificar nos logs que as leituras originadas por `GMCM.Register` deixam de crescer com o número de frames/renderizações.
+
+### Etapa 2 - Reutilizar a configuração carregada em memória
+
+**Problema:** as leituras recorrentes de `ReadConfig<ModConfig>()` retornaram instâncias diferentes, apesar de o conteúdo monitorado permanecer igual. Os caminhos de execução leem a configuração repetidamente, inclusive em patches acionados por inserção de itens.
+
+**Implementação:**
+
+- Introduzir uma única referência em memória para a configuração ativa, com escopo de instância do mod sempre que possível.
+- Carregar e normalizar a configuração no fluxo de inicialização existente, preservando a gravação quando a normalização exigir persistência.
+- Fazer os caminhos recorrentes, incluindo `DayStarted`, `TimeChanged` e patches, consumirem a configuração ativa em memória em vez de reler o arquivo a cada chamada.
+- Atualizar a referência ativa quando o GMCM executar reset ou save. Os controles devem continuar modificando a configuração que será salva.
+- Garantir que a configuração ativa reflita a versão normalizada efetivamente gravada.
+- Investigar e tratar o fluxo de recarga externa do arquivo de configuração, caso exista ou seja suportado pelo mod/SMAPI. Não assumir que alterações externas não ocorrem.
+- Evitar manter cópias divergentes da configuração entre `ModEntry`, GMCM e patches.
+- Não introduzir cache adicional dos dicionários por ID/nome nesta etapa. A evidência atual não justifica essa otimização.
+- Manter a instrumentação até que a comparação confirme a redução de leituras sem perda de atualização.
+
+**Validação:**
+
+- Testar carregamento inicial com configuração válida, ausente, inválida e que precise de normalização.
+- Alterar valores pelo GMCM, salvar, fechar e reabrir o menu e confirmar que os valores persistem.
+- Executar reset pelo GMCM e confirmar que os valores padrão passam a ser os valores ativos.
+- Confirmar que os patches de inserção e coleta usam a configuração mais recente.
+- Verificar o comportamento após recarga externa do arquivo, se suportada.
+- Confirmar que não há leitura repetida do arquivo nos caminhos recorrentes depois da inicialização.
+- Comparar os resultados funcionais e os logs com a linha de base, sem alterar os tempos configurados nem o comportamento das máquinas.
+
+## Requisitos de desempenho e instrumentação
+
+- Medir separadamente leitura/obtenção da configuração, construção dos dicionários, obtenção e enumeração das localidades, inspeção dos objetos e configuração das máquinas, na medida tecnicamente viável.
+- Registrar contagens e duração das etapas relevantes, evitando atribuir à construção dos dicionários o tempo gasto na varredura ou configuração.
+- Usar nível de log apropriado para diagnóstico, sem poluir o uso normal do mod.
 - A instrumentação não deve modificar a frequência, a ordem ou os resultados das operações observadas.
-- Documentar como habilitar os logs e reproduzir os cenários de medição.
-
-### 3. Decidir se um cache é justificável
-
-- Comparar o custo da construção dos índices com o custo total dos caminhos medidos.
-- Implementar cache dos dicionários derivados da configuração somente se os resultados demonstrarem uma redução relevante no custo observado.
-- Se a construção dos dicionários não representar um custo relevante, manter o fluxo sem cache e documentar a decisão. A conclusão da investigação não depende da introdução de uma otimização.
-- Não introduzir cache apenas para evitar alocações sem demonstrar que isso melhora o desempenho de forma relevante no contexto real do jogo.
-
-### 4. Garantir atualização e compatibilidade, caso haja cache
-
-Se a medição justificar um cache dos índices derivados da configuração:
-
-- Definir explicitamente quando os índices são criados, reutilizados e atualizados.
-- Garantir que alterações feitas pelo GMCM, leitura de arquivo, normalização ou qualquer outro fluxo de atualização da configuração não deixem índices obsoletos.
-- Não presumir que a identidade da instância de ModConfig seja suficiente para detectar alterações sem antes verificar o comportamento de ReadConfig<ModConfig>() e dos fluxos de gravação.
-- Preservar a prioridade atual dos IDs qualificados e o fallback por nomes legados.
-- Considerar a dependência de idioma dos nomes de exibição nos caches já existentes em Machines.cs. Não reutilizar nomes de exibição de um idioma anterior após uma mudança de idioma.
-- Evitar estado global ou estático adicional quando uma estratégia de escopo menor atender ao requisito.
-- Testar explicitamente a atualização/invalidação nos pontos de alteração relevantes.
+- Documentar como habilitar os logs e reproduzir os cenários.
+- Comparar cenários equivalentes, registrando ambiente, mundo, quantidade de entradas, localidades, objetos e frequência das chamadas.
+- Manter os caminhos `ConfigureAllMachines` e `ConfigureOneMachine` separados na análise. Não somar resultados nem extrapolar o custo de um caminho a partir do outro.
 
 ## Critérios de aceitação
 
-- [ ] A instrumentação permite distinguir o custo da leitura da configuração, da construção dos índices, da enumeração das localidades e da inspeção/configuração dos objetos, na medida tecnicamente possível.
-- [ ] Os registros incluem contexto suficiente para interpretar os tempos, incluindo contagens de chamadas e itens processados.
-- [ ] A linha de base foi coletada no jogo para cenários documentados, incluindo diferentes quantidades de entradas de configuração e volumes de objetos/localidades.
-- [ ] Os caminhos ConfigureAllMachines e ConfigureOneMachine foram avaliados separadamente.
-- [ ] O custo e o comportamento de ReadConfig<ModConfig>() foram investigados e considerados na decisão técnica.
-- [ ] A decisão de introduzir ou não cache está documentada e fundamentada nos resultados observados.
-- [ ] Se nenhum cache for introduzido, a ausência de cache está justificada pelos resultados e não bloqueia a conclusão da especificação.
-- [ ] Se houver cache, testes cobrem atualização/invalidação da configuração e mudanças relevantes de idioma, quando aplicáveis.
+- [ ] O GMCM é registrado inicialmente no `GameLaunched`, sem depender de `RenderedActiveMenu`.
+- [ ] Renderizações repetidas de menus não provocam novo registro do GMCM nem novas leituras da configuração.
+- [ ] A mudança de idioma atualiza os textos do GMCM.
+- [ ] As opções, a ordenação apresentada, reset e save do GMCM mantêm o comportamento atual.
+- [ ] A ausência do GMCM não causa falha no carregamento do mod.
+- [ ] A configuração ativa em memória, se implementada na etapa 2, é atualizada por todos os fluxos de alteração e normalização.
+- [ ] A etapa 2 não mantém cópias divergentes da configuração entre eventos, patches e GMCM.
+- [ ] Leituras recorrentes do arquivo são eliminadas dos caminhos de execução após a inicialização, se a etapa 2 for concluída.
+- [ ] A estratégia de recarga externa é documentada e validada quando aplicável.
 - [ ] A resolução por ID qualificado e o fallback por nome legado mantêm a semântica atual.
-- [ ] O comportamento funcional das máquinas permanece inalterado: tempos, exclusões, persistência, ciclos especiais, patches e eventos não são modificados por esta especificação.
-- [ ] Os resultados antes/depois, ou a justificativa para não otimizar, estão documentados em ConfigureMachineSpeed/PERFORMANCE.md.
+- [ ] Os tempos, exclusões, persistência, ciclos especiais, patches e eventos mantêm o comportamento funcional atual.
+- [ ] Os resultados antes/depois e a justificativa para não introduzir cache dos dicionários estão documentados em `ConfigureMachineSpeed/PERFORMANCE.md`.
 
 ## Estratégia de validação
 
-1. Executar a instrumentação sem cache e coletar a linha de base no jogo.
-2. Analisar os resultados e registrar a decisão técnica antes de implementar uma otimização.
-3. Se houver justificativa para cache, implementar somente a reutilização dos índices derivados da configuração e os mecanismos necessários para mantê-los atualizados.
-4. Repetir os mesmos cenários e comparar os resultados com a linha de base.
-5. Verificar que os caminhos de configuração individual e em lote continuam produzindo os mesmos resultados funcionais.
+1. Preservar a coleta já realizada como linha de base.
+2. Implementar e validar a etapa 1 isoladamente; comparar a frequência de registro do GMCM e as leituras atribuídas a ele.
+3. Implementar a etapa 2 em commit(s) separados, somente após mapear os fluxos de atualização e recarga da configuração.
+4. Repetir os mesmos cenários de jogo e comparar as leituras, tempos e resultados funcionais.
+5. Validar manualmente o comportamento das máquinas e do GMCM antes de considerar a especificação concluída.
 
 A validação de desempenho deve comparar cenários equivalentes. Diferenças de mundo, quantidade de objetos, configuração, frequência de chamadas ou ambiente precisam ser registradas para que não sejam interpretadas como ganho causado pela alteração.

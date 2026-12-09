@@ -35,7 +35,8 @@ public static class MachineCollectPatch
         if (__instance.QualifiedItemId.IsOutputCollectedMachine())
         {
             __instance.ConfigureOneMachine(
-                ModEntry.Instance!.Helper.ReadConfig<ModConfig>(),
+                RuntimeDiagnostics.ReadConfig<ModConfig>(
+                    ModEntry.Instance!.Helper, ModEntry.Instance.Monitor, "MachineCollectPatch.OutputCollected"),
                 ModEntry.Instance.Monitor,
                 forceConfiguredTimeWhenTimerMissing: true);
             return;
@@ -45,6 +46,9 @@ public static class MachineCollectPatch
             return;
 
         if (__instance.QualifiedItemId.IsCrystalarium())
-            __instance.ConfigureOneMachine(ModEntry.Instance!.Helper.ReadConfig<ModConfig>(), ModEntry.Instance.Monitor);
+            __instance.ConfigureOneMachine(
+                RuntimeDiagnostics.ReadConfig<ModConfig>(
+                    ModEntry.Instance!.Helper, ModEntry.Instance.Monitor, "MachineCollectPatch.Crystalarium"),
+                ModEntry.Instance.Monitor);
     }
 }

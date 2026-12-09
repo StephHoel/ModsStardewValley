@@ -26,7 +26,8 @@ public static class ObjectDropInPatch
         bool timerMayNotBeInitialized = __instance.QualifiedItemId.IsTimerInitializedByDropIn();
 
         __instance.ConfigureOneMachine(
-            ModEntry.Instance!.Helper.ReadConfig<ModConfig>(),
+            RuntimeDiagnostics.ReadConfig<ModConfig>(
+                ModEntry.Instance!.Helper, ModEntry.Instance.Monitor, "ObjectDropInPatch"),
             ModEntry.Instance.Monitor,
             forceConfiguredTimeWhenTimerMissing: timerMayNotBeInitialized);
     }

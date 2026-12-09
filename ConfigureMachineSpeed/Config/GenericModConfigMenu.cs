@@ -20,15 +20,19 @@ public class GenericModConfigMenu
 
         monitor.Log("[GenericModConfigMenu] Registering options with GenericModConfigMenu", LogLevel.Trace);
 
-        var config = helper.ReadConfig<ModConfig>();
+        var config = RuntimeDiagnostics.ReadConfig<ModConfig>(helper, monitor, "GMCM.Register");
 
         configMenu.Unregister(manifest);
 
         // register mod
         configMenu.Register(
             mod: manifest,
-            reset: () => config = new ModConfig(),
-            save: () => SaveMod(helper, config)
+            reset: () =>
+            {
+                config = new ModConfig();
+                RuntimeDiagnostics.LogConfigState(config, monitor, "GMCM.Reset");
+            },
+            save: () => SaveMod(helper, monitor, config)
         );
 
         configMenu.AddSectionTitle(
@@ -48,17 +52,23 @@ public class GenericModConfigMenu
                 mod: manifest,
                 name: I18n.ConfigTimeName,
                 getValue: () => machine.Time,
-                setValue: val => machine.Time = val,
+                setValue: val =>
+                {
+                    machine.Time = val;
+                    RuntimeDiagnostics.LogConfigState(config, monitor, $"GMCM.SetTime:{machine.Id}");
+                },
                 min: 10,
                 max: 200
             );
         }
     }
 
-    private static void SaveMod(IModHelper helper, ModConfig config)
+    private static void SaveMod(IModHelper helper, IMonitor monitor, ModConfig config)
     {
+        RuntimeDiagnostics.LogConfigState(config, monitor, "GMCM.Save.BeforeNormalize");
         config.NormalizeMachineConfig();
+        RuntimeDiagnostics.LogConfigState(config, monitor, "GMCM.Save.AfterNormalize");
 
-        helper.WriteConfig(config);
+        RuntimeDiagnostics.WriteConfig(helper, monitor, config, "GMCM.Save");
     }
 }

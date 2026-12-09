@@ -58,17 +58,20 @@ public class ModEntry : Mod
 
         helper.Events.GameLoop.GameLaunched += (_, _) =>
         {
-            var config = helper.ReadConfig<ModConfig>();
+            var config = RuntimeDiagnostics.ReadConfig<ModConfig>(helper, Monitor, "GameLaunched");
             config.NormalizeMachineConfig(Monitor);
-            helper.WriteConfig(config);
+            RuntimeDiagnostics.LogConfigState(config, Monitor, "GameLaunched.AfterNormalize");
+            RuntimeDiagnostics.WriteConfig(helper, Monitor, config, "GameLaunched");
         };
 
         helper.Events.GameLoop.DayStarted += (_, _) =>
         {
-            helper.ReadConfig<ModConfig>().ConfigureAllMachines(Monitor);
+            RuntimeDiagnostics.ReadConfig<ModConfig>(helper, Monitor, "DayStarted")
+                .ConfigureAllMachines(Monitor);
         };
 
-        helper.Events.GameLoop.TimeChanged += (_, _)
-            => helper.ReadConfig<ModConfig>().ConfigureAllMachines(Monitor);
+        helper.Events.GameLoop.TimeChanged += (_, _) =>
+            RuntimeDiagnostics.ReadConfig<ModConfig>(helper, Monitor, "TimeChanged")
+                .ConfigureAllMachines(Monitor);
     }
 }

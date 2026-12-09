@@ -2,6 +2,13 @@
 
 All notable changes to Configure Machine Speed are documented in this file.
 
+## 2.1.12
+
+### Diagnostics
+
+- Record configuration read identity and a content fingerprint to distinguish new instances from actual configuration changes.
+- Trace GMCM edits and configuration writes without changing the existing read or write frequency.
+
 ## 2.1.6
 
 ### Fixed
@@ -31,7 +38,7 @@ All notable changes to Configure Machine Speed are documented in this file.
 
 ### Nexus Mods release notes
 
-- Fixed Cask aging progression through Silver and Gold quality, stopping only at Iridium.
+- Fixed Cask aging progression through Silver and Gold, stopping only at Iridium.
 - Fixed Casks containing an Iridium-quality item that were not marked ready for harvest.
 - Fixed independent Cask state so collecting one Cask no longer affects another.
 - Fixed Worm Bin and Deluxe Worm Bin timers to apply configured processing times immediately after collecting output.
@@ -40,7 +47,7 @@ All notable changes to Configure Machine Speed are documented in this file.
 - Improved machine configuration reliability by using qualified machine IDs and safely migrating legacy name-based settings.
 - Improved exclusion handling so excluded machines cannot be affected by forced timer initialization.
 - Improved processing-time normalization with a 10-minute minimum, 10-minute increments, configured upper bounds, and overflow protection.
-- Improved Harmony patch registration to avoid duplicate patches and handle partial failures safely.
+- Improved Harmony patch registration to avoid duplicate patches and handle partial patch failures safely.
 
 ## 2.1.5
 
