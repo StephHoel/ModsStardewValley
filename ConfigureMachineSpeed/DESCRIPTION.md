@@ -1,45 +1,52 @@
 [size=4]Installation:[/size]
 [list]
 [*][url=https://www.nexusmods.com/stardewvalley/mods/2400]Install the latest version of SMAPI[/url]
-[*]Extract "ConfigureMachineSpeed.zip" into the "../Stardew Valley/Mods" folder
+[*]Extract "ConfigureMachineSpeed.zip" into the "../Stardew Valley/Mods" folder.
 [*]Run the game using SMAPI.
 [/list]
 
 [size=4]Compatibility:[/size]
 [list]
-[*]Works with Stardew Valley 1.6 on Linux/Mac/Windows.
+[*]Works with Stardew Valley 1.6 on Linux, macOS, and Windows.
 [*]Compatible with SMAPI 4.x.
-[*]This mod does [u][b]NOT[/b][/u] work for Farmhands in multiplayer (host only).
-[*]Untested with custom machines.
+[*]This mod does [u][b]NOT[/b][/u] work for farmhands in multiplayer (host only).
+[*]Custom machines are untested.
 [*]No known mod conflicts.
 [/list]
 
 [size=4]How To Use:[/size]
 [list]
-[*]Run the game using SMAPI at least once to generate the "config.json" file in "../Stardew Valley/Mods/ConfigureMachineSpeed"
+[*]Run the game using SMAPI at least once to generate "config.json" in "../Stardew Valley/Mods/ConfigureMachineSpeed".
 [*]Edit "config.json" to set the desired processing times for each machine.
-[*]You can also use the [url=https://www.nexusmods.com/stardewvalley/mods/5098]Generic Mod Config Menu[/url] to configure the mod.
-[*]Changes are applied automatically during gameplay.
-[*]Enjoy!
+[*]You can also configure the mod through [url=https://www.nexusmods.com/stardewvalley/mods/5098]Generic Mod Config Menu[/url] (GMCM).
+[*]Changes made through GMCM are applied to the active configuration and saved when you use the menu's save action.
+[*]The GMCM options are registered after the game has launched. If you change the game's language, the options are registered again using the current language.
+[*]Changes made directly to config.json while the game is running are loaded the next time the game starts. The file is not monitored for live external changes.
 [/list]
 
-[size=4]Config File and Processing Rules:[/size]
+[size=4]Configuration and Processing Rules:[/size]
 [list]
-[*]The "config.json" file contains the machine IDs and their configured processing times.
+[*]The "config.json" file contains machine IDs and their configured processing times.
 [*]Qualified machine IDs are the source of truth. The legacy Name field is read to migrate older configurations to IDs; unresolved legacy names are skipped safely and reported in the SMAPI log.
+[*]The active configuration is kept in memory and reused by gameplay events and Harmony patches. The JSON file is not repeatedly read for each machine operation.
+[*]GMCM changes, reset, normalization, and saving are synchronized with the active in-memory configuration.
 [*]Time defines the processing time in in-game minutes. Values are normalized to a minimum of 10 minutes and rounded to the nearest multiple of 10.
 [*]The configured time is an upper bound: a machine is never made slower than its original processing time.
 [*]Qualified IDs take precedence over legacy internal-name matching. Explicit exclusions take precedence over all configured values.
 [*]Duplicate machine IDs are collapsed during normalization.
 [*]Casks use a dedicated aging path. Aging advances through Silver and Gold quality and stops only at Iridium. Processing is bounded to at most 100 DayUpdate calls per execution and stops if the held item changes. A Cask already holding an Iridium-quality item is marked ready for harvest, even if its previous state was stale.
-[*]Machines whose processing depends on DayUpdate, including bee houses, coffee makers, crab pots, mushroom logs and incubators, are intentionally excluded from the accelerated processing path.
-[*]Tapper, Heavy Tapper, Lightning Rod, Solar Panel and Anvil are also excluded.
+[*]Machines whose processing depends on DayUpdate, including bee houses, coffee makers, crab pots, mushroom logs, and incubators, are intentionally excluded from the accelerated processing path.
+[*]Tapper, Heavy Tapper, Lightning Rod, Solar Panel, and Anvil are also excluded.
 [*]Worm Bins and Bait Makers are configured after output collection because that action starts their next processing cycle.
 [*]The Wood Chipper is configured immediately after a successful item insertion, even if the game has not initialized its vanilla timer yet.
 [/list]
 
 [size=4]Recent Updates:[/size]
 [list]
+[*]Reduced repeated configuration file reads by keeping one active configuration instance in memory and reusing it during gameplay.
+[*]Synchronized GMCM edits, reset, normalization, and saves with the active in-memory configuration.
+[*]Fixed GMCM registration so it no longer runs on every active-menu render.
+[*]Fixed GMCM machine names and sorting to refresh using the current game language after a language change.
 [*]Fixed Cask aging progression through Silver and Gold quality, stopping only at Iridium.
 [*]Fixed Casks containing an Iridium-quality item that were not marked ready for harvest.
 [*]Fixed independent Cask state so collecting one Cask no longer affects another.
@@ -55,10 +62,12 @@
 [size=4]Mod Behavior:[/size]
 [list]
 [*]Machine times are automatically updated whenever the in-game clock updates (every 10 minutes).
+[*]Gameplay events and machine patches use the active in-memory configuration instead of repeatedly loading config.json.
 [*]Machines that restart their cycle upon item collection have their configured time applied immediately after collection.
 [*]The Wood Chipper receives its configured processing time immediately after a successful item insertion.
 [*]Cask collection state is tracked independently for each interaction, so collecting one Cask does not interfere with another.
 [*]Casks continue aging through Silver and Gold quality and stop aging only at Iridium quality. Casks already holding Iridium quality are made ready for harvest.
+[*]Changes made directly to config.json during a game session take effect after restarting the game.
 [*]Some machines depend on the start-of-day update to complete their processing cycle. See the list below.
 [/list]
 

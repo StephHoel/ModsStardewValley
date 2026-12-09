@@ -13,8 +13,6 @@ public static class MachineConfigurator
     {
         if (!Context.IsMainPlayer) return;
 
-        monitor.Log("[ConfigureAllMachines] Starting machine configuration.", LogLevel.Trace);
-
         var (cfgById, cfgByLegacyName) = BuildMachineConfigDictionaries(config);
         var locations = Locations.GetLocations();
 
@@ -22,10 +20,11 @@ public static class MachineConfigurator
         {
             foreach (var obj in location.objects.Values)
             {
-                if (obj is null || !TryGetConfig(cfgById, cfgByLegacyName, obj, out var machineConfig))
+                if (obj is null)
                     continue;
 
-                obj.ConfigureMachine(machineConfig);
+                if (TryGetConfig(cfgById, cfgByLegacyName, obj, out var machineConfig))
+                    obj.ConfigureMachine(machineConfig);
             }
         }
     }
@@ -38,19 +37,18 @@ public static class MachineConfigurator
     {
         if (!Context.IsMainPlayer) return;
 
-        monitor.Log("[ConfigureOneMachine] Starting single-machine configuration.", LogLevel.Trace);
-
         var (cfgById, cfgByLegacyName) = BuildMachineConfigDictionaries(config);
-
         if (TryGetConfig(cfgById, cfgByLegacyName, obj, out var machineConfig))
             obj.ConfigureMachine(machineConfig, forceConfiguredTimeWhenTimerMissing);
     }
     #endregion Public Methods
 
     #region Private Methods
-    private static (Dictionary<string, MachineConfig>, Dictionary<string, MachineConfig>) BuildMachineConfigDictionaries(ModConfig config)
+    private static (Dictionary<string, MachineConfig>, Dictionary<string, MachineConfig>) BuildMachineConfigDictionaries(
+        ModConfig config)
     {
         var machines = config.Machines ?? [];
+
         var cfgById = machines.Where(m => !string.IsNullOrWhiteSpace(m.Id))
             .GroupBy(m => m.Id, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
@@ -74,7 +72,7 @@ public static class MachineConfigurator
             && cfgById.TryGetValue(obj.QualifiedItemId, out cfg!))
             return true;
 
-        if (cfgByLegacyName.TryGetValue(obj.name, out cfg!))
+        if (cfgByLegacyName.TryGetValue(obj.Name, out cfg!))
             return true;
 
         cfg = null!;

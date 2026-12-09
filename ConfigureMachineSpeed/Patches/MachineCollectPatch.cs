@@ -1,4 +1,5 @@
 using HarmonyLib;
+using StardewModdingAPI;
 using StardewValley.Objects;
 using StephHoel.ConfigureMachineSpeed.Config;
 using Object = StardewValley.Object;
@@ -24,19 +25,17 @@ public static class MachineCollectPatch
             && __state.ShouldResetMachine(
                 isReady: cask.readyForHarvest.Value,
                 hasHeldObject: cask.heldObject.Value is not null))
-        {
             cask.ResetMachine();
-        }
 
         if (!__result)
             return;
 
-        // Worm Bins and bait makers start a new cycle when their output is collected.
         if (__instance.QualifiedItemId.IsOutputCollectedMachine())
         {
+            var mod = ModEntry.Instance!;
             __instance.ConfigureOneMachine(
-                ModEntry.Instance!.Helper.ReadConfig<ModConfig>(),
-                ModEntry.Instance.Monitor,
+                mod.GetActiveConfig(),
+                mod.Monitor,
                 forceConfiguredTimeWhenTimerMissing: true);
             return;
         }
@@ -45,6 +44,11 @@ public static class MachineCollectPatch
             return;
 
         if (__instance.QualifiedItemId.IsCrystalarium())
-            __instance.ConfigureOneMachine(ModEntry.Instance!.Helper.ReadConfig<ModConfig>(), ModEntry.Instance.Monitor);
+        {
+            var mod = ModEntry.Instance!;
+            __instance.ConfigureOneMachine(
+                mod.GetActiveConfig(),
+                mod.Monitor);
+        }
     }
 }
