@@ -8,11 +8,13 @@ public static class MoneyAdditionEventProcessor
     public static MoneyAdditionEventResult Process(
         bool isWorldReady,
         bool isConfiguredButton,
+        bool isTextInputActive,
+        bool isMenuOpen,
         int requestedAmount,
         Func<int?> getCurrentBalance
     )
     {
-        if (!isWorldReady || !isConfiguredButton)
+        if (!isWorldReady || !isConfiguredButton || isTextInputActive || isMenuOpen)
             return new MoneyAdditionEventResult(false, null);
 
         ArgumentNullException.ThrowIfNull(getCurrentBalance);

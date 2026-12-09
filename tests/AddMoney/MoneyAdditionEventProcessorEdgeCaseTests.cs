@@ -12,6 +12,8 @@ public sealed class MoneyAdditionEventProcessorEdgeCaseTests
             MoneyAdditionEventProcessor.Process(
                 isWorldReady: true,
                 isConfiguredButton: true,
+                isTextInputActive: false,
+                isMenuOpen: false,
                 requestedAmount: 100,
                 getCurrentBalance: null!));
     }
@@ -27,6 +29,8 @@ public sealed class MoneyAdditionEventProcessorEdgeCaseTests
         var result = MoneyAdditionEventProcessor.Process(
             isWorldReady,
             isConfiguredButton,
+            isTextInputActive: false,
+            isMenuOpen: false,
             requestedAmount: 100,
             getCurrentBalance: null!);
 
@@ -42,6 +46,8 @@ public sealed class MoneyAdditionEventProcessorEdgeCaseTests
         var result = MoneyAdditionEventProcessor.Process(
             isWorldReady: true,
             isConfiguredButton: true,
+            isTextInputActive: false,
+            isMenuOpen: false,
             requestedAmount: 25,
             getCurrentBalance: () =>
             {

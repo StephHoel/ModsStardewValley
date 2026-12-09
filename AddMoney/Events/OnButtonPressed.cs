@@ -15,6 +15,8 @@ public class OnButtonPressed(Func<ModConfig> getConfig, IMonitor monitor)
         var result = MoneyAdditionEventProcessor.Process(
             isWorldReady: Context.IsWorldReady,
             isConfiguredButton: e.Button == config.ButtonToAddMoney,
+            isTextInputActive: Game1.keyboardDispatcher.Subscriber is not null,
+            isMenuOpen: Game1.activeClickableMenu is not null,
             requestedAmount: config.GoldToAdd,
             getCurrentBalance: () => Game1.player?.Money
         );
