@@ -4,7 +4,7 @@ As especificações são propostas para revisão, não instruções para impleme
 
 | Spec | Mod / área | Prioridade | Foco | Situação |
 | --- | --- | ---: | --- | --- |
-| [017](017-addmoney-text-input-guard.md) | AddMoney | P1 | Não acionar atalho durante digitação | Planejada (WIP em Stash) |
+| [017](017-addmoney-text-input-guard.md) | AddMoney | P1 | Não acionar atalho durante digitação | Em revisão (validação manual pendente) |
 | [018](018-machinespeed-machine-coverage.md) | Configure Machine Speed | P1 | Cobertura, cálculo de tempo e ciclos especiais | Planejada |
 | [013](013-translation-summary-validation.md) | TranslationSummary | P2 | Validação de traduções e relatórios | Planejada |
 | [015](015-documentation-and-nexus-alignment.md) | Todos os mods | P2 | Consistência da documentação | Planejada |
