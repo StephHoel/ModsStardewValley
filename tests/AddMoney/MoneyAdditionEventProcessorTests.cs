@@ -5,63 +5,39 @@ namespace ModsStardewValley.Tests.AddMoney;
 
 public class MoneyAdditionEventProcessorTests
 {
-    [Fact]
-    public void Process_DoesNotHandleEvent_WhenWorldIsNotReady()
-    {
-        var balanceRead = false;
-
-        var result = MoneyAdditionEventProcessor.Process(
-            isWorldReady: false,
-            isConfiguredButton: true,
-            isTextInputActive: false,
-            isMenuOpen: false,
-            requestedAmount: 100,
-            getCurrentBalance: () =>
-            {
-                balanceRead = true;
-                return 500;
-            }
-        );
-
-        Assert.False(result.ShouldHandle);
-        Assert.Null(result.Operation);
-        Assert.False(balanceRead);
-    }
-
-    [Fact]
-    public void Process_DoesNotHandleEvent_WhenButtonDoesNotMatch()
-    {
-        var balanceRead = false;
-
-        var result = MoneyAdditionEventProcessor.Process(
-            isWorldReady: true,
-            isConfiguredButton: false,
-            isTextInputActive: false,
-            isMenuOpen: false,
-            requestedAmount: 100,
-            getCurrentBalance: () =>
-            {
-                balanceRead = true;
-                return 500;
-            }
-        );
-
-        Assert.False(result.ShouldHandle);
-        Assert.Null(result.Operation);
-        Assert.False(balanceRead);
-    }
-
-    [Fact]
-    public void Process_ReturnsBalanceOperation_WhenWorldAndButtonAreValid()
+    [Theory]
+    [InlineData(false, false, false, false, false)]
+    [InlineData(false, false, false, true, false)]
+    [InlineData(false, false, true, false, false)]
+    [InlineData(false, false, true, true, false)]
+    [InlineData(false, true, false, false, false)]
+    [InlineData(false, true, false, true, false)]
+    [InlineData(false, true, true, false, false)]
+    [InlineData(false, true, true, true, false)]
+    [InlineData(true, false, false, false, false)]
+    [InlineData(true, false, false, true, false)]
+    [InlineData(true, false, true, false, false)]
+    [InlineData(true, false, true, true, false)]
+    [InlineData(true, true, false, false, true)]
+    [InlineData(true, true, false, true, false)]
+    [InlineData(true, true, true, false, false)]
+    [InlineData(true, true, true, true, false)]
+    public void Process_HandlesEventOnlyWhenAllGuardsAllowIt(
+        bool isWorldReady,
+        bool isConfiguredButton,
+        bool isTextInputActive,
+        bool isMenuOpen,
+        bool expectedToHandle
+    )
     {
         var balanceReads = 0;
 
         var result = MoneyAdditionEventProcessor.Process(
-            isWorldReady: true,
-            isConfiguredButton: true,
-            isTextInputActive: false,
-            isMenuOpen: false,
-            requestedAmount: 250,
+            isWorldReady,
+            isConfiguredButton,
+            isTextInputActive,
+            isMenuOpen,
+            requestedAmount: 100,
             getCurrentBalance: () =>
             {
                 balanceReads++;
@@ -69,12 +45,67 @@ public class MoneyAdditionEventProcessorTests
             }
         );
 
-        Assert.True(result.ShouldHandle);
-        Assert.NotNull(result.Operation);
-        Assert.Equal(MoneyAdditionStatus.Added, result.Operation.Value.Status);
-        Assert.Equal(750, result.Operation.Value.NewBalance);
-        Assert.Equal(250, result.Operation.Value.AmountAdded);
-        Assert.Equal(1, balanceReads);
+        Assert.Equal(expectedToHandle, result.ShouldHandle);
+        Assert.Equal(expectedToHandle ? 1 : 0, balanceReads);
+        Assert.Equal(expectedToHandle, result.Operation.HasValue);
+
+        if (expectedToHandle)
+        {
+            Assert.Equal(MoneyAdditionStatus.Added, result.Operation!.Value.Status);
+            Assert.Equal(600, result.Operation.Value.NewBalance);
+            Assert.Equal(100, result.Operation.Value.AmountAdded);
+        }
+        else
+        {
+            Assert.Null(result.Operation);
+        }
+    }
+
+    [Fact]
+    public void Process_ReturnsBeforeValidatingBalanceCallback_WhenTextInputIsActive()
+    {
+        var result = MoneyAdditionEventProcessor.Process(
+            isWorldReady: true,
+            isConfiguredButton: true,
+            isTextInputActive: true,
+            isMenuOpen: false,
+            requestedAmount: 100,
+            getCurrentBalance: null!
+        );
+
+        Assert.False(result.ShouldHandle);
+        Assert.Null(result.Operation);
+    }
+
+    [Fact]
+    public void Process_ReturnsBeforeValidatingBalanceCallback_WhenMenuIsOpenWithoutTextInput()
+    {
+        var result = MoneyAdditionEventProcessor.Process(
+            isWorldReady: true,
+            isConfiguredButton: true,
+            isTextInputActive: false,
+            isMenuOpen: true,
+            requestedAmount: 100,
+            getCurrentBalance: null!
+        );
+
+        Assert.False(result.ShouldHandle);
+        Assert.Null(result.Operation);
+    }
+
+    [Fact]
+    public void Process_ThrowsWhenBalanceCallbackIsNullAndAllGuardsAllowProcessing()
+    {
+        Assert.Throws<ArgumentNullException>(() =>
+            MoneyAdditionEventProcessor.Process(
+                isWorldReady: true,
+                isConfiguredButton: true,
+                isTextInputActive: false,
+                isMenuOpen: false,
+                requestedAmount: 100,
+                getCurrentBalance: null!
+            )
+        );
     }
 
     [Theory]
@@ -132,50 +163,4 @@ public class MoneyAdditionEventProcessorTests
         Assert.Null(result.Operation.Value.NewBalance);
         Assert.Equal(0, result.Operation.Value.AmountAdded);
     }
-    [Fact]
-    public void Process_DoesNotHandleEvent_WhenTextInputIsActive()
-    {
-        var balanceRead = false;
-
-        var result = MoneyAdditionEventProcessor.Process(
-            isWorldReady: true,
-            isConfiguredButton: true,
-            isTextInputActive: true,
-            isMenuOpen: false,
-            requestedAmount: 100,
-            getCurrentBalance: () =>
-            {
-                balanceRead = true;
-                return 500;
-            }
-        );
-
-        Assert.False(result.ShouldHandle);
-        Assert.Null(result.Operation);
-        Assert.False(balanceRead);
-    }
-
-    [Fact]
-    public void Process_DoesNotHandleEvent_WhenMenuIsOpenWithoutTextInput()
-    {
-        var balanceRead = false;
-
-        var result = MoneyAdditionEventProcessor.Process(
-            isWorldReady: true,
-            isConfiguredButton: true,
-            isTextInputActive: false,
-            isMenuOpen: true,
-            requestedAmount: 100,
-            getCurrentBalance: () =>
-            {
-                balanceRead = true;
-                return 500;
-            }
-        );
-
-        Assert.False(result.ShouldHandle);
-        Assert.Null(result.Operation);
-        Assert.False(balanceRead);
-    }
-
 }
