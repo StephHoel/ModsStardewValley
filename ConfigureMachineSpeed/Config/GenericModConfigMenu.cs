@@ -30,7 +30,7 @@ public class GenericModConfigMenu
             reset: () =>
             {
                 config = new ModConfig();
-                RuntimeDiagnostics.LogConfigState(config, monitor, "GMCM.Reset");
+                RuntimeDiagnostics.LogConfigState(config, monitor, "GMCM.Reset", "operation=reset-to-defaults");
             },
             save: () => SaveMod(helper, monitor, config)
         );
@@ -54,8 +54,15 @@ public class GenericModConfigMenu
                 getValue: () => machine.Time,
                 setValue: val =>
                 {
+                    int previousTime = machine.Time;
+                    long started = RuntimeDiagnostics.Start(RuntimeDiagnostics.IsEnabled(monitor));
                     machine.Time = val;
-                    RuntimeDiagnostics.LogConfigState(config, monitor, $"GMCM.SetTime:{machine.Id}");
+                    double elapsed = RuntimeDiagnostics.ElapsedMilliseconds(started, RuntimeDiagnostics.IsEnabled(monitor));
+                    RuntimeDiagnostics.LogConfigState(
+                        config,
+                        monitor,
+                        $"GMCM.SetTime:{machine.Id}",
+                        $"machineId={machine.Id} oldTime={previousTime} newTime={val} elapsedMs={elapsed:F3}");
                 },
                 min: 10,
                 max: 200
@@ -66,8 +73,16 @@ public class GenericModConfigMenu
     private static void SaveMod(IModHelper helper, IMonitor monitor, ModConfig config)
     {
         RuntimeDiagnostics.LogConfigState(config, monitor, "GMCM.Save.BeforeNormalize");
+        long normalizeStarted = RuntimeDiagnostics.Start(RuntimeDiagnostics.IsEnabled(monitor));
         config.NormalizeMachineConfig();
-        RuntimeDiagnostics.LogConfigState(config, monitor, "GMCM.Save.AfterNormalize");
+        double normalizeElapsed = RuntimeDiagnostics.ElapsedMilliseconds(
+            normalizeStarted,
+            RuntimeDiagnostics.IsEnabled(monitor));
+        RuntimeDiagnostics.LogConfigState(
+            config,
+            monitor,
+            "GMCM.Save.AfterNormalize",
+            $"normalizeElapsedMs={normalizeElapsed:F3}");
 
         RuntimeDiagnostics.WriteConfig(helper, monitor, config, "GMCM.Save");
     }

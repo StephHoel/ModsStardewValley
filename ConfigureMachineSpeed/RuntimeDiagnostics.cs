@@ -65,7 +65,7 @@ internal static class RuntimeDiagnostics
 
         int instanceHash = RuntimeHelpers.GetHashCode(config);
         monitor.Log(
-            $"[Performance] ReadConfig<{typeof(T).Name}> caller={caller} elapsedMs={elapsed:F3} " +
+            $"[ConfigDiagnostics] ConfigReload<{typeof(T).Name}> caller={caller} elapsedMs={elapsed:F3} " +
             $"readSequence={sequence} instanceHash={instanceHash:X8} sameInstanceAsPreviousRead={sameInstanceText} " +
             $"contentFingerprint={fingerprint} contentChangedSincePreviousRead={contentChangedText}",
             LogLevel.Trace);
@@ -94,12 +94,12 @@ internal static class RuntimeDiagnostics
             sequence = ++writeSequence;
 
         monitor.Log(
-            $"[Performance] WriteConfig<ModConfig> caller={caller} elapsedMs={elapsed:F3} " +
+            $"[ConfigDiagnostics] ConfigSave<ModConfig> caller={caller} elapsedMs={elapsed:F3} " +
             $"writeSequence={sequence} contentFingerprint={GetConfigFingerprint(config)}",
             LogLevel.Trace);
     }
 
-    internal static void LogConfigState(ModConfig config, IMonitor monitor, string caller)
+    internal static void LogConfigState(ModConfig config, IMonitor monitor, string caller, string details = "")
     {
         if (!IsEnabled(monitor))
             return;
@@ -109,8 +109,8 @@ internal static class RuntimeDiagnostics
             sequence = ++mutationSequence;
 
         monitor.Log(
-            $"[Performance] ConfigMutation caller={caller} mutationSequence={sequence} " +
-            $"contentFingerprint={GetConfigFingerprint(config)} configuredEntries={config.Machines?.Length ?? 0}",
+            $"[ConfigDiagnostics] ConfigMutation caller={caller} mutationSequence={sequence} " +
+            $"contentFingerprint={GetConfigFingerprint(config)} configuredEntries={config.Machines?.Length ?? 0} {details}",
             LogLevel.Trace);
     }
 

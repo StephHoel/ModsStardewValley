@@ -2,6 +2,26 @@
 
 All notable changes to Configure Machine Speed are documented in this file.
 
+## 2.1.15
+
+### Fixed
+
+- Register Generic Mod Config Menu options on the update tick after the game finishes changing language, so machine names and ordering use the new locale.
+
+## 2.1.14
+
+### Diagnostics
+
+- Keep configuration reload, mutation, reset, normalization, and save diagnostics with elapsed times and content fingerprints.
+- Remove machine traversal, lookup, dictionary-build, and per-machine configuration performance logs.
+
+## 2.1.13
+
+### Fixed
+
+- Register Generic Mod Config Menu options after game launch instead of on every active-menu render.
+- Re-register the options when the game language changes.
+
 ## 2.1.12
 
 ### Diagnostics

@@ -6,7 +6,7 @@ As especificações são propostas para revisão, não instruções para impleme
 | --- | --- | ---: | --- | --- |
 | [017](017-addmoney-text-input-guard.md) | AddMoney | P1 | Não acionar atalho durante digitação | Planejada (WIP em Stash) |
 | [018](018-machinespeed-machine-coverage.md) | Configure Machine Speed | P1 | Cobertura, cálculo de tempo e ciclos especiais | Planejada |
-| [008](008-machinespeed-runtime-indexing.md) | Configure Machine Speed | P2 | Indexação e cache durante a execução | Planejada |
+| [008](008-machinespeed-runtime-indexing.md) | Configure Machine Speed | P2 | Otimização do ciclo de vida e leitura da configuração | Em implementação (etapa 1) |
 | [013](013-translation-summary-validation.md) | TranslationSummary | P2 | Validação de traduções e relatórios | Planejada |
 | [015](015-documentation-and-nexus-alignment.md) | Todos os mods | P2 | Consistência da documentação | Planejada |
 | [016](016-machinespeed-time-configuration-modes.md) | Configure Machine Speed | P2 | Modos de tempo absoluto e percentual | Planejada |

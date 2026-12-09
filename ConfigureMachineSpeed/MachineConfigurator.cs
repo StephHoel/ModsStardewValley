@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using StardewModdingAPI;
 using StardewValley.Objects;
 using StephHoel.ConfigureMachineSpeed.Config;
@@ -14,56 +13,19 @@ public static class MachineConfigurator
     {
         if (!Context.IsMainPlayer) return;
 
-        bool diagnosticsEnabled = RuntimeDiagnostics.IsEnabled(monitor);
-        long totalStarted = RuntimeDiagnostics.Start(diagnosticsEnabled);
-        int locationsVisited = 0;
-        int objectsInspected = 0;
-        int matchedMachines = 0;
-        int configuredMachines = 0;
-        double lookupElapsed = 0d;
-        double configureElapsed = 0d;
-
-        var (cfgById, cfgByLegacyName) = BuildMachineConfigDictionaries(config, monitor);
-        long locationsStarted = RuntimeDiagnostics.Start(diagnosticsEnabled);
+        var (cfgById, cfgByLegacyName) = BuildMachineConfigDictionaries(config);
         var locations = Locations.GetLocations();
-        double locationsElapsed = RuntimeDiagnostics.ElapsedMilliseconds(locationsStarted, diagnosticsEnabled);
 
-        long traversalStarted = RuntimeDiagnostics.Start(diagnosticsEnabled);
         foreach (var location in locations)
         {
-            locationsVisited++;
             foreach (var obj in location.objects.Values)
             {
                 if (obj is null)
                     continue;
 
-                objectsInspected++;
-                long lookupStarted = RuntimeDiagnostics.Start(diagnosticsEnabled);
-                bool found = TryGetConfig(cfgById, cfgByLegacyName, obj, out var machineConfig);
-                lookupElapsed += RuntimeDiagnostics.ElapsedMilliseconds(lookupStarted, diagnosticsEnabled);
-                if (!found)
-                    continue;
-
-                matchedMachines++;
-                long configureStarted = RuntimeDiagnostics.Start(diagnosticsEnabled);
-                obj.ConfigureMachine(machineConfig);
-                configureElapsed += RuntimeDiagnostics.ElapsedMilliseconds(configureStarted, diagnosticsEnabled);
-                configuredMachines++;
+                if (TryGetConfig(cfgById, cfgByLegacyName, obj, out var machineConfig))
+                    obj.ConfigureMachine(machineConfig);
             }
-        }
-
-        double traversalElapsed = RuntimeDiagnostics.ElapsedMilliseconds(traversalStarted, diagnosticsEnabled);
-        double traversalOverhead = Math.Max(0d, traversalElapsed - lookupElapsed - configureElapsed);
-
-        if (diagnosticsEnabled)
-        {
-            double totalElapsed = RuntimeDiagnostics.ElapsedMilliseconds(totalStarted, true);
-            monitor.Log(
-                $"[Performance] ConfigureAllMachines totalMs={totalElapsed:F3} locationsMs={locationsElapsed:F3} " +
-                $"traversalOverheadMs={traversalOverhead:F3} lookupMs={lookupElapsed:F3} configureMs={configureElapsed:F3} " +
-                $"locations={locationsVisited} objects={objectsInspected} matched={matchedMachines} configured={configuredMachines} " +
-                $"idIndex={cfgById.Count} legacyIndex={cfgByLegacyName.Count}",
-                LogLevel.Trace);
         }
     }
 
@@ -75,60 +37,25 @@ public static class MachineConfigurator
     {
         if (!Context.IsMainPlayer) return;
 
-        bool diagnosticsEnabled = RuntimeDiagnostics.IsEnabled(monitor);
-        long totalStarted = RuntimeDiagnostics.Start(diagnosticsEnabled);
-        var (cfgById, cfgByLegacyName) = BuildMachineConfigDictionaries(config, monitor);
-
-        long lookupStarted = RuntimeDiagnostics.Start(diagnosticsEnabled);
-        bool found = TryGetConfig(cfgById, cfgByLegacyName, obj, out var machineConfig);
-        double lookupElapsed = RuntimeDiagnostics.ElapsedMilliseconds(lookupStarted, diagnosticsEnabled);
-
-        double configureElapsed = 0d;
-        if (found)
-        {
-            long configureStarted = RuntimeDiagnostics.Start(diagnosticsEnabled);
+        var (cfgById, cfgByLegacyName) = BuildMachineConfigDictionaries(config);
+        if (TryGetConfig(cfgById, cfgByLegacyName, obj, out var machineConfig))
             obj.ConfigureMachine(machineConfig, forceConfiguredTimeWhenTimerMissing);
-            configureElapsed = RuntimeDiagnostics.ElapsedMilliseconds(configureStarted, diagnosticsEnabled);
-        }
-
-        if (diagnosticsEnabled)
-        {
-            double totalElapsed = RuntimeDiagnostics.ElapsedMilliseconds(totalStarted, true);
-            monitor.Log(
-                $"[Performance] ConfigureOneMachine totalMs={totalElapsed:F3} lookupMs={lookupElapsed:F3} " +
-                $"configureMs={configureElapsed:F3} matched={found} idIndex={cfgById.Count} legacyIndex={cfgByLegacyName.Count}",
-                LogLevel.Trace);
-        }
     }
     #endregion Public Methods
 
     #region Private Methods
     private static (Dictionary<string, MachineConfig>, Dictionary<string, MachineConfig>) BuildMachineConfigDictionaries(
-        ModConfig config,
-        IMonitor monitor)
+        ModConfig config)
     {
         var machines = config.Machines ?? [];
 
-        bool diagnosticsEnabled = RuntimeDiagnostics.IsEnabled(monitor);
-        long idStarted = RuntimeDiagnostics.Start(diagnosticsEnabled);
         var cfgById = machines.Where(m => !string.IsNullOrWhiteSpace(m.Id))
             .GroupBy(m => m.Id, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
-        double idElapsed = RuntimeDiagnostics.ElapsedMilliseconds(idStarted, diagnosticsEnabled);
 
-        long legacyStarted = RuntimeDiagnostics.Start(diagnosticsEnabled);
         var cfgByLegacyName = machines.Where(m => !string.IsNullOrWhiteSpace(m.Name))
             .GroupBy(m => m.Name!, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-        double legacyElapsed = RuntimeDiagnostics.ElapsedMilliseconds(legacyStarted, diagnosticsEnabled);
-
-        if (diagnosticsEnabled)
-        {
-            monitor.Log(
-                $"[Performance] BuildMachineConfigDictionaries idMs={idElapsed:F3} legacyMs={legacyElapsed:F3} " +
-                $"configuredEntries={machines.Count()} idEntries={cfgById.Count} legacyEntries={cfgByLegacyName.Count}",
-                LogLevel.Trace);
-        }
 
         return (cfgById, cfgByLegacyName);
     }

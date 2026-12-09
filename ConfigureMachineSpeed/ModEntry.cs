@@ -1,5 +1,6 @@
 using HarmonyLib;
 using StardewModdingAPI;
+using StardewModdingAPI.Events;
 using StephHoel.ConfigureMachineSpeed.Config;
 using Utils;
 
@@ -50,11 +51,27 @@ public class ModEntry : Mod
             }
         }
 
-        helper.Events.Display.RenderedActiveMenu += (_, _)
-            => GenericModConfigMenu.Register(ModManifest, helper, Monitor);
+        bool localeRegistrationPending = false;
 
-        helper.Events.Content.LocaleChanged += (_, _)
-            => GenericModConfigMenu.Register(ModManifest, helper, Monitor);
+        helper.Events.Content.LocaleChanged += (_, _) =>
+        {
+            if (localeRegistrationPending)
+                return;
+
+            localeRegistrationPending = true;
+            helper.Events.GameLoop.UpdateTicked += RegisterConfigMenuAfterLocaleChanged;
+        };
+
+        void RegisterConfigMenuAfterLocaleChanged(object? sender, UpdateTickedEventArgs e)
+        {
+            helper.Events.GameLoop.UpdateTicked -= RegisterConfigMenuAfterLocaleChanged;
+            localeRegistrationPending = false;
+
+            Monitor.Log(
+                "Registering Generic Mod Config Menu options after the game language change completed.",
+                LogLevel.Trace);
+            GenericModConfigMenu.Register(ModManifest, helper, Monitor);
+        }
 
         helper.Events.GameLoop.GameLaunched += (_, _) =>
         {
@@ -62,6 +79,8 @@ public class ModEntry : Mod
             config.NormalizeMachineConfig(Monitor);
             RuntimeDiagnostics.LogConfigState(config, Monitor, "GameLaunched.AfterNormalize");
             RuntimeDiagnostics.WriteConfig(helper, Monitor, config, "GameLaunched");
+
+            GenericModConfigMenu.Register(ModManifest, helper, Monitor);
         };
 
         helper.Events.GameLoop.DayStarted += (_, _) =>

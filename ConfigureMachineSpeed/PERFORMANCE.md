@@ -34,9 +34,9 @@ Use o mesmo arquivo de salvamento, versão do jogo, versão do SMAPI, conjunto d
 
 | Cenário | Entradas na configuração | Volume do mundo | Repetições | Resultados |
 | --- | ---: | --- | ---: | --- |
-| A | 25 | Registrar localidades e objetos |  | Aguardando coleta dentro do jogo |
-| B | 100 | Registrar localidades e objetos |  | Aguardando coleta dentro do jogo |
-| C | 300 | Registrar localidades e objetos |  | Aguardando coleta dentro do jogo |
+| A | 25 | Registrar localidades e objetos | | Aguardando coleta dentro do jogo |
+| B | 100 | Registrar localidades e objetos | | Aguardando coleta dentro do jogo |
+| C | 300 | Registrar localidades e objetos | | Aguardando coleta dentro do jogo |
 
 Para cada cenário:
 
@@ -190,4 +190,3 @@ O log confirma que leitura de configuração e construção dos índices são re
 ## Situação da linha de base
 
 **Coleta inicial registrada, ainda incompleta.** Os resultados acima documentam uma sessão real, mas não substituem as repetições controladas nem os cenários de escala previstos. Não há evidência suficiente para implementar cache neste momento. A busca não aparenta justificar otimização; as prioridades de investigação são a leitura recorrente de configuração e a variação da etapa de configuração em lote.
-
