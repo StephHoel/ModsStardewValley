@@ -50,6 +50,7 @@
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\TranslationCommand.cs" Link="TranslationSummary/TranslationCommand.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\WarningCollector.cs" Link="TranslationSummary/WarningCollector.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\MarkdownGenerator.cs" Link="TranslationSummary/MarkdownGenerator.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\ReadmeSectionUpdater.cs" Link="TranslationSummary/ReadmeSectionUpdater.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\Constants.cs" Link="TranslationSummary/Constants.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\Enums\TranslationStatus.cs" Link="TranslationSummary/Enums/TranslationStatus.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\Enums\TableStyle.cs" Link="TranslationSummary/Enums/TableStyle.cs" />

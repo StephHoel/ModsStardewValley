@@ -89,20 +89,3 @@ jobs:
           dotnet-version: 6.0.x
       - name: Validar traduções sem modificar arquivos
         run: dotnet run --project TranslationSummary/TranslationSummary.csproj --configuration Release -- --check
-
-  validar-traducoes:
-    name: Validador de traduções (${{ matrix.mod }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        mod: [AddMoney, AutoWater, ConfigureMachineSpeed]
-    steps:
-      - name: Obter código
-        uses: actions/checkout@v7
-      - name: Configurar Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.x"
-      - name: Validador de chaves de tradução
-        run: python scripts/validate-translations.py "${{ matrix.mod }}"

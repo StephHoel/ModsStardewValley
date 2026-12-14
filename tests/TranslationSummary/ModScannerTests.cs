@@ -74,7 +74,7 @@ public sealed class ModScannerTests
         var folder = Assert.Single(folders);
         ModScanner.PopulateTranslationStatus(folders, new Dictionary<string, ModLanguage>());
 
-        Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("pt")["i18n"]);
+        Assert.Equal(TranslationStatusEnum.Invalid, folder.GetStatusForLocale("pt")["i18n"]);
         Assert.Equal(
             "REFERENCE_FILE_MISSING",
             Assert.Single(TranslationValidator.Validate(folders).Diagnostics).Code);
@@ -123,7 +123,7 @@ public sealed class ModScannerTests
         Assert.Equal(TranslationStatusEnum.Complete, folder.GetStatusForLocale("pt")["i18n"]);
         Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("de")["i18n"]);
         Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("fr")["i18n"]);
-        Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("es")["i18n"]);
+        Assert.Equal(TranslationStatusEnum.Invalid, folder.GetStatusForLocale("es")["i18n"]);
         Assert.Equal(TranslationStatusEnum.Missing, folder.GetStatusForLocale("it")["i18n"]);
     }
 
@@ -163,11 +163,11 @@ public sealed class ModScannerTests
 
         ModScanner.PopulateTranslationStatus(new[] { folder }, new Dictionary<string, ModLanguage>());
 
-        Assert.Equal(TranslationStatusEnum.Incomplete, folder.TranslationStatus["Missing/i18n"]["pt"]);
-        Assert.Equal(TranslationStatusEnum.Incomplete, folder.TranslationStatus["InvalidDefault/i18n"]["pt"]);
-        Assert.Equal(TranslationStatusEnum.Incomplete, folder.TranslationStatus["NonObjectDefault/i18n"]["pt"]);
-        Assert.Equal(TranslationStatusEnum.Incomplete, folder.TranslationStatus["InvalidLocale/i18n"]["pt"]);
-        Assert.Equal(TranslationStatusEnum.Incomplete, folder.TranslationStatus["NonObjectLocale/i18n"]["de"]);
+        Assert.Equal(TranslationStatusEnum.Invalid, folder.TranslationStatus["Missing/i18n"]["pt"]);
+        Assert.Equal(TranslationStatusEnum.Invalid, folder.TranslationStatus["InvalidDefault/i18n"]["pt"]);
+        Assert.Equal(TranslationStatusEnum.Invalid, folder.TranslationStatus["NonObjectDefault/i18n"]["pt"]);
+        Assert.Equal(TranslationStatusEnum.Invalid, folder.TranslationStatus["InvalidLocale/i18n"]["pt"]);
+        Assert.Equal(TranslationStatusEnum.Invalid, folder.TranslationStatus["NonObjectLocale/i18n"]["de"]);
     }
 
     [Fact]
@@ -207,7 +207,7 @@ public sealed class ModScannerTests
         ModScanner.PopulateTranslationStatus(new[] { folder }, languages);
 
         Assert.Single(folder.TranslationStatus);
-        Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("pt")["i18n"]);
+        Assert.Equal(TranslationStatusEnum.Invalid, folder.GetStatusForLocale("pt")["i18n"]);
         Assert.Equal(firstWarnings, folder.Warnings);
         Assert.Empty(folder.Warnings);
     }

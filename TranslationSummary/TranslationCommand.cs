@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace TranslationSummary;
 
 public static class TranslationCommand
@@ -32,13 +30,10 @@ public static class TranslationCommand
                 return 2;
             }
 
-            var modFolders = ModScanner.GetModFolders(rootDirectory, Constants.RenameMods);
-            if (!checkMode)
-                ModScanner.PopulateTranslationStatus(modFolders, Constants.Languages);
+            ModFolder[] modFolders = ModScanner.GetModFolders(rootDirectory, Constants.RenameMods);
+            TranslationValidationResult validation = TranslationValidator.Validate(modFolders);
 
-            var validation = TranslationValidator.Validate(modFolders);
-
-            foreach (var diagnostic in validation.Diagnostics)
+            foreach (TranslationDiagnostic diagnostic in validation.Diagnostics)
                 output(diagnostic.ToString());
 
             if (checkMode)
@@ -49,21 +44,13 @@ public static class TranslationCommand
                 return validation.HasErrors ? 1 : 0;
             }
 
-            var warnings = WarningCollector.Collect(modFolders);
-            var markdown = new StringBuilder();
-            markdown.AppendLine(Constants.InitReadme.Trim() + "\n");
-
-            if (warnings.Any())
-                markdown.Append(MarkdownGenerator.GenerateWarnings(warnings));
-
-            markdown.Append(MarkdownGenerator.GenerateDiagnostics(
-                validation.Diagnostics.Where(item => item.Severity == TranslationDiagnosticSeverity.Error)));
-            markdown.Append(MarkdownGenerator.GenerateSummary(modFolders));
-            markdown.AppendLine(Constants.FinalReadme.Trim());
-
             string readmePath = Path.Combine(rootDirectory, "README.md");
-            File.WriteAllText(readmePath, markdown.ToString(), Encoding.UTF8);
-            output($"Translation summary and warnings were written to: {readmePath}");
+            string generatedContent = MarkdownGenerator.GenerateManagedSection(modFolders, validation);
+            bool changed = ReadmeSectionUpdater.Update(readmePath, generatedContent);
+
+            output(changed
+                ? $"Translation summary was updated in: {readmePath}"
+                : $"Translation summary is already up to date: {readmePath}");
 
             return validation.HasErrors ? 1 : 0;
         }

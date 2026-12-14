@@ -12,7 +12,9 @@ python -m unittest discover -s tests/python -v
 
 O projeto utiliza .NET 6, Central Package Management em `Directory.Packages.props` e `coverlet.collector` para gerar cobertura de linhas e branches. O CI exige pelo menos 99% de cobertura de linhas e 99% de branches; `scripts/check_coverage.py` aplica esses limites e agrega relatórios Cobertura quando há mais de um.
 
-Os comandos acima executam tanto a suíte .NET quanto os testes unitários Python do validador de traduções. No CI, a suíte .NET é executada com `--settings tests/coverlet.runsettings --collect:"XPlat Code Coverage"`. O arquivo de configuração define Cobertura, `IncludeTestAssembly=true` e exclui os próprios arquivos de teste e código NuGet gerado, para medir o código de produção vinculado ao projeto de testes e os fluxos da CLI do VersionUpdater. O relatório `coverage.cobertura.xml` é publicado como artefato `dotnet-coverage` na execução do workflow.
+Os comandos acima executam a suíte .NET e os testes unitários Python do validador legado. No CI, a suíte .NET é executada com --settings tests/coverlet.runsettings --collect:"XPlat Code Coverage". O arquivo de configuração define Cobertura, IncludeTestAssembly=true e exclui os próprios arquivos de teste e código NuGet gerado, para medir o código de produção vinculado ao projeto de testes e os fluxos da CLI do VersionUpdater. O relatório coverage.cobertura.xml é publicado como artefato dotnet-coverage.
+
+O workflow .github/workflows/tests.yml executa os testes .NET, os testes unitários Python e TranslationSummary --check. A matriz Python fixa por mod foi removida. O workflow .github/workflows/update-translations.yml gera o resumo automaticamente, atualiza somente o bloco gerenciado em branches do próprio repositório e disponibiliza o README como artefato para PRs de forks.
 
 Os testes do VersionUpdater também exercitam os fluxos interativos e por linha de comando, incluindo aliases, validação de argumentos, confirmação, cancelamento, localização da raiz do repositório e gravação de versão. Os testes de ConfigureMachineSpeed cobrem também a normalização de configurações, migração de nomes legados, deduplicação e limpeza de metadados. A suíte cobre os cenários listados abaixo, incluindo casos de fronteira, entradas inválidas, isolamento de estado, identidade de instâncias e propriedades invariantes:
 
@@ -27,17 +29,18 @@ Os dublês de `GameLocation` e `Game1` em `tests/Utils/LocationsTests.cs` são i
 
 ## Validação de traduções
 
-O CI executa a validação de cada mod em um job independente. Também é possível executá-la localmente:
+O TranslationSummary é a fonte única das regras de validação e da geração do resumo no CI. Também pode ser executado localmente:
 
-```bash
-python scripts/validate-translations.py AddMoney
-python scripts/validate-translations.py AutoWater
-python scripts/validate-translations.py ConfigureMachineSpeed
-```
+~~~bash
+dotnet run --project TranslationSummary/TranslationSummary.csproj --configuration Release
+dotnet run --project TranslationSummary/TranslationSummary.csproj --configuration Release -- --check
+~~~
 
-O arquivo `i18n/default.json` é a referência. Todos os outros arquivos JSON do diretório devem possuir exatamente o mesmo conjunto de chaves. JSON inválido, raiz que não seja objeto, chaves duplicadas, ausentes ou adicionais causam falha. O workflow também executa `dotnet run --project TranslationSummary/TranslationSummary.csproj --configuration Release -- --check`; esse modo valida todos os mods descobertos sem modificar o README e retorna códigos distintos para sucesso, falhas de validação e erros operacionais.
+O modo padrão atualiza somente o bloco delimitado por <!-- TRANSLATIONS:START --> e <!-- TRANSLATIONS:END --> no README da raiz. O modo --check valida todos os mods e idiomas descobertos sem modificar arquivos. JSON inválido, raiz que não seja objeto, propriedades duplicadas, chaves ausentes/adicionais, divergências de tokens e marcadores TODO são classificados conforme a documentação do TranslationSummary.
 
-Essa validação verifica estrutura e paridade de chaves. Os testes em `tests/python/test_validate_translations.py` cobrem os cenários válidos e inválidos do script, incluindo chaves ausentes/adicionais, JSON malformado, chaves duplicadas, raiz que não seja objeto, referência ausente e argumento de mod não suportado. A validação não substitui revisão de qualidade, correção semântica ou revisão linguística das traduções.
+O script scripts/validate-translations.py permanece disponível para uso local e seus testes unitários Python continuam sendo executados. Ele não é mais executado em uma matriz por mod no CI, evitando duplicar a validação. Os testes em tests/python/test_validate_translations.py continuam cobrindo os cenários do script legado, mas não são a fonte das regras do workflow automatizado.
+
+A validação automatizada não substitui revisão de qualidade, correção semântica ou revisão linguística das traduções.
 
 ## Compilação manual com as dependências do jogo
 

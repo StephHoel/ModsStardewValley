@@ -60,9 +60,18 @@ public static class TranslationValidator
         @"//[ \t]*TODO\b",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+    private static readonly HashSet<string> InvalidDiagnosticCodes = new(StringComparer.Ordinal)
+    {
+        "INVALID_JSON",
+        "JSON_ROOT_NOT_OBJECT",
+        "DUPLICATE_KEY"
+    };
+
     public static TranslationValidationResult Validate(ModFolder[] modFolders)
     {
         ArgumentNullException.ThrowIfNull(modFolders);
+
+        InitializeStatus(modFolders);
 
         var diagnostics = new List<TranslationDiagnostic>();
 
@@ -81,19 +90,29 @@ public static class TranslationValidator
         return new TranslationValidationResult(diagnostics);
     }
 
-    private static void MarkStatusIncomplete(ModFolder modFolder, FileInfo file, string? locale)
+    private static void InitializeStatus(IEnumerable<ModFolder> modFolders)
     {
-        if (locale is null)
-            return;
-
-        string relativeDirectory = Path.GetRelativePath(
-            modFolder.ModDir.FullName,
-            file.Directory!.FullName);
-
-        if (modFolder.TranslationStatus.TryGetValue(relativeDirectory, out var statuses)
-            && statuses.ContainsKey(locale))
+        foreach (var modFolder in modFolders)
         {
-            statuses[locale] = TranslationStatusEnum.Incomplete;
+            modFolder.TranslationStatus.Clear();
+            modFolder.TranslationDirectoryStatuses.Clear();
+            modFolder.Warnings.Clear();
+
+            foreach (DirectoryInfo directory in modFolder.TranslationDirs)
+            {
+                string relativeDirectory = GetRelativeDirectory(modFolder, directory);
+                var statuses = new Dictionary<string, TranslationStatusEnum>(StringComparer.OrdinalIgnoreCase);
+
+                foreach (FileInfo file in GetJsonFiles(directory))
+                {
+                    if (IsDefaultFile(file))
+                        continue;
+
+                    statuses[Path.GetFileNameWithoutExtension(file.Name)] = TranslationStatusEnum.Incomplete;
+                }
+
+                modFolder.TranslationStatus[relativeDirectory] = statuses;
+            }
         }
     }
 
@@ -102,25 +121,36 @@ public static class TranslationValidator
         DirectoryInfo directory,
         ICollection<TranslationDiagnostic> diagnostics)
     {
-        string defaultPath = Path.Combine(directory.FullName, "default.json");
-        var defaultFile = new FileInfo(defaultPath);
+        string relativeDirectory = GetRelativeDirectory(modFolder, directory);
+        FileInfo? defaultFile = GetJsonFiles(directory).FirstOrDefault(IsDefaultFile);
 
-        if (!defaultFile.Exists)
+        if (defaultFile is null)
         {
+            modFolder.TranslationDirectoryStatuses[relativeDirectory] =
+                TranslationDirectoryStatusEnum.MissingReference;
+
             diagnostics.Add(new TranslationDiagnostic(
                 TranslationDiagnosticSeverity.Error,
                 "REFERENCE_FILE_MISSING",
-                GetRelativePath(modFolder, defaultPath),
+                GetRelativePath(modFolder, Path.Combine(directory.FullName, "default.json")),
                 null,
                 null,
                 "The default translation file does not exist."));
+
+            SetLocaleFilesStatus(modFolder, directory, TranslationStatusEnum.Invalid);
             return;
         }
 
         JObject? defaultJson = ReadObject(modFolder, defaultFile, null, diagnostics);
         if (defaultJson is null)
+        {
+            modFolder.TranslationDirectoryStatuses[relativeDirectory] =
+                TranslationDirectoryStatusEnum.InvalidReference;
+            SetLocaleFilesStatus(modFolder, directory, TranslationStatusEnum.Invalid);
             return;
+        }
 
+        int referenceDiagnosticStart = diagnostics.Count;
         var defaultProperties = GetProperties(
             modFolder,
             defaultFile,
@@ -128,15 +158,34 @@ public static class TranslationValidator
             defaultJson,
             diagnostics);
 
-        foreach (var file in directory.GetFiles("*.json")
-                     .Where(item => !string.Equals(item.Name, "default.json", StringComparison.OrdinalIgnoreCase))
-                     .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
-                     .ThenBy(item => item.Name, StringComparer.Ordinal))
+        if (diagnostics.Skip(referenceDiagnosticStart).Any(item =>
+                item.Severity == TranslationDiagnosticSeverity.Error))
+        {
+            modFolder.TranslationDirectoryStatuses[relativeDirectory] =
+                TranslationDirectoryStatusEnum.InvalidReference;
+            SetLocaleFilesStatus(modFolder, directory, TranslationStatusEnum.Invalid);
+            return;
+        }
+
+        FileInfo[] localeFiles = GetJsonFiles(directory)
+            .Where(file => !IsDefaultFile(file))
+            .ToArray();
+
+        modFolder.TranslationDirectoryStatuses[relativeDirectory] = localeFiles.Length == 0
+            ? TranslationDirectoryStatusEnum.NoTranslations
+            : TranslationDirectoryStatusEnum.HasTranslations;
+
+        foreach (FileInfo file in localeFiles)
         {
             string locale = Path.GetFileNameWithoutExtension(file.Name);
+            int diagnosticStart = diagnostics.Count;
+
             JObject? translationJson = ReadObject(modFolder, file, locale, diagnostics);
             if (translationJson is null)
+            {
+                SetStatus(modFolder, directory, locale, TranslationStatusEnum.Invalid);
                 continue;
+            }
 
             var translationProperties = GetProperties(
                 modFolder,
@@ -157,7 +206,6 @@ public static class TranslationValidator
                     locale,
                     key,
                     "The translation is missing a key from default.json."));
-                MarkStatusIncomplete(modFolder, file, locale);
             }
 
             foreach (var key in translationProperties.Keys
@@ -172,7 +220,6 @@ public static class TranslationValidator
                     locale,
                     key,
                     "The key does not exist in default.json and may be obsolete."));
-                MarkStatusIncomplete(modFolder, file, locale);
             }
 
             foreach (var key in defaultProperties.Keys
@@ -191,7 +238,44 @@ public static class TranslationValidator
             }
 
             ValidateTodoMarkers(modFolder, file, locale, translationProperties, diagnostics);
+
+            TranslationDiagnostic[] localeDiagnostics = diagnostics.Skip(diagnosticStart).ToArray();
+            TranslationStatusEnum status = localeDiagnostics.Any(item =>
+                InvalidDiagnosticCodes.Contains(item.Code))
+                ? TranslationStatusEnum.Invalid
+                : localeDiagnostics.Length > 0
+                    ? TranslationStatusEnum.Incomplete
+                    : TranslationStatusEnum.Complete;
+
+            SetStatus(modFolder, directory, locale, status);
         }
+    }
+
+    private static void SetLocaleFilesStatus(
+        ModFolder modFolder,
+        DirectoryInfo directory,
+        TranslationStatusEnum status)
+    {
+        foreach (FileInfo file in GetJsonFiles(directory).Where(file => !IsDefaultFile(file)))
+        {
+            SetStatus(
+                modFolder,
+                directory,
+                Path.GetFileNameWithoutExtension(file.Name),
+                status);
+        }
+    }
+
+    private static void SetStatus(
+        ModFolder modFolder,
+        DirectoryInfo directory,
+        string locale,
+        TranslationStatusEnum status)
+    {
+        string relativeDirectory = GetRelativeDirectory(modFolder, directory);
+
+        if (modFolder.TranslationStatus.TryGetValue(relativeDirectory, out var statuses))
+            statuses[locale] = status;
     }
 
     private static JObject? ReadObject(
@@ -229,7 +313,6 @@ public static class TranslationValidator
                 "The JSON root must be an object.",
                 lineInfo.LineNumber,
                 lineInfo.LinePosition));
-            MarkStatusIncomplete(modFolder, file, locale);
             return null;
         }
         catch (System.Text.Json.JsonException exception)
@@ -245,7 +328,6 @@ public static class TranslationValidator
                 exception.Message,
                 line,
                 column));
-            MarkStatusIncomplete(modFolder, file, locale);
             return null;
         }
         catch (JsonReaderException exception)
@@ -259,7 +341,6 @@ public static class TranslationValidator
                 exception.Message,
                 Math.Max(1, exception.LineNumber),
                 Math.Max(1, exception.LinePosition)));
-            MarkStatusIncomplete(modFolder, file, locale);
             return null;
         }
     }
@@ -288,7 +369,6 @@ public static class TranslationValidator
                 "The key is duplicated when compared without case sensitivity.",
                 lineInfo.LineNumber,
                 lineInfo.LinePosition));
-            MarkStatusIncomplete(modFolder, file, locale);
         }
 
         return properties;
@@ -316,7 +396,6 @@ public static class TranslationValidator
             locale,
             key,
             $"Expected tokens [{string.Join(", ", expectedTokens)}], but found [{string.Join(", ", actualTokens)}]."));
-        MarkStatusIncomplete(modFolder, file, locale);
     }
 
     private static string[] GetTokens(JToken value)
@@ -371,6 +450,25 @@ public static class TranslationValidator
                 property.Key,
                 "The translation contains a TODO marker."));
         }
+    }
+
+    private static FileInfo[] GetJsonFiles(DirectoryInfo directory)
+    {
+        return directory.GetFiles()
+            .Where(file => string.Equals(file.Extension, ".json", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(file => file.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(file => file.Name, StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    private static bool IsDefaultFile(FileInfo file)
+    {
+        return string.Equals(file.Name, "default.json", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string GetRelativeDirectory(ModFolder modFolder, DirectoryInfo directory)
+    {
+        return Path.GetRelativePath(modFolder.ModDir.FullName, directory.FullName).Replace('\\', '/');
     }
 
     private static string GetRelativePath(ModFolder modFolder, string path)

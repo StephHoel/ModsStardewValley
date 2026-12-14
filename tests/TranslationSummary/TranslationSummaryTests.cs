@@ -126,7 +126,8 @@ public sealed class MarkdownGeneratorTests
         var markdown = MarkdownGenerator.GenerateSummary(Array.Empty<ModFolder>());
 
         Assert.Contains("## Translating the mods", markdown);
-        Assert.Contains("German", markdown);
+        Assert.Contains("Translation support", markdown);
+        Assert.DoesNotContain("German", markdown);
     }
 
     [Fact]

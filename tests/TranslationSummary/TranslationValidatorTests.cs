@@ -23,32 +23,26 @@ public sealed class TranslationValidatorTests
             "{\"title\":\"Hello {0}\"}",
             "{\"title\":\"Bonjour {0}\"}");
         var mods = new[] { mod, secondMod };
-        var languages = new Dictionary<string, ModLanguage> { ["pt"] = new("Portuguese") };
-        ModScanner.PopulateTranslationStatus(mods, languages);
-
-        Assert.Equal(TranslationSummary.Enums.TranslationStatusEnum.Complete, mod.GetStatusForLocale("pt")["i18n"]);
-        Assert.Equal(TranslationSummary.Enums.TranslationStatusEnum.Complete, secondMod.GetStatusForLocale("pt")["i18n"]);
-
         var result = TranslationValidator.Validate(mods);
 
         Assert.Contains(result.Diagnostics, item => item.Code == "TOKEN_MISMATCH");
-        Assert.Equal(TranslationSummary.Enums.TranslationStatusEnum.Incomplete, mod.GetStatusForLocale("pt")["i18n"]);
-        Assert.Equal(TranslationSummary.Enums.TranslationStatusEnum.Complete, secondMod.GetStatusForLocale("pt")["i18n"]);
+        Assert.Equal(global::TranslationSummary.Enums.TranslationStatusEnum.Incomplete, mod.GetStatusForLocale("pt")["i18n"]);
+        Assert.Equal(global::TranslationSummary.Enums.TranslationStatusEnum.Complete, secondMod.GetStatusForLocale("pt")["i18n"]);
     }
 
     [Fact]
-    public void Validate_DoesNotCreateStatusEntriesForUnregisteredLocales()
+    public void Validate_CalculatesStatusForDiscoveredLocales()
     {
         using var repository = new TemporaryRepository();
         var mod = repository.CreateMod(
             "{\"title\":\"Hello {0}\"}",
             "{\"title\":\"Bonjour\"}");
-        ModScanner.PopulateTranslationStatus(new[] { mod }, new Dictionary<string, ModLanguage>());
-        mod.TranslationStatus["i18n"].Remove("pt");
 
         TranslationValidator.Validate(new[] { mod });
 
-        Assert.False(mod.TranslationStatus["i18n"].ContainsKey("pt"));
+        Assert.Equal(
+            global::TranslationSummary.Enums.TranslationStatusEnum.Incomplete,
+            mod.TranslationStatus["i18n"]["pt"]);
     }
 
     [Fact]
@@ -375,6 +369,40 @@ public sealed class TranslationCommandTests
     }
 
     [Fact]
+    public void Run_DefaultModePreservesContentOutsideManagedSection()
+    {
+        using var repository = new TemporaryRepository();
+
+        int exitCode = TranslationCommand.Run(Array.Empty<string>(), repository.Path, _ => { });
+        string readme = File.ReadAllText(System.IO.Path.Combine(repository.Path, "README.md"));
+
+        Assert.Equal(0, exitCode);
+        Assert.StartsWith("# Repository introduction" + Environment.NewLine, readme);
+        Assert.Contains(string.Join(Environment.NewLine, new[]
+        {
+            "## Repository notes",
+            string.Empty,
+            "Keep this content."
+        }), readme);
+        Assert.Contains("## Translating the mods", readme);
+        Assert.DoesNotContain("Old generated section", readme);
+    }
+
+    [Fact]
+    public void Run_DefaultModeReturnsOperationalErrorWhenReadmeMarkersAreInvalid()
+    {
+        using var repository = new TemporaryRepository();
+        string readmePath = System.IO.Path.Combine(repository.Path, "README.md");
+        File.WriteAllText(readmePath, "README without markers");
+        byte[] original = File.ReadAllBytes(readmePath);
+
+        int exitCode = TranslationCommand.Run(Array.Empty<string>(), repository.Path, _ => { });
+
+        Assert.Equal(2, exitCode);
+        Assert.Equal(original, File.ReadAllBytes(readmePath));
+    }
+
+    [Fact]
     public void Run_GeneratesReadmeInDefaultMode()
     {
         using var repository = new TemporaryRepository();
@@ -403,6 +431,20 @@ public sealed class TranslationCommandTests
             File.WriteAllText(
                 System.IO.Path.Combine(translationDirectory.FullName, "pt.json"),
                 invalidTranslation ? "{\"title\":\"Título\"}" : "{\"title\":\"Título\",\"description\":\"Descrição\"}");
+            string readmeTemplate = string.Join(Environment.NewLine, new[]
+            {
+                "# Repository introduction",
+                string.Empty,
+                "<!-- TRANSLATIONS:START -->",
+                "Old generated section",
+                "<!-- TRANSLATIONS:END -->",
+                string.Empty,
+                "## Repository notes",
+                string.Empty,
+                "Keep this content.",
+                string.Empty
+            });
+            File.WriteAllText(System.IO.Path.Combine(Path, "README.md"), readmeTemplate);
         }
 
         public string Path { get; }
