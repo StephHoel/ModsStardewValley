@@ -12,6 +12,46 @@ public sealed class TranslationValidatorTests
     }
 
     [Fact]
+    public void Validate_MarksOnlyTheAffectedModIncompleteWhenFormattingTokensDiffer()
+    {
+        using var repository = new TemporaryRepository();
+        using var secondRepository = new TemporaryRepository();
+        var mod = repository.CreateMod(
+            "{\"title\":\"Hello {0}\"}",
+            "{\"title\":\"Bonjour\"}");
+        var secondMod = secondRepository.CreateMod(
+            "{\"title\":\"Hello {0}\"}",
+            "{\"title\":\"Bonjour {0}\"}");
+        var mods = new[] { mod, secondMod };
+        var languages = new Dictionary<string, ModLanguage> { ["pt"] = new("Portuguese") };
+        ModScanner.PopulateTranslationStatus(mods, languages);
+
+        Assert.Equal(TranslationSummary.Enums.TranslationStatusEnum.Complete, mod.GetStatusForLocale("pt")["i18n"]);
+        Assert.Equal(TranslationSummary.Enums.TranslationStatusEnum.Complete, secondMod.GetStatusForLocale("pt")["i18n"]);
+
+        var result = TranslationValidator.Validate(mods);
+
+        Assert.Contains(result.Diagnostics, item => item.Code == "TOKEN_MISMATCH");
+        Assert.Equal(TranslationSummary.Enums.TranslationStatusEnum.Incomplete, mod.GetStatusForLocale("pt")["i18n"]);
+        Assert.Equal(TranslationSummary.Enums.TranslationStatusEnum.Complete, secondMod.GetStatusForLocale("pt")["i18n"]);
+    }
+
+    [Fact]
+    public void Validate_DoesNotCreateStatusEntriesForUnregisteredLocales()
+    {
+        using var repository = new TemporaryRepository();
+        var mod = repository.CreateMod(
+            "{\"title\":\"Hello {0}\"}",
+            "{\"title\":\"Bonjour\"}");
+        ModScanner.PopulateTranslationStatus(new[] { mod }, new Dictionary<string, ModLanguage>());
+        mod.TranslationStatus["i18n"].Remove("pt");
+
+        TranslationValidator.Validate(new[] { mod });
+
+        Assert.False(mod.TranslationStatus["i18n"].ContainsKey("pt"));
+    }
+
+    [Fact]
     public void Validate_AcceptsMatchingKeysAndFormattingTokens()
     {
         using var repository = new TemporaryRepository();

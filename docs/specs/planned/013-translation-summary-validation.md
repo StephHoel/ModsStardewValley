@@ -12,8 +12,9 @@ A ferramenta de console compara `default.json` com os arquivos de tradução e g
 
 ### 1. Sintaxe e estrutura dos arquivos JSON
 
-- Validar `default.json` e todos os arquivos JSON de idioma encontrados nos diretórios `i18n`.
-- Exigir que a raiz de cada arquivo seja um objeto JSON.
+- Descobrir diretórios `i18n` que contenham arquivos JSON mesmo quando `default.json` estiver ausente.
+- Validar `default.json` e todos os arquivos JSON de idioma encontrados nesses diretórios.
+- Exigir sintaxe JSON estrita (sem comentários ou trailing commas) e que a raiz de cada arquivo seja um objeto JSON.
 - Rejeitar propriedades duplicadas. A comparação de nomes de chave deve ser case-insensitive, em consistência com o status atual das traduções.
 - Informar o caminho relativo ao mod, o idioma quando aplicável, a linha e a coluna disponibilizadas pelo parser.
 - Não ignorar arquivos inválidos silenciosamente.
@@ -43,7 +44,7 @@ Marcadores `// TODO` em valores textuais devem ser reportados como avisos (`TODO
 
 - Preencher os status de cada mod uma única vez por execução.
 - Limpar o estado calculado antes de um novo preenchimento, evitando acumulação de entradas e avisos em chamadas repetidas.
-- Uma tradução com JSON inválido, chaves ausentes/adicionais ou marcador TODO não pode ser classificada como completa.
+- Uma tradução com JSON inválido, chaves ausentes/adicionais, divergência de tokens ou marcador TODO não pode ser classificada como completa.
 - Ordenar mods, diretórios, arquivos, idiomas, chaves e diagnósticos com comparações independentes da cultura do sistema.
 - Execuções repetidas sobre os mesmos arquivos devem produzir os mesmos diagnósticos e o mesmo relatório.
 

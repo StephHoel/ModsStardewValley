@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using TranslationSummary.Enums;
 
 namespace TranslationSummary;
 
@@ -80,6 +81,22 @@ public static class TranslationValidator
         return new TranslationValidationResult(diagnostics);
     }
 
+    private static void MarkStatusIncomplete(ModFolder modFolder, FileInfo file, string? locale)
+    {
+        if (locale is null)
+            return;
+
+        string relativeDirectory = Path.GetRelativePath(
+            modFolder.ModDir.FullName,
+            file.Directory!.FullName);
+
+        if (modFolder.TranslationStatus.TryGetValue(relativeDirectory, out var statuses)
+            && statuses.ContainsKey(locale))
+        {
+            statuses[locale] = TranslationStatusEnum.Incomplete;
+        }
+    }
+
     private static void ValidateDirectory(
         ModFolder modFolder,
         DirectoryInfo directory,
@@ -140,6 +157,7 @@ public static class TranslationValidator
                     locale,
                     key,
                     "The translation is missing a key from default.json."));
+                MarkStatusIncomplete(modFolder, file, locale);
             }
 
             foreach (var key in translationProperties.Keys
@@ -154,6 +172,7 @@ public static class TranslationValidator
                     locale,
                     key,
                     "The key does not exist in default.json and may be obsolete."));
+                MarkStatusIncomplete(modFolder, file, locale);
             }
 
             foreach (var key in defaultProperties.Keys
@@ -210,6 +229,7 @@ public static class TranslationValidator
                 "The JSON root must be an object.",
                 lineInfo.LineNumber,
                 lineInfo.LinePosition));
+            MarkStatusIncomplete(modFolder, file, locale);
             return null;
         }
         catch (System.Text.Json.JsonException exception)
@@ -225,6 +245,7 @@ public static class TranslationValidator
                 exception.Message,
                 line,
                 column));
+            MarkStatusIncomplete(modFolder, file, locale);
             return null;
         }
         catch (JsonReaderException exception)
@@ -238,6 +259,7 @@ public static class TranslationValidator
                 exception.Message,
                 Math.Max(1, exception.LineNumber),
                 Math.Max(1, exception.LinePosition)));
+            MarkStatusIncomplete(modFolder, file, locale);
             return null;
         }
     }
@@ -266,6 +288,7 @@ public static class TranslationValidator
                 "The key is duplicated when compared without case sensitivity.",
                 lineInfo.LineNumber,
                 lineInfo.LinePosition));
+            MarkStatusIncomplete(modFolder, file, locale);
         }
 
         return properties;
@@ -293,6 +316,7 @@ public static class TranslationValidator
             locale,
             key,
             $"Expected tokens [{string.Join(", ", expectedTokens)}], but found [{string.Join(", ", actualTokens)}]."));
+        MarkStatusIncomplete(modFolder, file, locale);
     }
 
     private static string[] GetTokens(JToken value)
