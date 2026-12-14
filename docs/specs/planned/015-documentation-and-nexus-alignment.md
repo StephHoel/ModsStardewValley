@@ -28,6 +28,11 @@ A revisão deve comparar cada afirmação documental com o código, os manifesto
 
 Esses itens podem ser consultados para confirmar a precisão das descrições, mas não devem gerar uma nova implementação ou uma segunda automação.
 
+
+### Funcionalidade identificada fora do escopo
+
+Durante a revisão do AutoWater, foi identificada uma melhoria funcional independente da correção documental: permitir que o usuário escolha separadamente se o evento `DayStarted` deve irrigar solo arado, vasos internos e a tigela do animal. Essa solicitação foi separada da presente especificação e registrada em [Spec 019 - AutoWater: seleção dos alvos de irrigação automática](019-autowater-selective-watering.md). A implementação funcional não faz parte da Spec 015.
+
 ## Requisitos restantes
 
 - Auditar `AddMoney/DESCRIPTION.md`, `AutoWater/DESCRIPTION.md` e `ConfigureMachineSpeed/DESCRIPTION.md` contra o comportamento efetivo na `main`. Corrigir somente divergências comprovadas e informações relevantes que estejam ausentes para instalação, configuração, uso, compatibilidade, limitações ou solução de problemas.

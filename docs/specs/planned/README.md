@@ -5,6 +5,7 @@ As especificações são propostas para revisão, não instruções para impleme
 | Spec | Mod / área | Prioridade | Foco | Situação |
 | --- | --- | ---: | --- | --- |
 | [018](018-machinespeed-machine-coverage.md) | Configure Machine Speed | P1 | Cobertura, cálculo de tempo e ciclos especiais | Planejada |
+| [019](019-autowater-selective-watering.md) | AutoWater | P2 | Seleção independente dos alvos de irrigação automática | Planejada |
 | [015](015-documentation-and-nexus-alignment.md) | Todos os mods | P2 | Consistência da documentação | Planejada |
 | [016](016-machinespeed-time-configuration-modes.md) | Configure Machine Speed | P2 | Modos de tempo absoluto e percentual | Planejada |
 
