@@ -28,7 +28,6 @@ A revisão deve comparar cada afirmação documental com o código, os manifesto
 
 Esses itens podem ser consultados para confirmar a precisão das descrições, mas não devem gerar uma nova implementação ou uma segunda automação.
 
-
 ### Funcionalidade identificada fora do escopo
 
 Durante a revisão do AutoWater, foi identificada uma melhoria funcional independente da correção documental: permitir que o usuário escolha separadamente se o evento `DayStarted` deve irrigar solo arado, vasos internos e a tigela do animal. Essa solicitação foi separada da presente especificação e registrada em [Spec 019 - AutoWater: seleção dos alvos de irrigação automática](019-autowater-selective-watering.md). A implementação funcional não faz parte da Spec 015.
@@ -50,7 +49,6 @@ Durante a revisão do AutoWater, foi identificada uma melhoria funcional indepen
 - Nenhuma funcionalidade, validação, automação ou documentação já concluída nas specs 006, 013 e 014 é refeita.
 - A revisão é limitada a arquivos de documentação e não altera o comportamento dos mods.
 
-
 ## Registro da auditoria e diagnóstico (Etapa 1)
 
 Auditoria realizada usando os arquivos e o código da `main` como referência. Esta seção registra os achados antes de qualquer edição nas descrições, changelogs ou README.
@@ -58,12 +56,14 @@ Auditoria realizada usando os arquivos e o código da `main` como referência. E
 ### AddMoney
 
 **Descrição (`AddMoney/DESCRIPTION.md`)**
+
 - O valor padrão de 100.000 Gold e as regras de normalização descritas estão alinhados com `ModConfig.cs`, `ConfigUtils.cs` e o processamento do saldo.
 - Informação ausente: a tecla padrão é `G` (`ModConfig.ButtonToAddMoney`), embora a descrição diga corretamente que a tecla pode ser configurada.
 - Informação ausente: o atalho não é acionado enquanto há um menu aberto ou um campo de texto ativo. Esse comportamento foi implementado na Spec 017 e já está registrado no changelog 1.3.5; vale expô-lo na descrição para evitar surpresa ao usuário.
 - Não foi encontrada divergência comprovada nas regras de valores inteiros, limites de `Int32` ou adição parcial ao saldo.
 
 **Changelog (`AddMoney/CHANGELOG.md`)**
+
 - As notas 1.3.5 em português e inglês correspondem ao bloqueio do atalho em menus e campos de texto, implementado na PR 48.
 - A versão 1.3.4 contém notas em inglês, mas não possui seção inglesa identificada como destinada ao Nexus. As notas em português já registram as regras de valores e saldo. A lacuna é de publicação/tradução, não de histórico funcional.
 - Não há indicação de que seja necessário reconstruir versões anteriores.
@@ -71,6 +71,7 @@ Auditoria realizada usando os arquivos e o código da `main` como referência. E
 ### AutoWater
 
 **Descrição (`AutoWater/DESCRIPTION.md`)**
+
 - Divergência: “watered overnight” não corresponde ao código. A rotina é executada no evento `DayStarted`, no início do dia.
 - Afirmação ampla demais: “all crops” sugere cobertura de qualquer cultivo. O código altera o estado de `HoeDirt`, rega objetos `IndoorPot` e a tigela do pet; não implementa uma operação genérica sobre todos os tipos de cultivo.
 - Divergência: “Toggle ... anytime” ignora as condições do handler. A tecla só alterna o estado quando o mundo está pronto, o jogador é o anfitrião e não há evento, menu, chat ou campo de texto ativo.
@@ -79,6 +80,7 @@ Auditoria realizada usando os arquivos e o código da `main` como referência. E
 - O texto de instalação e a indicação de GMCM opcional não apresentam divergência identificada.
 
 **Changelog (`AutoWater/CHANGELOG.md`)**
+
 - As notas em português 1.4.2–1.4.5 são compatíveis com os comportamentos e mudanças identificáveis no histórico. A nota 1.4.5 corresponde à inclusão de interiores, deduplicação por referência e isolamento de falhas.
 - Não há seções inglesas para Nexus no arquivo. As notas históricas verificáveis em português podem ser traduzidas sem inventar eventos, caso se decida preencher essa lacuna.
 - A expressão “at any time” em 1.4.2 é ampla demais diante das restrições atuais do atalho e deve ser qualificada se a nota for mantida como texto de release.
@@ -87,6 +89,7 @@ Auditoria realizada usando os arquivos e o código da `main` como referência. E
 ### ConfigureMachineSpeed
 
 **Descrição (`ConfigureMachineSpeed/DESCRIPTION.md`)**
+
 - As regras de IDs qualificados, migração de nomes legados, normalização de tempo, limite pelo tempo original, exclusões, Casks, configuração em memória e atualização do GMCM são compatíveis com o código atual consultado.
 - Contradição na classificação de máquinas: `Dehydrator` aparece em “Tested and Supported Machines”, mas o código atual o inclui em `DayUpdateMachines` e o exclui da configuração acelerada. A lista de máquinas dependentes de DayUpdate não o menciona. Corrigir a classificação/documentação, sem alterar a lógica.
 - A descrição lista “Incubator”, “Ostrich Incubator” e “Slime Incubator” como dependentes de DayUpdate; o código os mantém excluídos da configuração acelerada. Essa parte está coerente.
@@ -96,6 +99,7 @@ Auditoria realizada usando os arquivos e o código da `main` como referência. E
 - A lista “Tested and Supported Machines” deve ser tratada com cuidado: a configuração é descoberta dinamicamente a partir de `Data/Machines`, mas isso por si só não comprova teste manual de cada máquina listada.
 
 **Changelog (`ConfigureMachineSpeed/CHANGELOG.md`)**
+
 - As notas inglesas Nexus existentes para 2.1.4–2.1.6 e 2.1.9 acompanham as alterações registradas nas respectivas seções em português. Não foi identificada contradição funcional clara.
 - A nota 2.1.9 em inglês é um resumo mais curto que a seção portuguesa, não uma tradução integral; não há necessidade de duplicar detalhes internos de testes na descrição do Nexus.
 - Preservar o histórico consolidado em 2.1.9 e não reabrir versões anteriores sem evidência.

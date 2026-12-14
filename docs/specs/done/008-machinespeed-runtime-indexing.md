@@ -125,7 +125,7 @@ As medições registradas em `PERFORMANCE.md` e nos logs históricos documentam 
 ## Itens originalmente planejados e situação
 
 | Item | Situação na PR 36 |
-|---|---|
+| --- | --- |
 | Remover o registro do GMCM de `RenderedActiveMenu` | Implementado |
 | Registrar o GMCM em `GameLaunched` | Implementado |
 | Atualizar o GMCM após troca de idioma | Implementado por agendamento em `UpdateTicked` |

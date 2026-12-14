@@ -36,7 +36,7 @@ Cada opção controla exclusivamente sua rotina correspondente durante o evento 
 A configuração deve conter três propriedades booleanas distintas. Os nomes finais podem seguir a convenção existente no código, mas devem deixar inequívoco qual alvo cada propriedade controla.
 
 | Opção | Comportamento quando habilitada |
-|---|---|
+| --- | --- |
 | Solo arado | Define como regado o estado dos objetos `HoeDirt` processados pelo AutoWater. |
 | Vasos internos | Chama a rotina de irrigação dos objetos `IndoorPot` encontrados nas localidades processadas pelo mod. |
 | Tigela do animal | Enche a Pet Bowl da fazenda quando ela existe. |

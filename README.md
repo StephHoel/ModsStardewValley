@@ -15,7 +15,7 @@ This codes are based on:
 <!-- TRANSLATIONS:START -->
 ## Translation validation
 
-- Error: i18n/pt.json: [MISSING_KEY] Key 'PlayerUnavailable'. The translation is missing a key from default.json.
+* Error: i18n/pt.json: [MISSING_KEY] Key 'PlayerUnavailable'. The translation is missing a key from default.json.
 
 ## Translating the mods
 

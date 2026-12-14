@@ -35,6 +35,7 @@ O objetivo desta spec é tornar a verificação e a atualização do resumo de t
 Comparar os tokens presentes nos valores textuais de cada chave compartilhada entre `default.json` e a tradução.
 
 Padrões reconhecidos:
+
 - Placeholders numerados, como `{0}` e `{1}`.
 - Tokens nomeados do jogo, como `{{Season}}`.
 - Tokens de formatação printf, como `%s`, `%d` e `%%`.
@@ -94,6 +95,7 @@ Manter os modos de geração e validação acessíveis para desenvolvimento e te
 - A geração normal do relatório deve incluir os diagnósticos de validação.
 
 Códigos de saída:
+
 - `0`: validação concluída sem erros. Avisos TODO são permitidos.
 - `1`: uma ou mais falhas de validação foram encontradas.
 - `2`: uso inválido da CLI ou erro operacional que impediu a validação ou a atualização segura do README.
