@@ -13,6 +13,10 @@ This codes are based on:
 * Configure Machine Speed SDV1.6 by [BayesianBandit](https://www.nexusmods.com/stardewvalley/mods/3519)
 
 <!-- TRANSLATIONS:START -->
+## Translation validation
+
+- Error: i18n/pt.json: [MISSING_KEY] Key 'PlayerUnavailable'. The translation is missing a key from default.json.
+
 ## Translating the mods
 
 The mods can be translated into any language supported by the game, and SMAPI will automatically use the right translations.
@@ -30,7 +34,7 @@ Hungarian  | [✓](AddMoney/i18n/hu.json) | [✓](AutoWater/i18n/hu.json) | [✓
 Italian    | [✓](AddMoney/i18n/it.json) | [✓](AutoWater/i18n/it.json) | [✓](ConfigureMachineSpeed/i18n/it.json)
 Japanese   | [✓](AddMoney/i18n/ja.json) | [✓](AutoWater/i18n/ja.json) | [✓](ConfigureMachineSpeed/i18n/ja.json)
 Korean     | [✓](AddMoney/i18n/ko.json) | [✓](AutoWater/i18n/ko.json) | [✓](ConfigureMachineSpeed/i18n/ko.json)
-Portuguese | [✓](AddMoney/i18n/pt.json) | [✓](AutoWater/i18n/pt.json) | [✓](ConfigureMachineSpeed/i18n/pt.json)
+Portuguese | [↻](AddMoney/i18n/pt.json) | [✓](AutoWater/i18n/pt.json) | [✓](ConfigureMachineSpeed/i18n/pt.json)
 Russian    | [✓](AddMoney/i18n/ru.json) | [✓](AutoWater/i18n/ru.json) | [✓](ConfigureMachineSpeed/i18n/ru.json)
 Spanish    | [✓](AddMoney/i18n/es.json) | [✓](AutoWater/i18n/es.json) | [✓](ConfigureMachineSpeed/i18n/es.json)
 Turkish    | [✓](AddMoney/i18n/tr.json) | [✓](AutoWater/i18n/tr.json) | [✓](ConfigureMachineSpeed/i18n/tr.json)

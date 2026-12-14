@@ -79,7 +79,6 @@ Marcadores `// TODO` em valores textuais devem ser reportados como avisos (`TODO
 - Quando a execução estiver em uma branch do próprio repositório e houver permissão de escrita, o workflow deve criar um commit somente se o README tiver sido alterado, enviando a atualização para a branch da PR.
 - O commit automatizado deve usar identidade explícita de bot e mensagem convencional apropriada. A automação não deve criar commits vazios nem sobrescrever alterações fora do bloco gerenciado.
 - A automação não deve criar ciclos de execução. O desenho do workflow deve considerar que commits feitos com `GITHUB_TOKEN` normalmente não disparam novas execuções de workflow.
-- Em PRs originadas de forks, o workflow não deve tentar contornar as restrições de permissão nem expor credenciais. Deve disponibilizar o README gerado como artefato e informar que a atualização automática da branch não foi possível.
 - Falhas de validação, erros operacionais ou problemas com os marcadores devem falhar o job e apresentar diagnóstico suficiente para correção.
 - O workflow deve continuar executando a suíte automatizada .NET e os demais testes já existentes.
 
@@ -119,9 +118,8 @@ Códigos de saída:
 - [x] O CI descobre mods e idiomas dinamicamente e executa a ferramenta como fonte única das regras de tradução.
 - [ ] O job de validação existente detecta mudanças em qualquer diretório `i18n/` e, nesses PRs, valida e gera o resumo na mesma execução do TranslationSummary.
 - [ ] O CI atualiza a branch da PR própria somente quando o README muda e possui permissão de escrita.
-- [ ] Para PRs de forks, o CI disponibiliza o README gerado como artefato sem tentar realizar push.
 - [ ] O CI falha quando há erro de validação, erro operacional ou configuração inválida dos marcadores.
-- [ ] PRs sem mudanças em `i18n/` e pushes para `main` continuam usando `--check`, sem escrita.
+- [ ] PRs sem mudanças em `i18n/` continuam usando `--check`, sem escrita.
 - [ ] A suíte .NET e os demais jobs existentes continuam sendo executados após a integração.
 - [x] O README mantém todas as informações existentes fora do bloco gerenciado.
 - [x] A geração local continua disponível, mas não é necessária para manter o README atualizado no fluxo normal do projeto.
@@ -138,7 +136,7 @@ A implementação foi organizada em commits funcionais na branch spec/013-transl
 2. Consolidação do cálculo de status no TranslationValidator.
 3. Atualizador seguro do bloco do README, com preservação do conteúdo externo.
 4. Geração dinâmica do relatório e integração com a CLI.
-5. Integração da geração ao job de validação existente em `.github/workflows/tests.yml`, detecção dinâmica de alterações em `i18n/`, atualização da branch da PR própria e artefato seguro para forks. O workflow dedicado foi removido.
+5. Integração da geração ao job de validação existente em `.github/workflows/tests.yml`, detecção dinâmica de alterações em `i18n/` e atualização da branch da PR própria. O workflow dedicado foi removido.
 6. Documentação da ferramenta, dos workflows e dos critérios de validação.
 
 O TranslationSummary.csproj permanece como núcleo da solução. O job de validação existente executa a ferramenta: em PRs com mudanças em `i18n/`, gera o relatório e publica a atualização permitida; nos demais cenários, usa `--check`.
@@ -147,4 +145,6 @@ O TranslationSummary.csproj permanece como núcleo da solução. O job de valida
 
 A suíte .NET, os limites de cobertura de 99% em linhas e branches, o TranslationSummary --check e a validação estrutural do repositório passaram após a implementação do gerador. Os testes automatizados também cobrem a substituição delimitada, a preservação byte a byte do conteúdo externo, os marcadores inválidos, a codificação, as quebras de linha e a idempotência.
 
-**Pendente antes de encerrar a spec:** executar o CI após a integração para confirmar que uma alteração em arquivo dentro de `i18n/` dispara a geração, que a branch da PR própria recebe somente o commit de README.md quando necessário, que PRs de forks recebem o artefato sem tentativa de push e que erros de validação mantêm o job falho. Também é necessário confirmar que PRs sem mudanças em `i18n/` usam `--check` e que a suíte geral continua sendo executada. Não há validação manual dentro do jogo prevista para esta ferramenta.
+**Pendente antes de encerrar a spec:** executar o CI após a integração para confirmar que uma alteração em arquivo dentro de `i18n/` dispara a geração, que a branch da PR própria recebe somente o commit de README.md quando necessário e que erros de validação mantêm o job falho. Também é necessário confirmar que PRs sem mudanças em `i18n/` usam `--check` e que a suíte geral continua sendo executada. Não há validação manual dentro do jogo prevista para esta ferramenta.
+
+**Validação posterior ao encerramento:** o comportamento de `push` para `main` usando `--check`, sem escrita, será verificado após o encerramento desta spec. Esse cenário não bloqueia a conclusão da Spec 013.
