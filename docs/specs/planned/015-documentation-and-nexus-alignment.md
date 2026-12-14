@@ -49,6 +49,28 @@ Durante a revisão do AutoWater, foi identificada uma melhoria funcional indepen
 - Nenhuma funcionalidade, validação, automação ou documentação já concluída nas specs 006, 013 e 014 é refeita.
 - A revisão é limitada a arquivos de documentação e não altera o comportamento dos mods.
 
+## Plano de execução e situação atual
+
+A execução foi dividida em etapas para manter a auditoria, as alterações documentais e a revisão final separadas. O escopo continua exclusivamente documental.
+
+| Etapa | Atividade | Situação |
+| --- | --- | --- |
+| 1 | Auditar descrições, changelogs e README contra a `main`; registrar os achados antes das alterações | Concluída |
+| 2 | Alinhar descrição e changelog do AddMoney | Alterações concluídas e aprovadas em revisão manual |
+| 3 | Alinhar descrição e changelog do AutoWater | Alterações concluídas; revisão manual do usuário pendente |
+| 4 | Alinhar descrição e changelog do ConfigureMachineSpeed | Alterações concluídas; revisão manual do usuário pendente |
+| 5 | Revisar README, links, testes, workflows e VersionUpdater | Alterações concluídas; revisão manual do usuário pendente |
+| 6 | Conferir BBCode, Markdown, links, escopo e diff completo da PR | Revisão técnica concluída; fechamento depende das revisões manuais pendentes |
+
+### Plano para concluir
+
+1. Fazer a revisão manual das alterações das etapas 3, 4 e 5, verificando o conteúdo publicado e a precisão das instruções.
+2. Registrar e corrigir somente divergências concretas encontradas nessa revisão, mantendo a `main` como referência para comportamento e histórico.
+3. Repetir a revisão técnica do diff após eventuais correções.
+4. Considerar a Spec 015 concluída somente depois da aprovação manual das etapas pendentes e da confirmação de que o diff continua limitado à documentação prevista.
+
+Não há implementação de código pendente nesta especificação. A seleção independente dos alvos de irrigação do AutoWater pertence à Spec 019; a atualização dos diagnósticos obsoletos de tradução no README pertence à Spec 020. Nenhuma dessas funcionalidades deve ser antecipada ou duplicada aqui.
+
 ## Registro da auditoria e diagnóstico (Etapa 1)
 
 Auditoria realizada usando os arquivos e o código da `main` como referência. Esta seção registra os achados antes de qualquer edição nas descrições, changelogs ou README.
