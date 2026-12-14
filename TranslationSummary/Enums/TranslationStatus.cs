@@ -4,5 +4,14 @@ public enum TranslationStatusEnum
 {
     Missing,
     Incomplete,
-    Complete
+    Complete,
+    Invalid
+}
+
+public enum TranslationDirectoryStatusEnum
+{
+    MissingReference,
+    InvalidReference,
+    NoTranslations,
+    HasTranslations
 }

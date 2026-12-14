@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using System.Text;
 using TranslationSummary.Enums;
 
@@ -6,186 +6,273 @@ namespace TranslationSummary;
 
 public class MarkdownGenerator
 {
+    public static string GenerateManagedSection(
+        ModFolder[] modFolders,
+        TranslationValidationResult validation)
+    {
+        ArgumentNullException.ThrowIfNull(modFolders);
+        ArgumentNullException.ThrowIfNull(validation);
+
+        var builder = new StringBuilder();
+        var warnings = WarningCollector.Collect(modFolders).ToArray();
+
+        if (warnings.Length > 0)
+            builder.Append(GenerateWarnings(warnings));
+
+        builder.Append(GenerateDiagnostics(
+            validation.Diagnostics.Where(item => item.Severity == TranslationDiagnosticSeverity.Error)));
+        builder.Append(GenerateSummary(modFolders));
+
+        return builder.ToString().Trim('\r', '\n');
+    }
+
     public static string GenerateSummary(ModFolder[] modFolders)
     {
+        ArgumentNullException.ThrowIfNull(modFolders);
+
+        ModFolder[] mods = modFolders
+            .OrderBy(item => item.ModName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.ModName, StringComparer.Ordinal)
+            .ThenBy(item => item.RelativePath, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.RelativePath, StringComparer.Ordinal)
+            .ToArray();
+
         var languages = Constants.Languages;
+        var locales = GetKnownLocales(mods)
+            .Select(locale =>
+            {
+                var metadata = languages.TryGetValue(locale, out var language) ? language : null;
+                return (Locale: locale, Metadata: metadata);
+            })
+            .OrderBy(item => item.Metadata?.Name ?? item.Locale, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.Locale, StringComparer.Ordinal)
+            .ToArray();
 
-        var style = TableStyleEnum.Auto;
+        var builder = new StringBuilder();
 
-        var locales = (
-                from locale in GetKnownLocales(modFolders, languages)
-                let metadata = languages.TryGetValue(locale, out var language) ? language : null
-                orderby (metadata?.Name ?? locale).ToLower()
-                select (Locale: locale, Metadata: metadata)
-            ).ToArray();
-
-        var str = new StringBuilder();
-
-        str.AppendLine("## Translating the mods");
-        str.AppendLine();
-
-        str.AppendLine("The mods can be translated into any language supported by the game, and SMAPI will automatically use the right translations.");
-        str.AppendLine();
-
-        str.AppendLine("Contributions are welcome! See [Modding:Translations](https://stardewvalleywiki.com/Modding:Translations) on the wiki for help contributing translations.");
-        str.AppendLine();
-
-        str.AppendLine("(❑ = untranslated, ↻ = partly translated, ✓ = fully translated)");
-        str.AppendLine();
-
-        if (style == TableStyleEnum.Auto)
-            style = locales.Length > modFolders.Length ? TableStyleEnum.RowPerLocale : TableStyleEnum.RowPerMod;
+        builder.AppendLine("## Translating the mods");
+        builder.AppendLine();
+        builder.AppendLine("The mods can be translated into any language supported by the game, and SMAPI will automatically use the right translations.");
+        builder.AppendLine();
+        builder.AppendLine("Contributions are welcome! See [Modding:Translations](https://stardewvalleywiki.com/Modding:Translations) on the wiki for help contributing translations.");
+        builder.AppendLine();
+        builder.AppendLine("(❑ = untranslated, ↻ = partly translated, ✓ = fully translated, ⚠ = invalid, — = no translation support)");
+        builder.AppendLine();
 
         DataTable table = new();
-
         table.Columns.Add("&nbsp;");
 
-        if (style == TableStyleEnum.RowPerLocale)
+        if (locales.Length == 0)
         {
-            foreach (var mod in modFolders)
-                table.Columns.Add(mod.ModName);
+            table.Columns.Add("Translation support");
 
-            foreach (var (locale, row) in from locale in locales let row = new string[modFolders.Length + 1] select (locale, row))
-            {
-                row[0] = RenderLocaleCell(locale.Locale, locale.Metadata);
-                int i = 1;
-
-                foreach (var mod in modFolders)
-                    row[i++] = RenderStatusCell(mod, locale.Locale);
-
-                table.Rows.Add(row);
-            }
+            foreach (ModFolder mod in mods)
+                table.Rows.Add(mod.ModName, RenderModSupportCell(mod));
         }
         else
         {
-            foreach (var (Locale, Metadata) in locales)
-                table.Columns.Add(RenderLocaleCell(Locale, Metadata));
+            TableStyleEnum style = locales.Length > mods.Length
+                ? TableStyleEnum.RowPerLocale
+                : TableStyleEnum.RowPerMod;
 
-            foreach (var mod in modFolders)
+            if (style == TableStyleEnum.RowPerLocale)
             {
-                string[] row = new string[locales.Length + 1];
+                foreach (var mod in mods)
+                    table.Columns.Add(mod.ModName);
 
-                int i = 0;
+                foreach (var locale in locales)
+                {
+                    string[] row = new string[mods.Length + 1];
+                    row[0] = RenderLocaleCell(locale.Locale, locale.Metadata);
 
-                row[i++] = mod.ModName;
+                    for (int index = 0; index < mods.Length; index++)
+                        row[index + 1] = RenderStatusCell(mods[index], locale.Locale);
 
-                foreach (var (Locale, Metadata) in locales)
-                    row[i++] = RenderStatusCell(mod, Locale);
+                    table.Rows.Add(row);
+                }
+            }
+            else
+            {
+                foreach (var locale in locales)
+                    table.Columns.Add(RenderLocaleCell(locale.Locale, locale.Metadata));
 
-                table.Rows.Add(row);
+                foreach (var mod in mods)
+                {
+                    string[] row = new string[locales.Length + 1];
+                    row[0] = mod.ModName;
+
+                    for (int index = 0; index < locales.Length; index++)
+                        row[index + 1] = RenderStatusCell(mod, locales[index].Locale);
+
+                    table.Rows.Add(row);
+                }
             }
         }
 
-        str.AppendLine(ToMarkdownTable(table));
+        builder.AppendLine(ToMarkdownTable(table));
 
-        var links = locales.Select(p => p.Metadata).Where(p => p?.Url != null).ToArray();
+        foreach (var link in locales.Select(item => item.Metadata).Where(item => item?.Url is not null))
+            builder.AppendLine($"[{link!.Name}]: {link.Url}");
 
-        foreach (var link in links)
-            str.AppendLine($"[{link.Name}]: {link.Url}");
+        return builder.ToString();
+    }
 
-        return str.ToString();
+    public static string GenerateDiagnostics(IEnumerable<TranslationDiagnostic> diagnostics)
+    {
+        var items = diagnostics.ToArray();
+        if (items.Length == 0)
+            return string.Empty;
+
+        var builder = new StringBuilder();
+        builder.AppendLine("\n## Translation validation\n");
+
+        foreach (var diagnostic in items)
+            builder.AppendLine($"- {diagnostic}");
+
+        builder.AppendLine();
+        return builder.ToString();
     }
 
     public static string GenerateWarnings(IEnumerable<(string ModName, string RelativePath, HashSet<string> Warnings)> warnings)
     {
-        var sb = new StringBuilder();
+        var builder = new StringBuilder();
+        builder.AppendLine("\n## Warnings\n");
 
-        sb.AppendLine("\n## Warnings\n");
-
-        foreach (var (ModName, RelativePath, Warnings) in warnings)
+        foreach (var (modName, relativePath, warningItems) in warnings
+                     .OrderBy(item => item.RelativePath, StringComparer.OrdinalIgnoreCase)
+                     .ThenBy(item => item.RelativePath, StringComparer.Ordinal))
         {
-            sb.AppendLine($"**Mod:** {ModName} ({RelativePath})");
+            builder.AppendLine($"**Mod:** {modName} ({relativePath})");
 
-            foreach (var warn in Warnings)
-                sb.AppendLine($"- {warn}");
+            foreach (string warning in warningItems
+                         .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+                         .ThenBy(item => item, StringComparer.Ordinal))
+            {
+                builder.AppendLine($"- {warning}");
+            }
 
-            sb.AppendLine();
+            builder.AppendLine();
         }
 
-        return sb.ToString();
+        return builder.ToString();
     }
 
-    private static string RenderLocaleCell(string locale, ModLanguage? data)
+    private static string RenderLocaleCell(string locale, ModLanguage? metadata)
     {
-        return data?.Url != null ? $"[{data.Name}]" : (data?.Name ?? locale);
+        return metadata?.Url is not null
+            ? $"[{metadata.Name}]"
+            : metadata?.Name ?? locale;
     }
 
     private static string RenderStatusCell(ModFolder modFolder, string locale)
     {
-        return string.Join("<br />",
-            modFolder.GetStatusForLocale(locale).Select(p =>
-            {
-                string relativePath = p.Key;
-                TranslationStatusEnum status = p.Value;
-                string symbol = status switch
+        if (!modFolder.HasTranslationSupport)
+            return "—";
+
+        return string.Join("<br />", modFolder.GetStatusForLocale(locale).Select(item =>
+        {
+            string relativePath = item.Key;
+            TranslationStatusEnum status = item.Value;
+            TranslationDirectoryStatusEnum directoryStatus =
+                modFolder.TranslationDirectoryStatuses.TryGetValue(relativePath, out var knownStatus)
+                    ? knownStatus
+                    : TranslationDirectoryStatusEnum.HasTranslations;
+
+            string symbol = directoryStatus is TranslationDirectoryStatusEnum.MissingReference
+                or TranslationDirectoryStatusEnum.InvalidReference
+                ? "⚠"
+                : status switch
                 {
                     TranslationStatusEnum.Missing => "❑",
                     TranslationStatusEnum.Complete => "✓",
+                    TranslationStatusEnum.Invalid => "⚠",
                     _ => "↻"
                 };
 
-                string url = Path.Combine(modFolder.RelativePath, relativePath);
-                if (status != TranslationStatusEnum.Missing)
-                    url = Path.Combine(url, $"{locale}.json");
+            string url = Path.Combine(modFolder.RelativePath, relativePath);
+            if (status != TranslationStatusEnum.Missing
+                && directoryStatus is not TranslationDirectoryStatusEnum.MissingReference
+                and not TranslationDirectoryStatusEnum.InvalidReference)
+            {
+                url = Path.Combine(url, $"{locale}.json");
+            }
 
-                url = url.Replace("\\", "/").Replace(" ", "%20").Replace("[", "%5B").Replace("]", "%5D");
-                return $"[{symbol}]({url})";
-            }));
+            url = url.Replace("\\", "/").Replace(" ", "%20").Replace("[", "%5B").Replace("]", "%5D");
+            return $"[{symbol}]({url})";
+        }));
     }
 
-    private static HashSet<string> GetKnownLocales(ModFolder[] folders, Dictionary<string, ModLanguage> languages)
+    private static string RenderModSupportCell(ModFolder modFolder)
     {
-        HashSet<string> knownLocales = new(languages.Where(p => p.Value.Required).Select(p => p.Key));
+        if (!modFolder.HasTranslationSupport)
+            return "No translation support";
 
-        var keys = folders.SelectMany(f => f.TranslationStatus.Values.SelectMany(v => v.Keys));
+        if (modFolder.TranslationDirectoryStatuses.Values.Any(status =>
+                status is TranslationDirectoryStatusEnum.MissingReference
+                    or TranslationDirectoryStatusEnum.InvalidReference))
+        {
+            return "⚠ Invalid reference";
+        }
 
-        foreach (var locale in keys)
-            knownLocales.Add(locale);
+        if (modFolder.TranslationDirectoryStatuses.Values.All(status =>
+                status == TranslationDirectoryStatusEnum.NoTranslations))
+        {
+            return "No translations";
+        }
 
-        return knownLocales;
+        return "Translations available";
+    }
+
+    private static HashSet<string> GetKnownLocales(IEnumerable<ModFolder> folders)
+    {
+        return new HashSet<string>(
+            folders.SelectMany(folder =>
+                folder.TranslationStatus.Values.SelectMany(statuses => statuses.Keys)),
+            StringComparer.OrdinalIgnoreCase);
     }
 
     private static string ToMarkdownTable(DataTable source)
     {
         var columns = source.Columns.Cast<DataColumn>().ToArray();
-
         var rows = source.Rows.Cast<DataRow>().ToArray();
+        int[] columnWidths = new int[columns.Length];
 
-        int[] colWidths = new int[columns.Length];
-
-        for (int i = 0; i < columns.Length; i++)
-            colWidths[i] = columns[i].ColumnName.Length;
+        for (int index = 0; index < columns.Length; index++)
+            columnWidths[index] = columns[index].ColumnName.Length;
 
         foreach (DataRow row in rows)
         {
-            for (int i = 0; i < columns.Length; i++)
-                colWidths[i] = Math.Max(colWidths[i], row.Field<object>(i)?.ToString()!.Length ?? 0);
+            for (int index = 0; index < columns.Length; index++)
+            {
+                columnWidths[index] = Math.Max(
+                    columnWidths[index],
+                    row.Field<object>(index)?.ToString()?.Length ?? 0);
+            }
         }
 
-        var str = new StringBuilder();
+        var builder = new StringBuilder();
+        string[] headerCells = new string[columns.Length];
+        string[] separatorCells = new string[columns.Length];
 
-        var headerCells = new string[columns.Length];
-        var separatorCells = new string[columns.Length];
-
-        for (int i = 0; i < columns.Length; i++)
+        for (int index = 0; index < columns.Length; index++)
         {
-            headerCells[i] = columns[i].ColumnName.PadRight(colWidths[i]);
-            separatorCells[i] = ":".PadRight(colWidths[i], '-');
+            headerCells[index] = columns[index].ColumnName.PadRight(columnWidths[index]);
+            separatorCells[index] = ":".PadRight(columnWidths[index], '-');
         }
 
-        str.AppendLine(string.Join(" | ", headerCells).TrimEnd());
-        str.AppendLine(string.Join(" | ", separatorCells));
+        builder.AppendLine(string.Join(" | ", headerCells).TrimEnd());
+        builder.AppendLine(string.Join(" | ", separatorCells));
 
-        foreach (var row in rows)
+        foreach (DataRow row in rows)
         {
-            var rowCells = new string[columns.Length];
+            string[] rowCells = new string[columns.Length];
 
-            for (int i = 0; i < columns.Length; i++)
-                rowCells[i] = $"{row[i]}".PadRight(colWidths[i]);
+            for (int index = 0; index < columns.Length; index++)
+                rowCells[index] = $"{row[index]}".PadRight(columnWidths[index]);
 
-            str.AppendLine(string.Join(" | ", rowCells).TrimEnd());
+            builder.AppendLine(string.Join(" | ", rowCells).TrimEnd());
         }
 
-        return str.ToString();
+        return builder.ToString();
     }
 }

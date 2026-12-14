@@ -7,6 +7,7 @@ on:
       - "AddMoney/**"
       - "AutoWater/**"
       - "ConfigureMachineSpeed/**"
+      - "**/i18n/**"
       - "TranslationSummary/**"
       - "VersionUpdater/**"
       - "Utils/**"
@@ -22,6 +23,7 @@ on:
       - "AddMoney/**"
       - "AutoWater/**"
       - "ConfigureMachineSpeed/**"
+      - "**/i18n/**"
       - "TranslationSummary/**"
       - "VersionUpdater/**"
       - "Utils/**"
@@ -57,6 +59,7 @@ jobs:
       - name: Verificar limites mínimos de cobertura
         run: python3 scripts/check_coverage.py tests/TestResults --min-line 99 --min-branch 99
       - name: Publicar relatório de cobertura
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dotnet-coverage
@@ -76,19 +79,90 @@ jobs:
       - name: Executar testes de validação de tradução
         run: python -m unittest discover -s tests/python -v
 
-  validar-traducoes:
-    name: Validador de traduções (${{ matrix.mod }})
+  validar-translation-summary:
+    name: Validar traduções e atualizar README da PR
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        mod: [AddMoney, AutoWater, ConfigureMachineSpeed]
+    permissions:
+      contents: write
     steps:
-      - name: Obter código
+      - name: Obter código da branch da PR
         uses: actions/checkout@v7
-      - name: Configurar Python
-        uses: actions/setup-python@v7
         with:
-          python-version: "3.x"
-      - name: Validador de chaves de tradução
-        run: python scripts/validate-translations.py "${{ matrix.mod }}"
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Detectar alterações em diretórios i18n
+        id: translation_changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          git fetch --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" "$BASE_SHA"
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -Eq '(^|/)i18n/'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validar traduções e gerar relatório
+        id: generate
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          TRANSLATIONS_CHANGED: ${{ steps.translation_changes.outputs.changed }}
+        run: |
+          set +e
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$TRANSLATIONS_CHANGED" = "true" ]; then
+            dotnet run --project TranslationSummary/TranslationSummary.csproj --configuration Release
+          else
+            dotnet run --project TranslationSummary/TranslationSummary.csproj --configuration Release -- --check
+          fi
+          result=$?
+          set -e
+
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+
+          if [ "$result" -ne 0 ] && [ "$result" -ne 1 ]; then
+            exit "$result"
+          fi
+
+      - name: Commit README na branch da PR
+        if: github.event_name == 'pull_request' && steps.translation_changes.outputs.changed == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          TARGET_REF: ${{ github.event.pull_request.head.ref }}
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- README.md
+
+          if git diff --cached --quiet -- README.md; then
+            echo "README translation summary is already up to date."
+            exit 0
+          fi
+
+          git commit -m "docs(translations): update README summary"
+          git push origin "HEAD:${TARGET_REF}"
+
+      - name: Publicar README gerado para PRs de forks
+        if: github.event_name == 'pull_request' && steps.translation_changes.outputs.changed == 'true' && github.event.pull_request.head.repo.full_name != github.repository
+        uses: actions/upload-artifact@v4
+        with:
+          name: translation-summary-README
+          path: README.md
+          if-no-files-found: error
+
+      - name: Falhar quando houver erros de validação
+        if: steps.generate.outputs.exit_code == '1'
+        run: |
+          echo "A validação encontrou erros. O relatório foi atualizado quando possível."
+          exit 1

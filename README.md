@@ -12,13 +12,18 @@ This codes are based on:
 * AutoWater SDV1.6 by [KochiPiccle](https://www.nexusmods.com/stardewvalley/mods/1666)
 * Configure Machine Speed SDV1.6 by [BayesianBandit](https://www.nexusmods.com/stardewvalley/mods/3519)
 
+<!-- TRANSLATIONS:START -->
+## Translation validation
+
+- Error: i18n/pt.json: [MISSING_KEY] Key 'PlayerUnavailable'. The translation is missing a key from default.json.
+
 ## Translating the mods
 
 The mods can be translated into any language supported by the game, and SMAPI will automatically use the right translations.
 
 Contributions are welcome! See [Modding:Translations](https://stardewvalleywiki.com/Modding:Translations) on the wiki for help contributing translations.
 
-(❑ = untranslated, ↻ = partly translated, ✓ = fully translated)
+(❑ = untranslated, ↻ = partly translated, ✓ = fully translated, ⚠ = invalid, — = no translation support)
 
 &nbsp;     | Add Money                  | AutoWater                   | Configure Machine Speed
 :--------- | :------------------------- | :-------------------------- | :--------------------------------------
@@ -29,10 +34,11 @@ Hungarian  | [✓](AddMoney/i18n/hu.json) | [✓](AutoWater/i18n/hu.json) | [✓
 Italian    | [✓](AddMoney/i18n/it.json) | [✓](AutoWater/i18n/it.json) | [✓](ConfigureMachineSpeed/i18n/it.json)
 Japanese   | [✓](AddMoney/i18n/ja.json) | [✓](AutoWater/i18n/ja.json) | [✓](ConfigureMachineSpeed/i18n/ja.json)
 Korean     | [✓](AddMoney/i18n/ko.json) | [✓](AutoWater/i18n/ko.json) | [✓](ConfigureMachineSpeed/i18n/ko.json)
-Portuguese | [✓](AddMoney/i18n/pt.json) | [✓](AutoWater/i18n/pt.json) | [✓](ConfigureMachineSpeed/i18n/pt.json)
+Portuguese | [↻](AddMoney/i18n/pt.json) | [✓](AutoWater/i18n/pt.json) | [✓](ConfigureMachineSpeed/i18n/pt.json)
 Russian    | [✓](AddMoney/i18n/ru.json) | [✓](AutoWater/i18n/ru.json) | [✓](ConfigureMachineSpeed/i18n/ru.json)
 Spanish    | [✓](AddMoney/i18n/es.json) | [✓](AutoWater/i18n/es.json) | [✓](ConfigureMachineSpeed/i18n/es.json)
 Turkish    | [✓](AddMoney/i18n/tr.json) | [✓](AutoWater/i18n/tr.json) | [✓](ConfigureMachineSpeed/i18n/tr.json)
+<!-- TRANSLATIONS:END -->
 
 ## Development and validation
 
@@ -46,7 +52,7 @@ python3 scripts/check_coverage.py tests/TestResults --min-line 99 --min-branch 9
 python -m unittest discover -s tests/python -v
 ```
 
-The `.github/workflows/tests.yml` workflow runs the consolidated .NET test suite with Coverlet line/branch coverage collection using `tests/coverlet.runsettings` (including linked source files in the test assembly), enforces minimums of 99% for lines and branches through `scripts/check_coverage.py`, publishes the Cobertura report as the `dotnet-coverage` artifact, runs the Python unit tests for the translation validator, and validates translation-key parity independently for AddMoney, AutoWater, and ConfigureMachineSpeed through `scripts/validate-translations.py`. Each mod's `i18n/default.json` is the reference: every other JSON file must contain exactly the same keys. Invalid JSON, duplicate keys, missing keys, extra keys, and missing reference files fail the corresponding job. The suite also covers TranslationSummary status and report generation.
+The .github/workflows/tests.yml workflow runs the consolidated .NET test suite with Coverlet line/branch coverage collection using tests/coverlet.runsettings, enforces minimums of 99% for lines and branches through scripts/check_coverage.py, publishes the Cobertura report as the dotnet-coverage artifact, runs the existing Python unit tests, and validates translations through TranslationSummary. When a pull request changes files inside any mod's i18n directory, the same validation job generates the updated translation summary and commits only README.md to that PR branch when the managed block changes. For fork PRs, it does not attempt to push and publishes the generated README as an artifact. For PRs without i18n changes and pushes to main, the job runs TranslationSummary --check without modifying files. The fixed Python validation matrix per mod has been removed; TranslationSummary is the single source of translation-discovery and validation rules in CI.
 
 The `.github/workflows/validate.yml` workflow performs repository-level checks, including project XML, JSON and mod manifests, and building the TranslationSummary tool. It also validates version changes for affected .NET projects.
 

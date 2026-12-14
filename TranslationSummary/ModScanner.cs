@@ -1,6 +1,4 @@
-using System.Text.RegularExpressions;
 using Newtonsoft.Json;
-using TranslationSummary.Enums;
 
 namespace TranslationSummary;
 
@@ -8,122 +6,143 @@ public class ModScanner
 {
     public static ModFolder[] GetModFolders(string solutionFolder, Dictionary<string, string> renameMods)
     {
-        var i18nDirs = new DirectoryInfo(solutionFolder).GetFiles("default.json", SearchOption.AllDirectories)
-            .Select(p => p.Directory)
-            .Where(dir => dir!.Name! == "i18n")
-            .OrderByDescending(dir => dir!.FullName!)
-            .ToArray();
+        if (string.IsNullOrWhiteSpace(solutionFolder))
+            throw new ArgumentException("A solution directory is required.", nameof(solutionFolder));
 
-        var folders = new List<ModFolder>();
+        ArgumentNullException.ThrowIfNull(renameMods);
 
-        ModFolder folder = null!;
+        string rootDirectory = Path.GetFullPath(solutionFolder);
+        var directories = EnumerateDirectories(rootDirectory).ToArray();
+        var foldersByDirectory = new Dictionary<string, ModFolder>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var dir in i18nDirs)
+        foreach (var directory in directories)
         {
-            var modDir = dir!.Parent!;
+            FileInfo? manifestFile = directory.EnumerateFiles()
+                .FirstOrDefault(file => string.Equals(file.Name, "manifest.json", StringComparison.OrdinalIgnoreCase));
 
-            string relativePath = Path.GetRelativePath(solutionFolder, modDir.FullName);
+            if (manifestFile is null)
+                continue;
 
-            if (folder == null || !relativePath.StartsWith(folder.RelativePath + Path.DirectorySeparatorChar))
-            {
-                if (folder != null)
+            Manifest manifest = JsonConvert.DeserializeObject<Manifest>(
+                File.ReadAllText(manifestFile.FullName))
+                ?? throw new JsonSerializationException($"Invalid manifest: {manifestFile.FullName}");
+
+            string modName = manifest.UniqueId is not null
+                ? renameMods.GetValueOrDefault(manifest.UniqueId) ?? manifest.Name
+                : manifest.Name;
+
+            foldersByDirectory[directory.FullName] = new ModFolder(
+                directory,
+                Path.GetRelativePath(rootDirectory, directory.FullName),
+                modName);
+        }
+
+        foreach (var directory in directories.Where(item =>
+                     string.Equals(item.Name, "i18n", StringComparison.OrdinalIgnoreCase)))
+        {
+            ModFolder? owner = FindOwningMod(directory, foldersByDirectory);
+            if (owner is not null)
+                owner.TranslationDirs.Add(directory);
+        }
+
+        foreach (var folder in foldersByDirectory.Values)
+        {
+            DirectoryInfo[] sortedDirectories = folder.TranslationDirs
+                .Select(directory => new
                 {
-                    folders.Add(folder);
-                    folder = null!;
-                }
+                    Directory = directory,
+                    RelativePath = Path.GetRelativePath(folder.ModDir.FullName, directory.FullName)
+                })
+                .OrderBy(item => item.RelativePath.Count(character =>
+                    character == Path.DirectorySeparatorChar || character == Path.AltDirectorySeparatorChar))
+                .ThenBy(item => item.RelativePath, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(item => item.RelativePath, StringComparer.Ordinal)
+                .Select(item => item.Directory)
+                .ToArray();
 
-                FileInfo manifestFile = modDir.GetFiles("manifest.json").FirstOrDefault()!;
-
-                if (manifestFile == null)
-                    continue;
-
-                Manifest manifest = JsonConvert.DeserializeObject<Manifest>(File.ReadAllText(manifestFile.FullName))!;
-
-                string modName = manifest.UniqueId != null
-                    ? renameMods.GetValueOrDefault(manifest.UniqueId) ?? manifest.Name
-                    : manifest.Name;
-
-                folder = new ModFolder(modDir, relativePath, modName);
-            }
-
-            folder.TranslationDirs.Add(dir);
+            folder.TranslationDirs.Clear();
+            folder.TranslationDirs.AddRange(sortedDirectories);
         }
 
-        if (folder != null)
-            folders.Add(folder);
-
-        return folders
-            .Where(p => !ShouldIgnore(p.RelativePath))
-            .OrderBy(p => p.ModName.ToLower())
+        return foldersByDirectory.Values
+            .OrderBy(item => item.ModName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.ModName, StringComparer.Ordinal)
+            .ThenBy(item => item.RelativePath, StringComparer.Ordinal)
             .ToArray();
     }
 
-    public static void PopulateTranslationStatus(ModFolder[] modFolders, Dictionary<string, ModLanguage> languages)
+    private static IEnumerable<DirectoryInfo> EnumerateDirectories(string rootDirectory)
     {
-        foreach (var folder in modFolders)
-            PopulateTranslationStatusEnum(folder);
+        var pending = new Stack<DirectoryInfo>();
+        pending.Push(new DirectoryInfo(rootDirectory));
 
-        var knownLocales = GetKnownLocales(modFolders, languages);
-        foreach (var folder in modFolders)
+        while (pending.Count > 0)
         {
-            foreach (var entry in folder.TranslationStatus.Values)
+            DirectoryInfo current = pending.Pop();
+            string relativePath = Path.GetRelativePath(rootDirectory, current.FullName);
+
+            if (relativePath != "." && ShouldIgnore(relativePath))
+                continue;
+
+            yield return current;
+
+            if ((current.Attributes & FileAttributes.ReparsePoint) != 0)
+                continue;
+
+            foreach (DirectoryInfo child in current.EnumerateDirectories()
+                         .OrderByDescending(item => item.FullName, StringComparer.OrdinalIgnoreCase)
+                         .ThenByDescending(item => item.FullName, StringComparer.Ordinal))
             {
-                foreach (var locale in knownLocales)
-                    entry.TryAdd(locale, TranslationStatusEnum.Missing);
+                pending.Push(child);
             }
         }
     }
 
-    private static void PopulateTranslationStatusEnum(ModFolder modFolder)
+    private static ModFolder? FindOwningMod(
+        DirectoryInfo translationDirectory,
+        IReadOnlyDictionary<string, ModFolder> foldersByDirectory)
     {
-        foreach (DirectoryInfo dir in modFolder.TranslationDirs)
+        DirectoryInfo? current = translationDirectory;
+
+        while (current is not null)
         {
-            string dirRelativePath = Path.GetRelativePath(modFolder.ModDir.FullName, dir.FullName);
-            var statuses = modFolder.TranslationStatus[dirRelativePath] = new();
-            HashSet<string> defaultKeys = new(StringComparer.OrdinalIgnoreCase);
-            var defaultEntry = dir.GetFiles("default.json").First();
-            string content = File.ReadAllText(defaultEntry.FullName);
-            foreach (var key in JsonConvert.DeserializeObject<Dictionary<string, string>>(content)!.Keys)
-                defaultKeys.Add(key);
-            foreach (FileInfo file in dir.GetFiles())
-            {
-                string warnPrefix = $"[{Path.GetRelativePath(modFolder.ModDir.FullName, file.FullName)}]";
-                if (file.Name == "default.json") continue;
-                if (file.Extension != ".json") continue;
-                string locale = Path.GetFileNameWithoutExtension(file.Name);
-                string fileContent = File.ReadAllText(file.FullName);
-                HashSet<string> keys;
-                try
-                {
-                    keys = new HashSet<string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(fileContent)!.Keys, StringComparer.OrdinalIgnoreCase);
-                }
-                catch { continue; }
-                TranslationStatusEnum status = TranslationStatusEnum.Complete;
-                if (Regex.IsMatch(fileContent, @"//[ \t]*TODO\b", RegexOptions.IgnoreCase) || defaultKeys.Any(p => !keys.Contains(p)))
-                    status = TranslationStatusEnum.Incomplete;
-                statuses[locale] = status;
-            }
+            if (foldersByDirectory.TryGetValue(current.FullName, out ModFolder? folder))
+                return folder;
+
+            current = current.Parent;
         }
+
+        return null;
     }
 
-    private static HashSet<string> GetKnownLocales(ModFolder[] folders, Dictionary<string, ModLanguage> languages)
+    // Kept as a compatibility entry point. Validation now owns status calculation.
+    public static void PopulateTranslationStatus(
+        ModFolder[] modFolders,
+        Dictionary<string, ModLanguage> languages)
     {
-        HashSet<string> knownLocales = new(languages.Where(p => p.Value.Required).Select(p => p.Key));
-        var keys = folders.SelectMany(f => f.TranslationStatus.Values.SelectMany(v => v.Keys));
-        foreach (var locale in keys)
-            knownLocales.Add(locale);
-        return knownLocales;
+        ArgumentNullException.ThrowIfNull(languages);
+        TranslationValidator.Validate(modFolders);
     }
 
     private static bool ShouldIgnore(string relativePath)
     {
-        if (Constants.IgnoreRelativePaths.Any(ignorePath => relativePath == ignorePath
-                                                  || relativePath.StartsWith(ignorePath + Path.DirectorySeparatorChar)))
-            return true;
+        string normalizedPath = relativePath.Replace('\\', '/').Trim('/');
 
-        if (Constants.IgnorePathSubstrings.Any(ignoreSubstr => relativePath.Contains(ignoreSubstr)))
+        if (Constants.IgnoreRelativePaths.Any(ignorePath =>
+            {
+                string normalizedIgnorePath = ignorePath.Replace('\\', '/').Trim('/');
+                return normalizedPath.Equals(normalizedIgnorePath, StringComparison.OrdinalIgnoreCase)
+                    || normalizedPath.StartsWith(normalizedIgnorePath + "/", StringComparison.OrdinalIgnoreCase)
+                    || normalizedPath.Contains("/" + normalizedIgnorePath + "/", StringComparison.OrdinalIgnoreCase)
+                    || normalizedPath.EndsWith("/" + normalizedIgnorePath, StringComparison.OrdinalIgnoreCase);
+            }))
+        {
             return true;
+        }
 
-        return false;
+        return Constants.IgnorePathSubstrings.Any(ignoreSubstring =>
+            normalizedPath.Contains(
+                ignoreSubstring.Replace('\\', '/').Trim('/'),
+                StringComparison.OrdinalIgnoreCase));
     }
 }

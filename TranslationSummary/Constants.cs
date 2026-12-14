@@ -32,30 +32,4 @@ public class Constants
         ["uk"] = new ModLanguage("Ukrainian", Required: false, Url: "https://www.nexusmods.com/stardewvalley/mods/8427"),
         ["vi"] = new ModLanguage("Vietnamese", Required: false, Url: "https://www.nexusmods.com/stardewvalley/mods/24371")
     };
-
-    public const string InitReadme = @"
-# My Stardew Valley Mods
-
-This repository contains my mods for [Stardew Valley for PC](http://stardewvalley.net/):
-
-* [AddMoney](AddMoney) ([Nexus](https://www.nexusmods.com/stardewvalley/mods/21016))
-* [AutoWater SDV1.6](AutoWater) ([Nexus](https://www.nexusmods.com/stardewvalley/mods/21022))
-* [Configure Machine Speed SDV1.6](ConfigureMachineSpeed) ([Nexus](https://www.nexusmods.com/stardewvalley/mods/21005))
-
-This codes are based on:
-
-* AddMoney by [Pempi](https://www.nexusmods.com/stardewvalley/mods/20111)
-* AutoWater SDV1.6 by [KochiPiccle](https://www.nexusmods.com/stardewvalley/mods/1666)
-* Configure Machine Speed SDV1.6 by [BayesianBandit](https://www.nexusmods.com/stardewvalley/mods/3519)
-";
-
-    public const string FinalReadme = @"
-## Dev
-
-* [Steph Hoel](https://github.com/stephhoel)
-
-## Thanks
-
-Thanks for Pathoschild to help me.
-";
 }
