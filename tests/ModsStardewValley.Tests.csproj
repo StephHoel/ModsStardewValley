@@ -46,6 +46,8 @@
 
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\ModFolder.cs" Link="TranslationSummary/ModFolder.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\ModScanner.cs" Link="TranslationSummary/ModScanner.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\TranslationValidator.cs" Link="TranslationSummary/TranslationValidator.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\TranslationCommand.cs" Link="TranslationSummary/TranslationCommand.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\WarningCollector.cs" Link="TranslationSummary/WarningCollector.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\MarkdownGenerator.cs" Link="TranslationSummary/MarkdownGenerator.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)..\TranslationSummary\Constants.cs" Link="TranslationSummary/Constants.cs" />

@@ -130,6 +130,27 @@ public sealed class MarkdownGeneratorTests
     }
 
     [Fact]
+    public void GenerateDiagnostics_FormatsValidationResultsAndHandlesEmptyInput()
+    {
+        var diagnostic = new TranslationDiagnostic(
+            TranslationDiagnosticSeverity.Error,
+            "MISSING_KEY",
+            "i18n/pt.json",
+            "pt",
+            "title",
+            "The translation is missing a key.",
+            3,
+            5);
+
+        string markdown = MarkdownGenerator.GenerateDiagnostics(new[] { diagnostic });
+
+        Assert.Contains("## Translation validation", markdown);
+        Assert.Contains("i18n/pt.json(3,5)", markdown);
+        Assert.Contains("[MISSING_KEY]", markdown);
+        Assert.Equal(string.Empty, MarkdownGenerator.GenerateDiagnostics(Array.Empty<TranslationDiagnostic>()));
+    }
+
+    [Fact]
     public void GenerateWarnings_ContainsModPathAndWarningDetails()
     {
         var warnings = new[]

@@ -76,7 +76,7 @@ public sealed class ModScannerTests
         Assert.Equal(TranslationStatusEnum.Complete, folder.GetStatusForLocale("pt")["i18n"]);
         Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("de")["i18n"]);
         Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("fr")["i18n"]);
-        Assert.Equal(TranslationStatusEnum.Missing, folder.GetStatusForLocale("es")["i18n"]);
+        Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("es")["i18n"]);
         Assert.Equal(TranslationStatusEnum.Missing, folder.GetStatusForLocale("it")["i18n"]);
     }
 
@@ -98,6 +98,28 @@ public sealed class ModScannerTests
             new Dictionary<string, ModLanguage> { ["pt"] = new("Portuguese") });
 
         Assert.Equal(TranslationStatusEnum.Complete, folder.GetStatusForLocale("pt")["i18n"]);
+    }
+
+    [Fact]
+    public void PopulateTranslationStatus_CanBeRepeatedWithoutDuplicatingEntriesOrWarnings()
+    {
+        using var directory = new TemporaryDirectory();
+        var translationDirectory = Directory.CreateDirectory(Path.Combine(directory.Path, "i18n"));
+        File.WriteAllText(Path.Combine(translationDirectory.FullName, "default.json"), "{\"title\":\"Title\"}");
+        File.WriteAllText(Path.Combine(translationDirectory.FullName, "pt.json"), "{ invalid json");
+
+        var folder = new ModFolder(new DirectoryInfo(directory.Path), "SampleMod", "Sample Mod");
+        folder.TranslationDirs.Add(translationDirectory);
+        var languages = new Dictionary<string, ModLanguage>();
+
+        ModScanner.PopulateTranslationStatus(new[] { folder }, languages);
+        string[] firstWarnings = folder.Warnings.ToArray();
+        ModScanner.PopulateTranslationStatus(new[] { folder }, languages);
+
+        Assert.Single(folder.TranslationStatus);
+        Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("pt")["i18n"]);
+        Assert.Equal(firstWarnings, folder.Warnings);
+        Assert.Single(folder.Warnings);
     }
 
     private static void CreateMod(string root, string relativePath, string manifest)

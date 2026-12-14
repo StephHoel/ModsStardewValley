@@ -12,12 +12,15 @@ public class MarkdownGenerator
 
         var style = TableStyleEnum.Auto;
 
-        var locales = (
-                from locale in GetKnownLocales(modFolders, languages)
-                let metadata = languages.TryGetValue(locale, out var language) ? language : null
-                orderby (metadata?.Name ?? locale).ToLower()
-                select (Locale: locale, Metadata: metadata)
-            ).ToArray();
+        var locales = GetKnownLocales(modFolders, languages)
+            .Select(locale =>
+            {
+                var metadata = languages.TryGetValue(locale, out var language) ? language : null;
+                return (Locale: locale, Metadata: metadata);
+            })
+            .OrderBy(item => item.Metadata?.Name ?? item.Locale, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.Locale, StringComparer.Ordinal)
+            .ToArray();
 
         var str = new StringBuilder();
 
@@ -86,18 +89,42 @@ public class MarkdownGenerator
         return str.ToString();
     }
 
+    public static string GenerateDiagnostics(IEnumerable<TranslationDiagnostic> diagnostics)
+    {
+        var items = diagnostics.ToArray();
+        if (items.Length == 0)
+            return string.Empty;
+
+        var builder = new StringBuilder();
+        builder.AppendLine("\n## Translation validation\n");
+
+        foreach (var diagnostic in items)
+        {
+            builder.AppendLine($"- {diagnostic}");
+        }
+
+        builder.AppendLine();
+        return builder.ToString();
+    }
+
     public static string GenerateWarnings(IEnumerable<(string ModName, string RelativePath, HashSet<string> Warnings)> warnings)
     {
         var sb = new StringBuilder();
 
         sb.AppendLine("\n## Warnings\n");
 
-        foreach (var (ModName, RelativePath, Warnings) in warnings)
+        foreach (var (ModName, RelativePath, Warnings) in warnings
+                     .OrderBy(item => item.RelativePath, StringComparer.OrdinalIgnoreCase)
+                     .ThenBy(item => item.RelativePath, StringComparer.Ordinal))
         {
             sb.AppendLine($"**Mod:** {ModName} ({RelativePath})");
 
-            foreach (var warn in Warnings)
+            foreach (var warn in Warnings
+                         .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+                         .ThenBy(item => item, StringComparer.Ordinal))
+            {
                 sb.AppendLine($"- {warn}");
+            }
 
             sb.AppendLine();
         }

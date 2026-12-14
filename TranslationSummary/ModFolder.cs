@@ -12,7 +12,9 @@ public record ModFolder(DirectoryInfo ModDir, string RelativePath, string ModNam
     {
         Dictionary<string, TranslationStatusEnum> result = new();
 
-        foreach ((string relativePath, IDictionary<string, TranslationStatusEnum> statuses) in this.TranslationStatus)
+        foreach ((string relativePath, IDictionary<string, TranslationStatusEnum> statuses) in this.TranslationStatus
+                     .OrderBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
+                     .ThenBy(item => item.Key, StringComparer.Ordinal))
         {
             result[relativePath] = statuses.TryGetValue(locale, out TranslationStatusEnum status)
                 ? status
