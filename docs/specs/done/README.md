@@ -14,5 +14,6 @@ Esta pasta reúne especificações cujo escopo foi encerrado. Quando houver vali
 | [009](009-machinespeed-state-and-patch-isolation.md) | Configure Machine Speed | P1 | Isolamento de estado dos patches Harmony | Concluída e validada manualmente no jogo |
 | [010](010-machinespeed-processing-rules.md) | Configure Machine Speed | P1 | Regras e exceções de processamento | Concluída e validada manualmente no jogo |
 | [011](011-utils-location-api-compatibility.md) | Utils | P1 | Migração para API pública de localidades, deduplicação por referência e integração dos consumidores | Concluída, CI aprovado e validada no jogo |
+| [013](013-translation-summary-validation.md) | TranslationSummary | P2 | Validação de traduções, geração segura do resumo e automação no CI | Concluída, CI aprovado e fluxos principais validados pelo usuário |
 | [014](014-quality-automation-and-regression-tests.md) | Todos os mods | P1 | Suíte automatizada, cobertura e regressão dos três mods | Concluída, CI aprovado, builds locais e testes no jogo aprovados |
 | [017](017-addmoney-text-input-guard.md) | AddMoney | P1 | Não acionar atalho durante digitação ou menus | Concluída, testes automatizados e validação manual aprovados (PR #48) |

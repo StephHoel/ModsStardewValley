@@ -2,7 +2,7 @@
 
 **Prioridade:** P2  
 **Área:** TranslationSummary  
-**Situação:** Implementação ajustada na PR [#37](https://github.com/StephHoel/ModsStardewValley/pull/37); validação do novo fluxo de CI pendente
+**Situação:** Concluída e validada na PR [#37](https://github.com/StephHoel/ModsStardewValley/pull/37)
 
 ## Contexto
 
@@ -116,11 +116,11 @@ Códigos de saída:
 - [x] `--check` não modifica arquivos.
 - [x] Testes cobrem os códigos de saída `0`, `1` e `2`.
 - [x] O CI descobre mods e idiomas dinamicamente e executa a ferramenta como fonte única das regras de tradução.
-- [ ] O job de validação existente detecta mudanças em qualquer diretório `i18n/` e, nesses PRs, valida e gera o resumo na mesma execução do TranslationSummary.
-- [ ] O CI atualiza a branch da PR própria somente quando o README muda e possui permissão de escrita.
-- [ ] O CI falha quando há erro de validação, erro operacional ou configuração inválida dos marcadores.
-- [ ] PRs sem mudanças em `i18n/` continuam usando `--check`, sem escrita.
-- [ ] A suíte .NET e os demais jobs existentes continuam sendo executados após a integração.
+- [x] O job de validação existente detecta mudanças em qualquer diretório `i18n/` e, nesses PRs, valida e gera o resumo na mesma execução do TranslationSummary.
+- [x] O CI atualiza a branch da PR própria somente quando o README muda e possui permissão de escrita. Comportamento validado manualmente pelo usuário.
+- [x] O CI falha quando há erro de validação, erro operacional ou configuração inválida dos marcadores.
+- [x] PRs sem mudanças em `i18n/` continuam usando `--check`, sem escrita.
+- [x] A suíte .NET e os demais jobs existentes continuam sendo executados após a integração.
 - [x] O README mantém todas as informações existentes fora do bloco gerenciado.
 - [x] A geração local continua disponível, mas não é necessária para manter o README atualizado no fluxo normal do projeto.
 
@@ -145,6 +145,6 @@ O TranslationSummary.csproj permanece como núcleo da solução. O job de valida
 
 A suíte .NET, os limites de cobertura de 99% em linhas e branches, o TranslationSummary --check e a validação estrutural do repositório passaram após a implementação do gerador. Os testes automatizados também cobrem a substituição delimitada, a preservação byte a byte do conteúdo externo, os marcadores inválidos, a codificação, as quebras de linha e a idempotência.
 
-**Pendente antes de encerrar a spec:** executar o CI após a integração para confirmar que uma alteração em arquivo dentro de `i18n/` dispara a geração, que a branch da PR própria recebe somente o commit de README.md quando necessário e que erros de validação mantêm o job falho. Também é necessário confirmar que PRs sem mudanças em `i18n/` usam `--check` e que a suíte geral continua sendo executada. Não há validação manual dentro do jogo prevista para esta ferramenta.
+**Resultado:** implementação concluída. A suíte automatizada consolidada passou com 368 testes, cobertura de linhas de 99,91% e branches de 99,10%; os testes específicos do TranslationSummary e o job de validação de traduções também passaram. O fluxo de atualização automática do README quando o bloco gerenciado muda e o comportamento de alterações exclusivas em `i18n/` sem incremento de versão foram validados manualmente pelo usuário. Não há validação manual dentro do jogo prevista para esta ferramenta.
 
-**Validação posterior ao encerramento:** o comportamento de `push` para `main` usando `--check`, sem escrita, será verificado após o encerramento desta spec. Esse cenário não bloqueia a conclusão da Spec 013.
+**Validação posterior ao encerramento:** o comportamento de `push` para `main` usando `--check`, sem escrita, permanece para verificação quando houver um push real para `main`. Essa validação não bloqueia nem reabre a Spec 013.
