@@ -13,7 +13,6 @@ This codes are based on:
 * Configure Machine Speed SDV1.6 by [BayesianBandit](https://www.nexusmods.com/stardewvalley/mods/3519)
 
 <!-- TRANSLATIONS:START -->
-
 ## Translating the mods
 
 The mods can be translated into any language supported by the game, and SMAPI will automatically use the right translations.
@@ -35,7 +34,6 @@ Portuguese | [✓](AddMoney/i18n/pt.json) | [✓](AutoWater/i18n/pt.json) | [✓
 Russian    | [✓](AddMoney/i18n/ru.json) | [✓](AutoWater/i18n/ru.json) | [✓](ConfigureMachineSpeed/i18n/ru.json)
 Spanish    | [✓](AddMoney/i18n/es.json) | [✓](AutoWater/i18n/es.json) | [✓](ConfigureMachineSpeed/i18n/es.json)
 Turkish    | [✓](AddMoney/i18n/tr.json) | [✓](AutoWater/i18n/tr.json) | [✓](ConfigureMachineSpeed/i18n/tr.json)
-
 <!-- TRANSLATIONS:END -->
 
 ## Development and validation
@@ -50,9 +48,7 @@ python3 scripts/check_coverage.py tests/TestResults --min-line 99 --min-branch 9
 python -m unittest discover -s tests/python -v
 ```
 
-The .github/workflows/tests.yml workflow runs the consolidated .NET test suite with Coverlet line/branch coverage collection using tests/coverlet.runsettings, enforces minimums of 99% for lines and branches through scripts/check_coverage.py, publishes the Cobertura report as the dotnet-coverage artifact, runs the existing Python unit tests, and executes TranslationSummary --check. The fixed Python validation matrix per mod has been removed; TranslationSummary is now the single source of translation-discovery and validation rules in CI.
-
-The .github/workflows/update-translations.yml workflow generates the translation report on pull requests, pushes to main, and manual dispatches. It updates only the README block between the translation markers and commits only README.md when changes are detected on a branch in this repository. For pull requests from forks, it does not attempt to push and instead publishes the generated README as an artifact.
+The .github/workflows/tests.yml workflow runs the consolidated .NET test suite with Coverlet line/branch coverage collection using tests/coverlet.runsettings, enforces minimums of 99% for lines and branches through scripts/check_coverage.py, publishes the Cobertura report as the dotnet-coverage artifact, runs the existing Python unit tests, and validates translations through TranslationSummary. When a pull request changes files inside any mod's i18n directory, the same validation job generates the updated translation summary and commits only README.md to that PR branch when the managed block changes. For fork PRs, it does not attempt to push and publishes the generated README as an artifact. For PRs without i18n changes and pushes to main, the job runs TranslationSummary --check without modifying files. The fixed Python validation matrix per mod has been removed; TranslationSummary is the single source of translation-discovery and validation rules in CI.
 
 The `.github/workflows/validate.yml` workflow performs repository-level checks, including project XML, JSON and mod manifests, and building the TranslationSummary tool. It also validates version changes for affected .NET projects.
 

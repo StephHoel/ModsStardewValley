@@ -2,7 +2,7 @@
 
 **Prioridade:** P2  
 **Área:** TranslationSummary  
-**Situação:** Implementação concluída na PR [#37](https://github.com/StephHoel/ModsStardewValley/pull/37); execução dos cenários de automação pendente
+**Situação:** Implementação ajustada na PR [#37](https://github.com/StephHoel/ModsStardewValley/pull/37); validação do novo fluxo de CI pendente
 
 ## Contexto
 
@@ -73,7 +73,9 @@ Marcadores `// TODO` em valores textuais devem ser reportados como avisos (`TODO
 
 - O GitHub Actions deve executar a ferramenta TranslationSummary como fonte única das regras de validação e geração. Não duplicar a descoberta de mods, a comparação de chaves ou a lógica de status em scripts Python ou em matrizes fixas no YAML.
 - O workflow deve descobrir e validar automaticamente todos os mods que possuam estrutura de tradução, sem lista hardcoded de mods.
-- O CI deve gerar/atualizar o bloco de traduções no README após a validação.
+- O job de validação de traduções já existente deve detectar alterações em qualquer arquivo dentro de qualquer diretório `i18n/` e, nesses PRs, executar o modo de geração do TranslationSummary.
+- A validação e a geração devem ocorrer na mesma execução da ferramenta, sem duplicar a lógica ou manter um workflow independente para a mesma finalidade.
+- Em PRs sem alterações em `i18n/` e em pushes para `main`, o job deve manter a validação sem escrita (`--check`).
 - Quando a execução estiver em uma branch do próprio repositório e houver permissão de escrita, o workflow deve criar um commit somente se o README tiver sido alterado, enviando a atualização para a branch da PR.
 - O commit automatizado deve usar identidade explícita de bot e mensagem convencional apropriada. A automação não deve criar commits vazios nem sobrescrever alterações fora do bloco gerenciado.
 - A automação não deve criar ciclos de execução. O desenho do workflow deve considerar que commits feitos com `GITHUB_TOKEN` normalmente não disparam novas execuções de workflow.
@@ -115,10 +117,12 @@ Códigos de saída:
 - [x] `--check` não modifica arquivos.
 - [x] Testes cobrem os códigos de saída `0`, `1` e `2`.
 - [x] O CI descobre mods e idiomas dinamicamente e executa a ferramenta como fonte única das regras de tradução.
-- [ ] O CI atualiza automaticamente a branch da PR própria somente quando o README muda e possui permissão de escrita.
+- [ ] O job de validação existente detecta mudanças em qualquer diretório `i18n/` e, nesses PRs, valida e gera o resumo na mesma execução do TranslationSummary.
+- [ ] O CI atualiza a branch da PR própria somente quando o README muda e possui permissão de escrita.
 - [ ] Para PRs de forks, o CI disponibiliza o README gerado como artefato sem tentar realizar push.
 - [ ] O CI falha quando há erro de validação, erro operacional ou configuração inválida dos marcadores.
-- [ ] A suíte .NET e os demais jobs existentes continuam sendo executados.
+- [ ] PRs sem mudanças em `i18n/` e pushes para `main` continuam usando `--check`, sem escrita.
+- [ ] A suíte .NET e os demais jobs existentes continuam sendo executados após a integração.
 - [x] O README mantém todas as informações existentes fora do bloco gerenciado.
 - [x] A geração local continua disponível, mas não é necessária para manter o README atualizado no fluxo normal do projeto.
 
@@ -134,13 +138,13 @@ A implementação foi organizada em commits funcionais na branch spec/013-transl
 2. Consolidação do cálculo de status no TranslationValidator.
 3. Atualizador seguro do bloco do README, com preservação do conteúdo externo.
 4. Geração dinâmica do relatório e integração com a CLI.
-5. Workflow dedicado para atualização automática, remoção da matriz Python fixa e manutenção dos testes Python existentes.
+5. Integração da geração ao job de validação existente em `.github/workflows/tests.yml`, detecção dinâmica de alterações em `i18n/`, atualização da branch da PR própria e artefato seguro para forks. O workflow dedicado foi removido.
 6. Documentação da ferramenta, dos workflows e dos critérios de validação.
 
-O TranslationSummary.csproj permanece como núcleo da solução. O workflow apenas executa a ferramenta e publica a atualização permitida.
+O TranslationSummary.csproj permanece como núcleo da solução. O job de validação existente executa a ferramenta: em PRs com mudanças em `i18n/`, gera o relatório e publica a atualização permitida; nos demais cenários, usa `--check`.
 
 ## Validação
 
 A suíte .NET, os limites de cobertura de 99% em linhas e branches, o TranslationSummary --check e a validação estrutural do repositório passaram após a implementação do gerador. Os testes automatizados também cobrem a substituição delimitada, a preservação byte a byte do conteúdo externo, os marcadores inválidos, a codificação, as quebras de linha e a idempotência.
 
-**Pendente antes de encerrar a spec:** executar e confirmar o workflow dedicado nos cenários de PR da própria branch e PR de fork, incluindo o commit de somente README.md, o artefato para forks e o comportamento de falha de validação. O workflow foi adicionado à PR, mas ainda não há uma execução observada desses cenários nesta branch. A suíte geral deve ser reexecutada após a mudança dos workflows. Não há validação manual dentro do jogo prevista para esta ferramenta.
+**Pendente antes de encerrar a spec:** executar o CI após a integração para confirmar que uma alteração em arquivo dentro de `i18n/` dispara a geração, que a branch da PR própria recebe somente o commit de README.md quando necessário, que PRs de forks recebem o artefato sem tentativa de push e que erros de validação mantêm o job falho. Também é necessário confirmar que PRs sem mudanças em `i18n/` usam `--check` e que a suíte geral continua sendo executada. Não há validação manual dentro do jogo prevista para esta ferramenta.

@@ -74,15 +74,16 @@ Os diagnósticos de erro e os avisos TODO são incluídos no mesmo bloco gerenci
 
 ## CI
 
-O workflow .github/workflows/update-translations.yml executa o modo padrão em PRs, em pushes para main e por workflow_dispatch.
+O workflow .github/workflows/tests.yml mantém a validação de traduções no job `validar-translation-summary`. Em PRs, ele detecta alterações em qualquer caminho `i18n/` e, quando existem, executa o modo padrão para validar os arquivos e gerar o README atualizado.
 
-- Em branches do próprio repositório, o job tem permissão contents: write, executa a ferramenta na branch alvo e cria um commit somente quando README.md muda. O commit contém somente esse arquivo e usa a identidade github-actions[bot].
-- Em PRs de forks, o job usa somente leitura, não tenta fazer push e publica o README gerado como artefato translation-summary-README.
-- Erros de validação atualizam o relatório quando possível e mantêm o job falho. Erros operacionais ou marcadores inválidos interrompem a publicação.
-- O push usa fast-forward normal, sem force push. Uma atualização concorrente da branch faz o push falhar em vez de sobrescrever alterações.
-- Os commits feitos com GITHUB_TOKEN normalmente não disparam novas execuções, evitando ciclos.
+- A validação e a geração são feitas pela mesma execução do TranslationSummary, sem duplicar regras ou executar uma segunda validação independente.
+- Em PRs originadas de branches do próprio repositório, o job faz commit somente de README.md quando o bloco gerenciado realmente muda e envia o commit para a própria branch da PR.
+- Em PRs de forks, o job não tenta fazer push. O README gerado é disponibilizado como artefato.
+- Se a validação encontrar erros, o relatório é atualizado/publicado quando possível e o job termina como falha. Erros operacionais ou marcadores inválidos interrompem a execução.
+- Em PRs sem alterações em diretórios i18n e em pushes para main, o job executa `--check`, sem escrever arquivos.
+- O commit usa a identidade github-actions[bot], não cria commits vazios e não altera conteúdo fora do bloco gerenciado.
 
-O workflow .github/workflows/tests.yml mantém a suíte .NET com cobertura mínima de 99%, os testes unitários Python existentes e TranslationSummary --check. A matriz Python fixa por mod foi removida: TranslationSummary é a fonte única da validação de traduções no CI. O script Python legado e seus testes unitários permanecem no repositório, mas não são executados como uma matriz por mod.
+A matriz Python fixa por mod foi removida: TranslationSummary é a fonte única da validação automatizada de traduções. O script Python legado e seus testes unitários permanecem disponíveis, mas não são executados como matriz por mod no CI. Os commits do bot usam GITHUB_TOKEN e não iniciam ciclos de workflow.
 
 ## Testes
 
