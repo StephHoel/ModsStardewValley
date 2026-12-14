@@ -105,3 +105,23 @@ dotnet run --project VersionUpdater -- --project AddMoney --type specific --vers
 ```
 
 Os tipos aceitos são `patch`, `minor`, `major` e `specific` (também aceita `especifico`). A versão específica deve seguir o formato `MAJOR.MINOR.PATCH`. A descoberta dos projetos é automática, considerando diretórios que possuem `manifest.json` e um arquivo `.csproj` com o mesmo nome do diretório.
+
+<!-- Para atualizar o repositório local com o remoto e apagar a branch local:
+
+git switch main
+
+git fetch --prune
+
+git branch -D nome_da_branch
+
+---
+
+## MODS
+
+### CMS Feature
+
+* Outras máquinas que envelhecem apenas via DayUpdate identificadas. Lógica própria deve ser testada para cada uma
+
+* Fazer novas fotos (prints) para colocar na página do mod
+
+-->
