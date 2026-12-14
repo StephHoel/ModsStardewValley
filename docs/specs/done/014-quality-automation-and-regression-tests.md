@@ -57,7 +57,7 @@ Os testes cobrem regras determinísticas relacionadas a saldo, tempos, classific
 A implementação foi dividida em etapas funcionais, mantendo um commit por etapa:
 
 | Etapa | Entrega | Commit |
-|---|---|---|
+| --- | --- | --- |
 | 1 | Ampliação da cobertura do scanner e dos relatórios do TranslationSummary | `a33888d` |
 | 2 | Cobertura de validação, descoberta e casos extremos do VersionUpdater | `9a554d3` |
 | 3 | Expansão dos testes de regressão dos mods e do validador Python, com publicação da cobertura .NET | `24209dd` |
@@ -82,14 +82,14 @@ O relatório de cobertura foi publicado no artefato `dotnet-coverage`. A valida�
 
 Esses resultados confirmam a etapa automatizada. A compilação local e os testes de integração dentro do jogo também foram executados com sucesso, conforme o registro de validação abaixo.
 
-
 ### Ampliação de cobertura e limite automatizado
 
 Após a implementação inicial, a suíte foi ampliada com testes de fronteira para o AddMoney, persistência de versões e fluxos interativos da CLI do VersionUpdater, renderização e caminhos alternativos do TranslationSummary, além da normalização de configurações do ConfigureMachineSpeed. A coleta passou a incluir explicitamente o código de produção vinculado ao assembly de testes, sem contar os próprios arquivos de teste ou código NuGet gerado.
 
 As principais etapas complementares foram registradas em commits funcionais:
+
 | Área | Entregas principais | Commits |
-|---|---|---|
+| --- | --- | --- |
 | AddMoney | Guards de eventos, recuperação de configuração e normalização | `e531bd6`, `dd84235` |
 | VersionUpdater | Persistência segura, CLI interativa/argumentos, aliases, validação e localização da raiz | `4b47434`, `726f0a5`, `fc970d1`, `fd1e5db` |
 | TranslationSummary | Caminhos alternativos do scanner e Markdown, metadados opcionais e entradas desconhecidas | `4b47434`, `fd1e5db`, `bdcec99` |
@@ -101,7 +101,7 @@ As principais etapas complementares foram registradas em commits funcionais:
 Na execução final associada ao commit `489bdd4`, a suíte .NET concluiu com **265 testes aprovados, 0 falhas e 0 ignorados**. O relatório Cobertura registrou:
 
 | Métrica | Resultado | Total |
-|---|---:|---:|
+| --- | ---: | ---: |
 | Cobertura de linhas | **100,00%** | 628 / 628 |
 | Cobertura de branches | **100,00%** | 358 / 358 |
 

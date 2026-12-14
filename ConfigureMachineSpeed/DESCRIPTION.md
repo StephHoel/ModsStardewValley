@@ -8,9 +8,9 @@
 [size=4]Compatibility:[/size]
 [list]
 [*]Works with Stardew Valley 1.6 on Linux, macOS, and Windows.
-[*]Compatible with SMAPI 4.x.
+[*]Requires SMAPI 4.2.0 or later.
 [*]This mod does [u][b]NOT[/b][/u] work for farmhands in multiplayer (host only).
-[*]Custom machines are untested.
+[*]Custom machines may be discovered from the game's machine data, but have not been tested.
 [*]No known mod conflicts.
 [/list]
 
@@ -30,14 +30,14 @@
 [*]Qualified machine IDs are the source of truth. The legacy Name field is read to migrate older configurations to IDs; unresolved legacy names are skipped safely and reported in the SMAPI log.
 [*]The active configuration is kept in memory and reused by gameplay events and Harmony patches. The JSON file is not repeatedly read for each machine operation.
 [*]GMCM changes, reset, normalization, and saving are synchronized with the active in-memory configuration.
-[*]Time defines the processing time in in-game minutes. Values are normalized to a minimum of 10 minutes and rounded to the nearest multiple of 10.
+[*]Time defines the configured processing time in in-game minutes. Each machine defaults to 100 minutes. Values are normalized to a minimum of 10 minutes and rounded to the nearest multiple of 10. GMCM limits its input to 10–200 minutes; values loaded from config.json are not capped at 200 minutes.
 [*]The configured time is an upper bound: a machine is never made slower than its original processing time.
 [*]Qualified IDs take precedence over legacy internal-name matching. Explicit exclusions take precedence over all configured values.
 [*]Duplicate machine IDs are collapsed during normalization.
 [*]Casks use a dedicated aging path. Aging advances through Silver and Gold quality and stops only at Iridium. Processing is bounded to at most 100 DayUpdate calls per execution and stops if the held item changes. A Cask already holding an Iridium-quality item is marked ready for harvest, even if its previous state was stale.
-[*]Machines whose processing depends on DayUpdate, including bee houses, coffee makers, crab pots, mushroom logs, and incubators, are intentionally excluded from the accelerated processing path.
+[*]Machines that rely on the game's DayUpdate processing instead of the regular timer path are excluded from acceleration: Bee Houses, Coffee Makers, Crab Pots, Dehydrators, and Mushroom Logs. Incubators (standard, Ostrich, and Slime) are also excluded.
 [*]Tapper, Heavy Tapper, Lightning Rod, Solar Panel, and Anvil are also excluded.
-[*]Worm Bins and Bait Makers are configured after output collection because that action starts their next processing cycle.
+[*]Worm Bins, Deluxe Worm Bins, Bait Makers, and Deluxe Bait Makers are configured immediately after output collection, because collecting the output starts their next processing cycle. Regular and Deluxe Worm Bins are a special case: although they use DayUpdate processing, they remain configurable through this collection hook.
 [*]The Wood Chipper is configured immediately after a successful item insertion, even if the game has not initialized its vanilla timer yet.
 [/list]
 
@@ -51,7 +51,7 @@
 [*]Fixed Casks containing an Iridium-quality item that were not marked ready for harvest.
 [*]Fixed independent Cask state so collecting one Cask no longer affects another.
 [*]Fixed Worm Bin and Deluxe Worm Bin timers to apply configured processing times immediately after collecting output.
-[*]Fixed Bait Maker and Bait Maker Deluxe timers to apply configured processing times when a new cycle starts after collection.
+[*]Fixed Bait Maker and Deluxe Bait Maker timers to apply configured processing times when a new cycle starts after collection.
 [*]Fixed Wood Chipper timer initialization after inserting an item, including Hardwood, so the configured duration is applied immediately instead of retaining the vanilla timer.
 [*]Improved machine configuration reliability by using qualified machine IDs and safely migrating legacy name-based settings.
 [*]Improved exclusion handling so excluded machines cannot be affected by forced timer initialization.
@@ -71,15 +71,16 @@
 [*]Some machines depend on the start-of-day update to complete their processing cycle. See the list below.
 [/list]
 
-[size=4]Tested and Supported Machines:[/size]
+[size=4]Known Machines with Configurable Processing Times:[/size]
 [list]
+[*]Bait Maker
 [*]Bone Mill
 [*]Cask
 [*]Charcoal Kiln
 [*]Cheese Press
 [*]Crystalarium
 [*]Deconstructor
-[*]Dehydrator
+[*]Deluxe Bait Maker
 [*]Deluxe Worm Bin
 [*]Fish Smoker
 [*]Furnace
@@ -97,12 +98,13 @@
 [*]Worm Bin
 [/list]
 
-[size=4]Day-Update Dependent Machines:[/size]
-(these still require the start-of-day update to complete their process)
+[size=4]Day-Update and Incubator Machines:[/size]
+(these rely on special daily processing and are excluded from regular timer acceleration; Worm Bins are handled separately after collection)
 [list]
 [*]Bee House
 [*]Coffee Maker
 [*]Crab Pot
+[*]Dehydrator
 [*]Incubator
 [*]Mushroom Log
 [*]Ostrich Incubator

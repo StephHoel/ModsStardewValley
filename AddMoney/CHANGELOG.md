@@ -17,6 +17,8 @@
 
 ## 1.3.4
 
+### NexusMods
+
 - Clarified that the default amount is 100,000 whole Gold.
 - Decimal values in config.json have their fractional part discarded without rounding.
 - Negative values in config.json are normalized to zero, logged, and saved.
