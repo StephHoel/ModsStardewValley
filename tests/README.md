@@ -20,7 +20,7 @@ Os testes do VersionUpdater também exercitam os fluxos interativos e por linha 
 - **AutoWater:** bloqueios de entrada durante menus, chat, campos de texto, eventos e multiplayer; deduplicação de localidades por referência.
 - **ConfigureMachineSpeed:** arredondamento e limites de tempo, classificação de máquinas especiais, ciclo de Casks e isolamento do estado entre interações, precedência de IDs qualificados e fallback para nomes legados.
 - **Utils:** inclusão de localidades carregadas e interiores instanciados, deduplicação por identidade, preservação de instâncias distintas e enumeração preguiçosa.
-- **TranslationSummary:** descoberta de mods, renomeação por UniqueID, exclusão de pastas arquivadas, status completo/incompleto/ausente, detecção de TODO, JSON inválido, comparação case-insensitive, coleta de avisos e geração de Markdown.
+- **TranslationSummary:** descoberta determinística de mods, renomeação por UniqueID, exclusão de pastas arquivadas, status completo/incompleto/ausente, JSON inválido com localização, raízes e propriedades duplicadas, chaves ausentes/adicionais, tokens de formatação, marcadores TODO, ordenação dos diagnósticos, geração de Markdown e códigos de saída da CLI.
 - **VersionUpdater:** cálculo SemVer, versões inválidas e overflow, descoberta/ordenação de projetos, XML inválido, DTD proibido, ausência/duplicidade de `Version`, gravação isolada do campo `Version` e manifesto inalterado.
 
 Os dublês de `GameLocation` e `Game1` em `tests/Utils/LocationsTests.cs` são intencionalmente mínimos. Eles permitem testar a regra de enumeração sem exigir assemblies ou instalação do Stardew Valley. Não representam um ambiente completo do jogo.
@@ -35,7 +35,7 @@ python scripts/validate-translations.py AutoWater
 python scripts/validate-translations.py ConfigureMachineSpeed
 ```
 
-O arquivo `i18n/default.json` é a referência. Todos os outros arquivos JSON do diretório devem possuir exatamente o mesmo conjunto de chaves. JSON inválido, raiz que não seja objeto, chaves duplicadas, ausentes ou adicionais causam falha.
+O arquivo `i18n/default.json` é a referência. Todos os outros arquivos JSON do diretório devem possuir exatamente o mesmo conjunto de chaves. JSON inválido, raiz que não seja objeto, chaves duplicadas, ausentes ou adicionais causam falha. O workflow também executa `dotnet run --project TranslationSummary/TranslationSummary.csproj --configuration Release -- --check`; esse modo valida todos os mods descobertos sem modificar o README e retorna códigos distintos para sucesso, falhas de validação e erros operacionais.
 
 Essa validação verifica estrutura e paridade de chaves. Os testes em `tests/python/test_validate_translations.py` cobrem os cenários válidos e inválidos do script, incluindo chaves ausentes/adicionais, JSON malformado, chaves duplicadas, raiz que não seja objeto, referência ausente e argumento de mod não suportado. A validação não substitui revisão de qualidade, correção semântica ou revisão linguística das traduções.
 

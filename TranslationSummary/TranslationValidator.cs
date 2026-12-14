@@ -194,7 +194,7 @@ public static class TranslationValidator
             if (root is JObject jsonObject)
                 return jsonObject;
 
-            var lineInfo = root as IJsonLineInfo;
+            var lineInfo = (IJsonLineInfo)root;
             diagnostics.Add(new TranslationDiagnostic(
                 TranslationDiagnosticSeverity.Error,
                 "JSON_ROOT_NOT_OBJECT",
@@ -202,8 +202,8 @@ public static class TranslationValidator
                 locale,
                 null,
                 "The JSON root must be an object.",
-                lineInfo?.HasLineInfo() == true ? lineInfo.LineNumber : null,
-                lineInfo?.HasLineInfo() == true ? lineInfo.LinePosition : null));
+                lineInfo.LineNumber,
+                lineInfo.LinePosition));
             return null;
         }
         catch (JsonReaderException exception)
@@ -215,19 +215,8 @@ public static class TranslationValidator
                 locale,
                 null,
                 exception.Message,
-                exception.LineNumber > 0 ? exception.LineNumber : null,
-                exception.LinePosition > 0 ? exception.LinePosition : null));
-            return null;
-        }
-        catch (JsonException exception)
-        {
-            diagnostics.Add(new TranslationDiagnostic(
-                TranslationDiagnosticSeverity.Error,
-                "INVALID_JSON",
-                GetRelativePath(modFolder, file.FullName),
-                locale,
-                null,
-                exception.Message));
+                Math.Max(1, exception.LineNumber),
+                Math.Max(1, exception.LinePosition)));
             return null;
         }
     }
@@ -246,7 +235,7 @@ public static class TranslationValidator
             if (properties.TryAdd(property.Name, property.Value))
                 continue;
 
-            var lineInfo = property as IJsonLineInfo;
+            var lineInfo = (IJsonLineInfo)property;
             diagnostics.Add(new TranslationDiagnostic(
                 TranslationDiagnosticSeverity.Error,
                 "DUPLICATE_KEY",
@@ -254,8 +243,8 @@ public static class TranslationValidator
                 locale,
                 property.Name,
                 "The key is duplicated when compared without case sensitivity.",
-                lineInfo?.HasLineInfo() == true ? lineInfo.LineNumber : null,
-                lineInfo?.HasLineInfo() == true ? lineInfo.LinePosition : null));
+                lineInfo.LineNumber,
+                lineInfo.LinePosition));
         }
 
         return properties;
@@ -304,7 +293,7 @@ public static class TranslationValidator
     {
         if (token.Type == JTokenType.String)
         {
-            yield return token.Value<string>() ?? string.Empty;
+            yield return token.ToString();
             yield break;
         }
 
@@ -327,10 +316,12 @@ public static class TranslationValidator
             if (!GetStringValues(property.Value).Any(value => TodoPattern.IsMatch(value)))
                 continue;
 
+            string relativePath = GetRelativePath(modFolder, file.FullName);
+            modFolder.Warnings.Add($"[{relativePath}] [{locale}] Key '{property.Key}' contains a TODO marker.");
             diagnostics.Add(new TranslationDiagnostic(
                 TranslationDiagnosticSeverity.Warning,
                 "TODO_MARKER",
-                GetRelativePath(modFolder, file.FullName),
+                relativePath,
                 locale,
                 property.Key,
                 "The translation contains a TODO marker."));

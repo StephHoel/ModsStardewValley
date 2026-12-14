@@ -115,7 +115,7 @@ public sealed class TranslationValidatorTests
         using var duplicateRepository = new TemporaryRepository();
         var duplicateMod = duplicateRepository.CreateMod(
             "{\"title\":\"Title\"}",
-            "{\"title\":\"Titre\",\"TITLE\":\"Titre\u0022}");
+            "{\"title\":\"Titre\",\"TITLE\":\"Titre\"}");
 
         var duplicateResult = TranslationValidator.Validate(new[] { duplicateMod });
         Assert.Contains(duplicateResult.Diagnostics, item => item.Code == "DUPLICATE_KEY");

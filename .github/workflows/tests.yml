@@ -57,6 +57,7 @@ jobs:
       - name: Verificar limites mínimos de cobertura
         run: python3 scripts/check_coverage.py tests/TestResults --min-line 99 --min-branch 99
       - name: Publicar relatório de cobertura
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dotnet-coverage
@@ -75,6 +76,19 @@ jobs:
           python-version: "3.x"
       - name: Executar testes de validação de tradução
         run: python -m unittest discover -s tests/python -v
+
+  validar-translation-summary:
+    name: TranslationSummary (--check)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v7
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 6.0.x
+      - name: Validar traduções sem modificar arquivos
+        run: dotnet run --project TranslationSummary/TranslationSummary.csproj --configuration Release -- --check
 
   validar-traducoes:
     name: Validador de traduções (${{ matrix.mod }})

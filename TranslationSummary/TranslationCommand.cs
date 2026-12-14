@@ -33,6 +33,9 @@ public static class TranslationCommand
             }
 
             var modFolders = ModScanner.GetModFolders(rootDirectory, Constants.RenameMods);
+            if (!checkMode)
+                ModScanner.PopulateTranslationStatus(modFolders, Constants.Languages);
+
             var validation = TranslationValidator.Validate(modFolders);
 
             foreach (var diagnostic in validation.Diagnostics)
@@ -46,7 +49,6 @@ public static class TranslationCommand
                 return validation.HasErrors ? 1 : 0;
             }
 
-            ModScanner.PopulateTranslationStatus(modFolders, Constants.Languages);
             var warnings = WarningCollector.Collect(modFolders);
             var markdown = new StringBuilder();
             markdown.AppendLine(Constants.InitReadme.Trim() + "\n");
@@ -54,7 +56,8 @@ public static class TranslationCommand
             if (warnings.Any())
                 markdown.Append(MarkdownGenerator.GenerateWarnings(warnings));
 
-            markdown.Append(MarkdownGenerator.GenerateDiagnostics(validation.Diagnostics));
+            markdown.Append(MarkdownGenerator.GenerateDiagnostics(
+                validation.Diagnostics.Where(item => item.Severity == TranslationDiagnosticSeverity.Error)));
             markdown.Append(MarkdownGenerator.GenerateSummary(modFolders));
             markdown.AppendLine(Constants.FinalReadme.Trim());
 

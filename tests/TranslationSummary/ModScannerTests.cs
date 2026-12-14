@@ -119,7 +119,7 @@ public sealed class ModScannerTests
         Assert.Single(folder.TranslationStatus);
         Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("pt")["i18n"]);
         Assert.Equal(firstWarnings, folder.Warnings);
-        Assert.Single(folder.Warnings);
+        Assert.Empty(folder.Warnings);
     }
 
     private static void CreateMod(string root, string relativePath, string manifest)

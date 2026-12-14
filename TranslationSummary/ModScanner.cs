@@ -103,7 +103,7 @@ public class ModScanner
 
             if (defaultFile is null)
             {
-                modFolder.Warnings.Add($"[{directoryRelativePath}/default.json] Default translation file is missing.");
+                defaultIsValid = false;
             }
             else
             {
@@ -116,15 +116,13 @@ public class ModScanner
                     foreach (var key in defaultTranslations.Keys)
                         defaultKeys.Add(key);
                 }
-                catch (JsonReaderException exception)
+                catch (JsonReaderException)
                 {
                     defaultIsValid = false;
-                    modFolder.Warnings.Add(FormatJsonWarning(directoryRelativePath, "default.json", exception));
                 }
-                catch (JsonException exception)
+                catch (JsonException)
                 {
                     defaultIsValid = false;
-                    modFolder.Warnings.Add($"[{directoryRelativePath}/default.json] Invalid JSON: {exception.Message}");
                 }
             }
 
@@ -151,23 +149,16 @@ public class ModScanner
                         ? TranslationStatusEnum.Incomplete
                         : TranslationStatusEnum.Complete;
                 }
-                catch (JsonReaderException exception)
+                catch (JsonReaderException)
                 {
                     statuses[locale] = TranslationStatusEnum.Incomplete;
-                    modFolder.Warnings.Add(FormatJsonWarning(directoryRelativePath, file.Name, exception));
                 }
-                catch (JsonException exception)
+                catch (JsonException)
                 {
                     statuses[locale] = TranslationStatusEnum.Incomplete;
-                    modFolder.Warnings.Add($"[{directoryRelativePath}/{file.Name}] Invalid JSON: {exception.Message}");
                 }
             }
         }
-    }
-
-    private static string FormatJsonWarning(string directory, string fileName, JsonReaderException exception)
-    {
-        return $"[{directory}/{fileName}({exception.LineNumber},{exception.LinePosition})] Invalid JSON: {exception.Message}";
     }
 
     private static HashSet<string> GetKnownLocales(
