@@ -58,6 +58,22 @@ public sealed class TranslationValidatorTests
     }
 
     [Fact]
+    public void Validate_RejectsNonStandardJsonComments()
+    {
+        using var repository = new TemporaryRepository();
+        var mod = repository.CreateMod(
+            "{\"title\":\"Title\"}",
+            "// comment\n{\"title\":\"Titre\"}");
+
+        var result = TranslationValidator.Validate(new[] { mod });
+
+        var diagnostic = Assert.Single(result.Diagnostics);
+        Assert.Equal("INVALID_JSON", diagnostic.Code);
+        Assert.True(diagnostic.Line.HasValue);
+        Assert.True(diagnostic.Column.HasValue);
+    }
+
+    [Fact]
     public void Validate_ReportsInvalidReferenceJson()
     {
         using var repository = new TemporaryRepository();
@@ -119,6 +135,14 @@ public sealed class TranslationValidatorTests
 
         var duplicateResult = TranslationValidator.Validate(new[] { duplicateMod });
         Assert.Contains(duplicateResult.Diagnostics, item => item.Code == "DUPLICATE_KEY");
+
+        using var exactDuplicateRepository = new TemporaryRepository();
+        var exactDuplicateMod = exactDuplicateRepository.CreateMod(
+            "{\"title\":\"Title\"}",
+            "{\"title\":\"Titre\",\"title\":\"Autre titre\"}");
+
+        var exactDuplicateResult = TranslationValidator.Validate(new[] { exactDuplicateMod });
+        Assert.Equal("INVALID_JSON", Assert.Single(exactDuplicateResult.Diagnostics).Code);
     }
 
     [Fact]
@@ -184,15 +208,53 @@ public sealed class TranslationValidatorTests
 public sealed class TranslationCommandTests
 {
     [Fact]
+    public void Run_CheckModeUsesTheExecutableDirectoryWhenNoDirectoryIsProvided()
+    {
+        int exitCode = TranslationCommand.Run(new[] { "--check" }, writeLine: _ => { });
+
+        Assert.Equal(0, exitCode);
+    }
+
+    [Fact]
+    public void Run_DefaultModeReportsTodoMarkersAsWarnings()
+    {
+        using var repository = new TemporaryRepository();
+        string translationPath = System.IO.Path.Combine(repository.Path, "SampleMod", "i18n", "pt.json");
+        File.WriteAllText(translationPath, "{\"title\":\"// TODO translate\",\"description\":\"Description\"}");
+
+        int exitCode = TranslationCommand.Run(Array.Empty<string>(), repository.Path, _ => { });
+        string readme = File.ReadAllText(System.IO.Path.Combine(repository.Path, "README.md"));
+
+        Assert.Equal(0, exitCode);
+        Assert.Contains("## Warnings", readme);
+        Assert.Contains("TODO marker", readme);
+    }
+
+    [Fact]
+    public void Run_DefaultModeReturnsValidationFailureAndStillWritesReport()
+    {
+        using var repository = new TemporaryRepository(invalidTranslation: true);
+
+        int exitCode = TranslationCommand.Run(Array.Empty<string>(), repository.Path, _ => { });
+        string readmePath = System.IO.Path.Combine(repository.Path, "README.md");
+
+        Assert.Equal(1, exitCode);
+        Assert.True(File.Exists(readmePath));
+        Assert.Contains("## Translation validation", File.ReadAllText(readmePath));
+    }
+
+    [Fact]
     public void Run_CheckModeReturnsSuccessWithoutWritingReadme()
     {
         using var repository = new TemporaryRepository();
         var output = new List<string>();
+        string readmePath = System.IO.Path.Combine(repository.Path, "README.md");
+        File.WriteAllText(readmePath, "existing README");
 
         int exitCode = TranslationCommand.Run(new[] { "--check" }, repository.Path, output.Add);
 
         Assert.Equal(0, exitCode);
-        Assert.False(File.Exists(System.IO.Path.Combine(repository.Path, "README.md")));
+        Assert.Equal("existing README", File.ReadAllText(readmePath));
         Assert.Contains(output, item => item.Contains("completed successfully", StringComparison.Ordinal));
     }
 

@@ -12,11 +12,14 @@ public class ModScanner
 
     public static ModFolder[] GetModFolders(string solutionFolder, Dictionary<string, string> renameMods)
     {
-        var i18nDirs = new DirectoryInfo(solutionFolder).GetFiles("default.json", SearchOption.AllDirectories)
+        var i18nDirs = new DirectoryInfo(solutionFolder).GetFiles("*.json", SearchOption.AllDirectories)
             .Select(file => file.Directory!)
             .Where(directory => directory.Name == "i18n")
-            .OrderByDescending(directory => directory.FullName, StringComparer.OrdinalIgnoreCase)
-            .ThenByDescending(directory => directory.FullName, StringComparer.Ordinal)
+            .GroupBy(directory => directory.FullName, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .OrderBy(directory => directory.Parent!.FullName.Length)
+            .ThenBy(directory => directory.Parent!.FullName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(directory => directory.Parent!.FullName, StringComparer.Ordinal)
             .ToArray();
 
         var folders = new List<ModFolder>();
@@ -109,14 +112,12 @@ public class ModScanner
             {
                 try
                 {
-                    var defaultTranslations = JsonConvert.DeserializeObject<Dictionary<string, string>>(
-                        File.ReadAllText(defaultFile.FullName))
-                        ?? throw new JsonSerializationException("The JSON root must be an object.");
+                    var defaultTranslations = ReadTranslations(File.ReadAllText(defaultFile.FullName));
 
                     foreach (var key in defaultTranslations.Keys)
                         defaultKeys.Add(key);
                 }
-                catch (JsonReaderException)
+                catch (System.Text.Json.JsonException)
                 {
                     defaultIsValid = false;
                 }
@@ -138,8 +139,7 @@ public class ModScanner
                 try
                 {
                     string fileContent = File.ReadAllText(file.FullName);
-                    var translations = JsonConvert.DeserializeObject<Dictionary<string, string>>(fileContent)
-                        ?? throw new JsonSerializationException("The JSON root must be an object.");
+                    var translations = ReadTranslations(fileContent);
                     var keys = new HashSet<string>(translations.Keys, StringComparer.OrdinalIgnoreCase);
                     bool hasMissingKeys = defaultKeys.Any(key => !keys.Contains(key));
                     bool hasExtraKeys = keys.Any(key => !defaultKeys.Contains(key));
@@ -149,7 +149,7 @@ public class ModScanner
                         ? TranslationStatusEnum.Incomplete
                         : TranslationStatusEnum.Complete;
                 }
-                catch (JsonReaderException)
+                catch (System.Text.Json.JsonException)
                 {
                     statuses[locale] = TranslationStatusEnum.Incomplete;
                 }
@@ -159,6 +159,13 @@ public class ModScanner
                 }
             }
         }
+    }
+
+    private static Dictionary<string, string> ReadTranslations(string content)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(content);
+        return JsonConvert.DeserializeObject<Dictionary<string, string>>(content)
+            ?? throw new JsonSerializationException("The JSON root must be an object.");
     }
 
     private static HashSet<string> GetKnownLocales(

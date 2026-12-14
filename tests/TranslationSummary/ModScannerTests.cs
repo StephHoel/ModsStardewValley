@@ -44,6 +44,53 @@ public sealed class ModScannerTests
     }
 
     [Fact]
+    public void GetModFolders_GroupsNestedTranslationDirectoriesInStableOrder()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateMod(directory.Path, "Parent", "{\"UniqueId\":\"Parent\",\"Name\":\"Parent Mod\"}");
+        var nestedTranslation = Directory.CreateDirectory(Path.Combine(directory.Path, "Parent", "ContentPack", "i18n"));
+        File.WriteAllText(Path.Combine(nestedTranslation.FullName, "default.json"), "{\"title\":\"Title\"}");
+
+        var result = ModScanner.GetModFolders(directory.Path, new Dictionary<string, string>());
+
+        var mod = Assert.Single(result);
+        Assert.Equal(2, mod.TranslationDirs.Count);
+        Assert.Equal(
+            new[] { "i18n", Path.Combine("ContentPack", "i18n") },
+            mod.TranslationDirs.Select(item => Path.GetRelativePath(mod.ModDir.FullName, item.FullName)));
+    }
+
+    [Fact]
+    public void GetModFolders_DiscoversTranslationDirectoriesWithoutDefaultReference()
+    {
+        using var directory = new TemporaryDirectory();
+        var modDirectory = Directory.CreateDirectory(Path.Combine(directory.Path, "MissingReference"));
+        var translationDirectory = Directory.CreateDirectory(Path.Combine(modDirectory.FullName, "i18n"));
+        File.WriteAllText(Path.Combine(modDirectory.FullName, "manifest.json"),
+            "{\"UniqueId\":\"Example.Missing\",\"Name\":\"Missing Reference\"}");
+        File.WriteAllText(Path.Combine(translationDirectory.FullName, "pt.json"), "{\"title\":\"Título\"}");
+
+        var folders = ModScanner.GetModFolders(directory.Path, new Dictionary<string, string>());
+        var folder = Assert.Single(folders);
+        ModScanner.PopulateTranslationStatus(folders, new Dictionary<string, ModLanguage>());
+
+        Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("pt")["i18n"]);
+        Assert.Equal(
+            "REFERENCE_FILE_MISSING",
+            Assert.Single(TranslationValidator.Validate(folders).Diagnostics).Code);
+    }
+
+    [Fact]
+    public void GetModFolders_ThrowsWhenManifestJsonDeserializesToNull()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateMod(directory.Path, "NullManifest", "null");
+
+        Assert.Throws<Newtonsoft.Json.JsonSerializationException>(() =>
+            ModScanner.GetModFolders(directory.Path, new Dictionary<string, string>()));
+    }
+
+    [Fact]
     public void PopulateTranslationStatus_ClassifiesCompleteIncompleteTodoAndMissingLocales()
     {
         using var directory = new TemporaryDirectory();
@@ -78,6 +125,49 @@ public sealed class ModScannerTests
         Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("fr")["i18n"]);
         Assert.Equal(TranslationStatusEnum.Incomplete, folder.GetStatusForLocale("es")["i18n"]);
         Assert.Equal(TranslationStatusEnum.Missing, folder.GetStatusForLocale("it")["i18n"]);
+    }
+
+    [Fact]
+    public void PopulateTranslationStatus_HandlesMissingAndInvalidDefaultAndLocaleJson()
+    {
+        using var directory = new TemporaryDirectory();
+        var modDirectory = Directory.CreateDirectory(Path.Combine(directory.Path, "SampleMod"));
+        var missingDefault = Directory.CreateDirectory(Path.Combine(modDirectory.FullName, "Missing", "i18n"));
+        File.WriteAllText(Path.Combine(missingDefault.FullName, "pt.json"), "{\"title\":\"Titre\"}");
+
+        var invalidDefault = Directory.CreateDirectory(Path.Combine(modDirectory.FullName, "InvalidDefault", "i18n"));
+        File.WriteAllText(Path.Combine(invalidDefault.FullName, "default.json"), "{ invalid json");
+        File.WriteAllText(Path.Combine(invalidDefault.FullName, "pt.json"), "{\"title\":\"Titre\"}");
+
+        var nonObjectDefault = Directory.CreateDirectory(Path.Combine(modDirectory.FullName, "NonObjectDefault", "i18n"));
+        File.WriteAllText(Path.Combine(nonObjectDefault.FullName, "default.json"), "null");
+        File.WriteAllText(Path.Combine(nonObjectDefault.FullName, "pt.json"), "{\"title\":\"Titre\"}");
+
+        var invalidLocale = Directory.CreateDirectory(Path.Combine(modDirectory.FullName, "InvalidLocale", "i18n"));
+        File.WriteAllText(Path.Combine(invalidLocale.FullName, "default.json"), "{\"title\":\"Title\"}");
+        File.WriteAllText(Path.Combine(invalidLocale.FullName, "pt.json"), "{ invalid json");
+
+        var nonObjectLocale = Directory.CreateDirectory(Path.Combine(modDirectory.FullName, "NonObjectLocale", "i18n"));
+        File.WriteAllText(Path.Combine(nonObjectLocale.FullName, "default.json"), "{\"title\":\"Title\"}");
+        File.WriteAllText(Path.Combine(nonObjectLocale.FullName, "de.json"), "null");
+
+        var folder = new ModFolder(modDirectory, "SampleMod", "Sample Mod");
+        folder.TranslationDirs.AddRange(new[]
+        {
+            missingDefault,
+            invalidDefault,
+            nonObjectDefault,
+            invalidLocale,
+            nonObjectLocale
+        });
+
+        ModScanner.PopulateTranslationStatus(new[] { folder }, new Dictionary<string, ModLanguage>());
+
+        Assert.Equal(TranslationStatusEnum.Incomplete, folder.TranslationStatus["Missing/i18n"]["pt"]);
+        Assert.Equal(TranslationStatusEnum.Incomplete, folder.TranslationStatus["InvalidDefault/i18n"]["pt"]);
+        Assert.Equal(TranslationStatusEnum.Incomplete, folder.TranslationStatus["NonObjectDefault/i18n"]["pt"]);
+        Assert.Equal(TranslationStatusEnum.Incomplete, folder.TranslationStatus["InvalidLocale/i18n"]["pt"]);
+        Assert.Equal(TranslationStatusEnum.Incomplete, folder.TranslationStatus["NonObjectLocale/i18n"]["de"]);
     }
 
     [Fact]

@@ -130,6 +130,23 @@ public sealed class MarkdownGeneratorTests
     }
 
     [Fact]
+    public void TranslationDiagnostic_ToStringOmitsKeyWhenNoKeyIsAvailable()
+    {
+        var diagnostic = new TranslationDiagnostic(
+            TranslationDiagnosticSeverity.Error,
+            "INVALID_JSON",
+            "i18n/pt.json",
+            "pt",
+            null,
+            "Invalid JSON.");
+
+        string message = diagnostic.ToString();
+
+        Assert.Contains("INVALID_JSON", message);
+        Assert.DoesNotContain("Key", message);
+    }
+
+    [Fact]
     public void GenerateDiagnostics_FormatsValidationResultsAndHandlesEmptyInput()
     {
         var diagnostic = new TranslationDiagnostic(

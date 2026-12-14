@@ -181,10 +181,16 @@ public static class TranslationValidator
         string? locale,
         ICollection<TranslationDiagnostic> diagnostics)
     {
+        string content = File.ReadAllText(file.FullName);
+
         try
         {
-            using var textReader = File.OpenText(file.FullName);
-            using var jsonReader = new JsonTextReader(textReader);
+            using var strictDocument = System.Text.Json.JsonDocument.Parse(content);
+            using var textReader = new StringReader(content);
+            using var jsonReader = new JsonTextReader(textReader)
+            {
+                DateParseHandling = DateParseHandling.None
+            };
             JToken root = JToken.Load(jsonReader, new JsonLoadSettings
             {
                 DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error,
@@ -204,6 +210,21 @@ public static class TranslationValidator
                 "The JSON root must be an object.",
                 lineInfo.LineNumber,
                 lineInfo.LinePosition));
+            return null;
+        }
+        catch (System.Text.Json.JsonException exception)
+        {
+            int line = (int)Math.Min(int.MaxValue, Math.Max(1L, (exception.LineNumber ?? 0) + 1));
+            int column = (int)Math.Min(int.MaxValue, Math.Max(1L, (exception.BytePositionInLine ?? 0) + 1));
+            diagnostics.Add(new TranslationDiagnostic(
+                TranslationDiagnosticSeverity.Error,
+                "INVALID_JSON",
+                GetRelativePath(modFolder, file.FullName),
+                locale,
+                null,
+                exception.Message,
+                line,
+                column));
             return null;
         }
         catch (JsonReaderException exception)
