@@ -105,4 +105,3 @@ dotnet run --project VersionUpdater -- --project AddMoney --type specific --vers
 ```
 
 Os tipos aceitos são `patch`, `minor`, `major` e `specific` (também aceita `especifico`). A versão específica deve seguir o formato `MAJOR.MINOR.PATCH`. A descoberta dos projetos é automática, considerando diretórios que possuem `manifest.json` e um arquivo `.csproj` com o mesmo nome do diretório.
-
