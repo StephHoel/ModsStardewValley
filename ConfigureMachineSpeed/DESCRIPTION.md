@@ -37,7 +37,7 @@
 [*]Casks use a dedicated aging path. Aging advances through Silver and Gold quality and stops only at Iridium. Processing is bounded to at most 100 DayUpdate calls per execution and stops if the held item changes. A Cask already holding an Iridium-quality item is marked ready for harvest, even if its previous state was stale.
 [*]Machines that rely on the game's DayUpdate processing instead of the regular timer path are excluded from acceleration: Bee Houses, Coffee Makers, Crab Pots, Dehydrators, and Mushroom Logs. Incubators (standard, Ostrich, and Slime) are also excluded.
 [*]Tapper, Heavy Tapper, Lightning Rod, Solar Panel, and Anvil are also excluded.
-[*]Worm Bins, Deluxe Worm Bins, Bait Makers, and Deluxe Bait Makers are configured immediately after output collection, because collecting the output starts their next processing cycle. Worm Bins are a special case: although they use DayUpdate processing, they remain configurable through this collection hook.
+[*]Worm Bins, Deluxe Worm Bins, Bait Makers, and Deluxe Bait Makers are configured immediately after output collection, because collecting the output starts their next processing cycle. Regular and Deluxe Worm Bins are a special case: although they use DayUpdate processing, they remain configurable through this collection hook.
 [*]The Wood Chipper is configured immediately after a successful item insertion, even if the game has not initialized its vanilla timer yet.
 [/list]
 
