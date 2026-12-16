@@ -64,3 +64,25 @@ A opção percentual deve voltar sem remover a possibilidade de definir um tempo
 - [ ] Configurações existentes continuam funcionando como tempo absoluto.
 - [ ] GMCM comunica claramente a unidade e a semântica do valor.
 - [ ] Os fluxos especiais têm comportamento documentado, automatizado quando possível e validado no jogo.
+
+## Plano de implementação
+
+A implementação será feita em etapas, mantendo o escopo desta especificação separado da investigação ampliada de cobertura de máquinas prevista na Spec 018.
+
+1. **Modelo de configuração:** adicionar um modo de cálculo por máquina, com valor padrão absoluto para desserialização de configurações antigas. Preservar IDs qualificados, migração de nomes legados e valores existentes.
+2. **Cálculo centralizado:** estender `MachineTimeRules` com cálculos puros para os modos absoluto e percentual. Definir limites, arredondamento, comportamento de zero e proteção contra overflow sem duplicar regras no GMCM ou no runtime.
+3. **Normalização e persistência:** normalizar modo e valor de forma determinística, preservar a semântica de arquivos antigos e garantir que a troca de modo não converta nem sobrescreva silenciosamente o valor configurado.
+4. **GMCM:** apresentar seletor de modo por máquina e campo de valor com unidade, descrição e limites correspondentes. Manter alterações, reset, salvamento e configuração ativa sincronizados.
+5. **Integração com o runtime:** aplicar o cálculo centralizado nos pontos atuais de configuração, preservando exclusões, inicialização de temporizadores, ciclos após coleta e demais regras já implementadas.
+6. **Casks:** integrar o modo percentual ao envelhecimento total até irídio, sem avançar qualidade indevidamente, reiniciar progresso ou duplicar processamento. Manter o modo absoluto compatível com sua semântica atual e documentar como o valor é aplicado por estágio.
+7. **Testes automatizados:** cobrir cálculos, limites, arredondamento, migração, serialização, troca de modo, independência entre máquinas e regressões dos fluxos especiais existentes.
+8. **Documentação e revisão:** atualizar o changelog e a documentação de usuário somente após a semântica final estar definida; executar build e suíte de testes antes de solicitar validação manual no jogo.
+
+### Limites de escopo
+
+- Não ampliar a lista de máquinas configuráveis nem investigar novos tipos de máquinas nesta implementação. Esses trabalhos pertencem à Spec 018.
+- Não refazer o lifecycle do GMCM nem a indexação/runtime já cobertos por trabalhos anteriores; integrar com os mecanismos existentes.
+- Não alterar `Utils/Utils.csproj`.
+- Não considerar validação manual concluída sem reprodução no jogo dos dois modos, incluindo Casks, coleta, reinserção e save/load.
+- A PR será direcionada a `main` e permanecerá aberta para revisão e validação manual, sem merge automático.
+
