@@ -28,14 +28,34 @@ A opção percentual deve voltar sem remover a possibilidade de definir um tempo
 7. O cálculo deve respeitar o tempo original da máquina e nunca produzir tempo inválido ou negativo.
 8. Os tratamentos especiais (Casks, Crystalariums, máquinas baseadas em `DayUpdate`, chocadeiras e exclusões) devem ter comportamento explicitamente definido para ambos os modos.
 9. A configuração deve ser aplicada tanto ao inserir um item quanto nos demais pontos do ciclo de vida em que o mod reaplica a velocidade.
+10. Investigar se o tempo-base pode ser obtido diretamente dos dados de cada regra em `Data/Machines`, sem presumir que exista um único tempo por máquina.
+11. Registrar logs diagnósticos que permitam confirmar, no jogo, quais tempos-base foram encontrados, sua origem (minutos/dias/regra) e quais regras dependem de lógica customizada (`OutputMethod`) ou não expõem um tempo direto.
 
 ## Requisitos técnicos
 
 - Separar a representação persistida do modo de cálculo da lógica que calcula o tempo-alvo.
+- Tratar `Data/Machines` como fonte candidata dos tempos-base, não como garantia de um único valor padrão por máquina.
+- Inspecionar todas as regras de saída da máquina; não inferir um tempo único quando regras diferentes tiverem durações diferentes ou quando `OutputMethod` calcular a duração dinamicamente.
+- Manter os logs de diagnóstico em nível `Trace` (ou equivalente detalhado), com resumo agregado e identificação da máquina/regra, sem poluir o log normal do jogador.
 - Centralizar o cálculo em função testável, sem dependência direta de APIs do jogo.
 - Manter compatibilidade com .NET 6 e com o sistema atual de configuração.
 - Normalizar valores fora dos limites e tratar configurações ausentes ou inválidas com fallback seguro.
 - Não duplicar lógica de cálculo entre GMCM, patches e configurador.
+
+## Investigação dos tempos-base
+
+O jogo disponibiliza os dados de máquinas por meio do asset `Data/Machines`, carregado como `Dictionary<string, MachineData>`. O mod já consulta esse asset para descobrir os IDs de máquinas, mas essa descoberta não comprova que os tempos de processamento estejam sendo lidos. A investigação desta spec deve verificar as regras de saída (`OutputRules`) de cada máquina e registrar, quando disponíveis, `MinutesUntilReady`, `DaysUntilReady` e `OutputMethod`.
+
+Uma máquina pode ter várias regras, com tempos diferentes conforme o item inserido. Algumas regras podem não declarar duração direta e delegar o cálculo a `OutputMethod`. Portanto:
+
+- Não assumir um único tempo-base por máquina.
+- Distinguir duração explícita em minutos, duração em dias e ausência de duração explícita.
+- Registrar o identificador da regra e o método de saída, quando houver.
+- Não converter dias em minutos nem inferir duração para regras sem valor explícito nesta etapa diagnóstica.
+- Usar os resultados observados para decidir, em etapa posterior, como o modo percentual obterá a duração de referência.
+- Incluir no log um resumo de quantas máquinas/regras foram inspecionadas, quantas expuseram duração em minutos/dias e quantas dependem de `OutputMethod` ou não informam duração direta.
+
+Os logs detalhados devem ser emitidos em nível `Trace`, para que possam ser habilitados durante a validação manual e compartilhados sem tornar o log padrão excessivamente verboso.
 
 ## Testes automatizados
 
@@ -64,11 +84,13 @@ A opção percentual deve voltar sem remover a possibilidade de definir um tempo
 - [ ] Configurações existentes continuam funcionando como tempo absoluto.
 - [ ] GMCM comunica claramente a unidade e a semântica do valor.
 - [ ] Os fluxos especiais têm comportamento documentado, automatizado quando possível e validado no jogo.
+- [ ] Os logs confirmam quais tempos-base são obtidos de `Data/Machines` e distinguem regras sem duração explícita ou com cálculo customizado.
 
 ## Plano de implementação
 
 A implementação será feita em etapas, mantendo o escopo desta especificação separado da investigação ampliada de cobertura de máquinas prevista na Spec 018.
 
+0. **Investigação dos tempos-base:** inspecionar `Data/Machines` e as regras de saída de cada máquina; adicionar logs diagnósticos detalhados e um resumo agregado. Validar no jogo se os valores são realmente obtidos e identificar regras sem duração explícita ou com `OutputMethod`. Essa etapa informa a decisão de implementação do modo percentual, sem ainda assumir que todos os tipos de máquina têm uma referência única.
 1. **Modelo de configuração:** adicionar um modo de cálculo por máquina, com valor padrão absoluto para desserialização de configurações antigas. Preservar IDs qualificados, migração de nomes legados e valores existentes.
 2. **Cálculo centralizado:** estender `MachineTimeRules` com cálculos puros para os modos absoluto e percentual. Definir limites, arredondamento, comportamento de zero e proteção contra overflow sem duplicar regras no GMCM ou no runtime.
 3. **Normalização e persistência:** normalizar modo e valor de forma determinística, preservar a semântica de arquivos antigos e garantir que a troca de modo não converta nem sobrescreva silenciosamente o valor configurado.
