@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Reflection;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.GameData.Machines;
@@ -8,6 +10,87 @@ public static class Machines
 {
     private static Dictionary<string, string>? CachedLegacyNameToId;
     private static List<MachineConfig>? CachedMachines;
+
+
+    /// <summary>
+    /// Logs the processing durations declared by the game's machine data.
+    /// Reflection is intentional: it keeps this diagnostic tolerant of game-data
+    /// members changing between supported Stardew Valley versions.
+    /// </summary>
+    public static void LogMachineBaseTimes(IMonitor monitor)
+    {
+        var machineData = Game1.content.Load<Dictionary<string, MachineData>>("Data/Machines");
+        var machineCount = 0;
+        var ruleCount = 0;
+        var minuteRules = 0;
+        var dayRules = 0;
+        var customRules = 0;
+        var rulesWithoutExplicitTime = 0;
+
+        foreach (var (machineId, data) in machineData)
+        {
+            machineCount++;
+            var outputRules = GetMemberValue(data, "OutputRules") as IEnumerable;
+            if (outputRules is null)
+            {
+                monitor.Log($"[BaseTimeDiagnostics] Machine '{machineId}' has no readable OutputRules collection.", LogLevel.Trace);
+                continue;
+            }
+
+            var ruleIndex = 0;
+            foreach (var rule in outputRules)
+            {
+                if (rule is null)
+                    continue;
+
+                ruleCount++;
+                var minutes = GetMemberValue(rule, "MinutesUntilReady");
+                var days = GetMemberValue(rule, "DaysUntilReady");
+                var outputMethod = GetMemberValue(rule, "OutputMethod");
+                var hasMinutes = minutes is not null;
+                var hasDays = days is not null;
+                var hasOutputMethod = outputMethod is not null
+                    && !string.IsNullOrWhiteSpace(outputMethod.ToString());
+
+                if (hasMinutes) minuteRules++;
+                if (hasDays) dayRules++;
+                if (hasOutputMethod) customRules++;
+                if (!hasMinutes && !hasDays) rulesWithoutExplicitTime++;
+
+                var ruleId = GetMemberValue(rule, "Id")?.ToString() ?? ruleIndex.ToString();
+                monitor.Log(
+                    $"[BaseTimeDiagnostics] Machine='{machineId}', Rule='{ruleId}', " +
+                    $"MinutesUntilReady='{FormatDiagnosticValue(minutes)}', " +
+                    $"DaysUntilReady='{FormatDiagnosticValue(days)}', " +
+                    $"OutputMethod='{FormatDiagnosticValue(outputMethod)}'.",
+                    LogLevel.Trace);
+
+                ruleIndex++;
+            }
+
+            if (ruleIndex == 0)
+                monitor.Log($"[BaseTimeDiagnostics] Machine '{machineId}' has an empty OutputRules collection.", LogLevel.Trace);
+        }
+
+        monitor.Log(
+            $"[BaseTimeDiagnostics] Inspected {machineCount} machines and {ruleCount} output rules. " +
+            $"Rules with minute values: {minuteRules}; day values: {dayRules}; " +
+            $"custom OutputMethod: {customRules}; without explicit minute/day values: {rulesWithoutExplicitTime}. " +
+            "Detailed entries are available at Trace level.",
+            LogLevel.Info);
+    }
+
+    private static object? GetMemberValue(object instance, string memberName)
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        var type = instance.GetType();
+
+        return type.GetProperty(memberName, flags)?.GetValue(instance)
+            ?? type.GetField(memberName, flags)?.GetValue(instance);
+    }
+
+    private static string FormatDiagnosticValue(object? value)
+        => value is null ? "<not declared>" : value.ToString() ?? "<null>";
 
     public static string GetTranslation(string machineId, IMonitor? monitor = null)
     {
