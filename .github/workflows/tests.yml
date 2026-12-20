@@ -60,7 +60,7 @@ jobs:
         run: python3 scripts/check_coverage.py tests/TestResults --min-line 99 --min-branch 99
       - name: Publicar relatório de cobertura
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dotnet-coverage
           path: "**/TestResults/**/coverage.cobertura.xml"
@@ -155,7 +155,7 @@ jobs:
 
       - name: Publicar README gerado para PRs de forks
         if: github.event_name == 'pull_request' && steps.translation_changes.outputs.changed == 'true' && github.event.pull_request.head.repo.full_name != github.repository
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: translation-summary-README
           path: README.md
