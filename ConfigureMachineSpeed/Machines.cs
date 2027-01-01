@@ -87,9 +87,9 @@ public static class Machines
                 var outputItemCount = 0;
                 var ruleOutputMethods = 0;
 
-                if (TryGetMemberValue(rule, "OutputItem", out var outputItemValue))
+                if (TryGetMemberValue(rule, "OutputItem", out var outputItemValue, out _))
                     InspectOutputItems(monitor, machineId, ruleId, outputItemValue, ref outputItemCount, ref ruleOutputMethods);
-                else if (TryGetMemberValue(rule, "OutputItems", out var outputItemsValue))
+                else if (TryGetMemberValue(rule, "OutputItems", out var outputItemsValue, out _))
                     InspectOutputItems(monitor, machineId, ruleId, outputItemsValue, ref outputItemCount, ref ruleOutputMethods);
                 else
                     monitor.Log($"[BaseTimeDiagnostics] Machine='{machineId}', Rule='{ruleId}': no OutputItem/OutputItems member found.", LogLevel.Trace);
