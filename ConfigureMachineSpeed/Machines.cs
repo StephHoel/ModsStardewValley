@@ -13,9 +13,8 @@ public static class Machines
 
 
     /// <summary>
-    /// Logs the processing durations declared by the game's machine data.
-    /// Reflection is intentional: it keeps this diagnostic tolerant of game-data
-    /// members changing between supported Stardew Valley versions.
+    /// Logs the complete machine data and a summary of declared processing durations.
+    /// This is intentionally verbose diagnostic output; details are written at Trace level.
     /// </summary>
     public static void LogMachineBaseTimes(IMonitor monitor)
     {
@@ -24,16 +23,37 @@ public static class Machines
         var ruleCount = 0;
         var minuteRules = 0;
         var dayRules = 0;
-        var customRules = 0;
+        var customOutputMethods = 0;
         var rulesWithoutExplicitTime = 0;
+        var missingOutputRules = 0;
+        var nullOutputRules = 0;
+        var emptyOutputRules = 0;
 
         foreach (var (machineId, data) in machineData)
         {
             machineCount++;
-            var outputRules = GetMemberValue(data, "OutputRules") as IEnumerable;
-            if (outputRules is null)
+
+            LogSerializedMachineData(monitor, machineId, data);
+
+            if (!TryGetMemberValue(data, "OutputRules", out var rawOutputRules))
             {
-                monitor.Log($"[BaseTimeDiagnostics] Machine '{machineId}' has no readable OutputRules collection.", LogLevel.Trace);
+                missingOutputRules++;
+                monitor.Log($"[BaseTimeDiagnostics] Machine='{machineId}' OutputRules member is missing.", LogLevel.Trace);
+                continue;
+            }
+
+            if (rawOutputRules is null)
+            {
+                nullOutputRules++;
+                monitor.Log($"[BaseTimeDiagnostics] Machine='{machineId}' OutputRules is null.", LogLevel.Trace);
+                continue;
+            }
+
+            if (rawOutputRules is not IEnumerable outputRules)
+            {
+                monitor.Log(
+                    $"[BaseTimeDiagnostics] Machine='{machineId}' OutputRules has unsupported type '{rawOutputRules.GetType().FullName}'.",
+                    LogLevel.Trace);
                 continue;
             }
 
@@ -41,53 +61,185 @@ public static class Machines
             foreach (var rule in outputRules)
             {
                 if (rule is null)
+                {
+                    monitor.Log($"[BaseTimeDiagnostics] Machine='{machineId}' contains a null output rule at index {ruleIndex}.", LogLevel.Trace);
+                    ruleIndex++;
                     continue;
+                }
 
                 ruleCount++;
                 var minutes = GetMemberValue(rule, "MinutesUntilReady");
                 var days = GetMemberValue(rule, "DaysUntilReady");
-                var outputMethod = GetMemberValue(rule, "OutputMethod");
-                var hasMinutes = minutes is not null;
-                var hasDays = days is not null;
-                var hasOutputMethod = outputMethod is not null
-                    && !string.IsNullOrWhiteSpace(outputMethod.ToString());
-
+                var hasMinutes = IsExplicitDuration(minutes);
+                var hasDays = IsExplicitDuration(days);
                 if (hasMinutes) minuteRules++;
                 if (hasDays) dayRules++;
-                if (hasOutputMethod) customRules++;
                 if (!hasMinutes && !hasDays) rulesWithoutExplicitTime++;
 
                 var ruleId = GetMemberValue(rule, "Id")?.ToString() ?? ruleIndex.ToString();
+                var outputItemCount = 0;
+                var ruleOutputMethods = 0;
+
+                if (TryGetMemberValue(rule, "OutputItem", out var outputItemValue))
+                    InspectOutputItems(monitor, machineId, ruleId, outputItemValue, ref outputItemCount, ref ruleOutputMethods);
+                else if (TryGetMemberValue(rule, "OutputItems", out var outputItemsValue))
+                    InspectOutputItems(monitor, machineId, ruleId, outputItemsValue, ref outputItemCount, ref ruleOutputMethods);
+                else
+                    monitor.Log($"[BaseTimeDiagnostics] Machine='{machineId}', Rule='{ruleId}': no OutputItem/OutputItems member found.", LogLevel.Trace);
+
+                customOutputMethods += ruleOutputMethods;
+
                 monitor.Log(
                     $"[BaseTimeDiagnostics] Machine='{machineId}', Rule='{ruleId}', " +
-                    $"MinutesUntilReady='{FormatDiagnosticValue(minutes)}', " +
-                    $"DaysUntilReady='{FormatDiagnosticValue(days)}', " +
-                    $"OutputMethod='{FormatDiagnosticValue(outputMethod)}'.",
+                    $"MinutesUntilReady='{FormatDiagnosticValue(minutes)}' (explicit={hasMinutes}), " +
+                    $"DaysUntilReady='{FormatDiagnosticValue(days)}' (explicit={hasDays}), " +
+                    $"OutputItems={outputItemCount}, OutputMethods={ruleOutputMethods}.",
                     LogLevel.Trace);
 
                 ruleIndex++;
             }
 
             if (ruleIndex == 0)
-                monitor.Log($"[BaseTimeDiagnostics] Machine '{machineId}' has an empty OutputRules collection.", LogLevel.Trace);
+            {
+                emptyOutputRules++;
+                monitor.Log($"[BaseTimeDiagnostics] Machine='{machineId}' has an empty OutputRules collection.", LogLevel.Trace);
+            }
         }
 
         monitor.Log(
-            $"[BaseTimeDiagnostics] Inspected {machineCount} machines and {ruleCount} output rules. " +
-            $"Rules with minute values: {minuteRules}; day values: {dayRules}; " +
-            $"custom OutputMethod: {customRules}; without explicit minute/day values: {rulesWithoutExplicitTime}. " +
-            "Detailed entries are available at Trace level.",
+            $"[BaseTimeDiagnostics] Inspected {machineCount} machines and {ruleCount} non-null output rules. " +
+            $"Rules with explicit minute values: {minuteRules}; explicit day values: {dayRules}; " +
+            $"nested custom OutputMethods: {customOutputMethods}; without explicit minute/day values: {rulesWithoutExplicitTime}. " +
+            $"Machines with missing OutputRules: {missingOutputRules}; null OutputRules: {nullOutputRules}; empty OutputRules: {emptyOutputRules}. " +
+            "A value of -1 is treated as not declared; zero is an explicit duration. Full machine data and detailed entries are available at Trace level.",
             LogLevel.Info);
     }
 
-    private static object? GetMemberValue(object instance, string memberName)
+    private static void LogSerializedMachineData(IMonitor monitor, string machineId, MachineData data)
+    {
+        try
+        {
+            var options = new System.Text.Json.JsonSerializerOptions
+            {
+                WriteIndented = true,
+                IncludeFields = true,
+                MaxDepth = 64,
+                ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles
+            };
+
+            var json = System.Text.Json.JsonSerializer.Serialize(data, data.GetType(), options);
+            monitor.Log($"[BaseTimeDiagnostics] Full Data/Machines entry for '{machineId}':{Environment.NewLine}{json}", LogLevel.Trace);
+        }
+        catch (Exception ex)
+        {
+            monitor.Log(
+                $"[BaseTimeDiagnostics] Failed to serialize machine '{machineId}' ({data.GetType().FullName}): {ex.GetType().Name}: {ex.Message}",
+                LogLevel.Warn);
+        }
+    }
+
+    private static void InspectOutputItems(
+        IMonitor monitor,
+        string machineId,
+        string ruleId,
+        object? rawItems,
+        ref int itemCount,
+        ref int outputMethodCount)
+    {
+        if (rawItems is null)
+        {
+            monitor.Log($"[BaseTimeDiagnostics] Machine='{machineId}', Rule='{ruleId}': output item collection is null.", LogLevel.Trace);
+            return;
+        }
+
+        if (rawItems is not IEnumerable items || rawItems is string)
+        {
+            itemCount++;
+            var method = GetMemberValue(rawItems, "OutputMethod");
+            if (IsDeclaredOutputMethod(method))
+                outputMethodCount++;
+            monitor.Log(
+                $"[BaseTimeDiagnostics] Machine='{machineId}', Rule='{ruleId}', OutputItem[0], " +
+                $"Type='{rawItems.GetType().FullName}', OutputMethod='{FormatDiagnosticValue(method)}'.",
+                LogLevel.Trace);
+            return;
+        }
+
+        var index = 0;
+        foreach (var item in items)
+        {
+            if (item is null)
+            {
+                monitor.Log($"[BaseTimeDiagnostics] Machine='{machineId}', Rule='{ruleId}', OutputItem[{index}] is null.", LogLevel.Trace);
+                index++;
+                continue;
+            }
+
+            itemCount++;
+            var method = GetMemberValue(item, "OutputMethod");
+            if (IsDeclaredOutputMethod(method))
+                outputMethodCount++;
+
+            monitor.Log(
+                $"[BaseTimeDiagnostics] Machine='{machineId}', Rule='{ruleId}', OutputItem[{index}], " +
+                $"Type='{item.GetType().FullName}', OutputMethod='{FormatDiagnosticValue(method)}'.",
+                LogLevel.Trace);
+            index++;
+        }
+    }
+
+    private static bool IsExplicitDuration(object? value)
+    {
+        if (value is null)
+            return false;
+
+        try
+        {
+            return Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture) != -1;
+        }
+        catch
+        {
+            // Preserve unfamiliar non-null values as declared so the log exposes them.
+            return true;
+        }
+    }
+
+    private static bool IsDeclaredOutputMethod(object? value)
+        => value is not null && !string.IsNullOrWhiteSpace(value.ToString());
+
+    private static bool TryGetMemberValue(object instance, string memberName, out object? value)
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         var type = instance.GetType();
 
-        return type.GetProperty(memberName, flags)?.GetValue(instance)
-            ?? type.GetField(memberName, flags)?.GetValue(instance);
+        try
+        {
+            var property = type.GetProperty(memberName, flags);
+            if (property is not null)
+            {
+                value = property.GetValue(instance);
+                return true;
+            }
+
+            var field = type.GetField(memberName, flags);
+            if (field is not null)
+            {
+                value = field.GetValue(instance);
+                return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            value = null;
+            return false;
+        }
+
+        value = null;
+        return false;
     }
+
+    private static object? GetMemberValue(object instance, string memberName)
+        => TryGetMemberValue(instance, memberName, out var value) ? value : null;
 
     private static string FormatDiagnosticValue(object? value)
         => value is null ? "<not declared>" : value.ToString() ?? "<null>";
