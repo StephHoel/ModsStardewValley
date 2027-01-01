@@ -35,10 +35,17 @@ public static class Machines
 
             LogSerializedMachineData(monitor, machineId, data);
 
-            if (!TryGetMemberValue(data, "OutputRules", out var rawOutputRules))
+            if (!TryGetMemberValue(data, "OutputRules", out var rawOutputRules, out var memberError))
             {
-                missingOutputRules++;
-                monitor.Log($"[BaseTimeDiagnostics] Machine='{machineId}' OutputRules member is missing.", LogLevel.Trace);
+                if (memberError is null)
+                {
+                    missingOutputRules++;
+                    monitor.Log($"[BaseTimeDiagnostics] Machine='{machineId}' OutputRules member is missing.", LogLevel.Trace);
+                }
+                else
+                {
+                    monitor.Log($"[BaseTimeDiagnostics] Machine='{machineId}' OutputRules member could not be read: {memberError}", LogLevel.Warn);
+                }
                 continue;
             }
 
@@ -207,7 +214,7 @@ public static class Machines
     private static bool IsDeclaredOutputMethod(object? value)
         => value is not null && !string.IsNullOrWhiteSpace(value.ToString());
 
-    private static bool TryGetMemberValue(object instance, string memberName, out object? value)
+    private static bool TryGetMemberValue(object instance, string memberName, out object? value, out string? error)
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         var type = instance.GetType();
@@ -218,6 +225,7 @@ public static class Machines
             if (property is not null)
             {
                 value = property.GetValue(instance);
+                error = null;
                 return true;
             }
 
@@ -225,21 +233,24 @@ public static class Machines
             if (field is not null)
             {
                 value = field.GetValue(instance);
+                error = null;
                 return true;
             }
         }
         catch (Exception ex)
         {
             value = null;
+            error = $"{ex.GetType().Name}: {ex.Message}";
             return false;
         }
 
         value = null;
+        error = null;
         return false;
     }
 
     private static object? GetMemberValue(object instance, string memberName)
-        => TryGetMemberValue(instance, memberName, out var value) ? value : null;
+        => TryGetMemberValue(instance, memberName, out var value, out _) ? value : null;
 
     private static string FormatDiagnosticValue(object? value)
         => value is null ? "<not declared>" : value.ToString() ?? "<null>";
