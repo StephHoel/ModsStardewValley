@@ -1,0 +1,445 @@
+[11:08:24 INFO  SMAPI] SMAPI 4.5.2 with Stardew Valley 1.6.15 build 24356 on Windows 10 (10.0.19045.0)
+[11:08:24 INFO  SMAPI] Mods go here: C:\Program Files (x86)\Steam\steamapps\common\Stardew Valley\Mods
+[11:08:24 TRACE SMAPI] Log started at 2026-12-16T14:08:24 UTC
+[11:08:24 TRACE SMAPI] Loaded with custom settings: VerboseLogging: [*]
+[11:08:32 TRACE SMAPI] Verbose logging enabled.
+[11:08:32 DEBUG SMAPI] Waiting for game to launch...
+[11:08:38 TRACE game] Instance_Initialize() finished, elapsed = '00:00:04.6576707'
+[11:08:38 TRACE SMAPI] Scanning for malicious files...
+[11:08:38 DEBUG SMAPI] Loading mod metadata...
+[11:08:38 DEBUG SMAPI] Loading mods...
+[11:08:40 TRACE SMAPI]    Add Money (from Mods\AddMoney\AddMoney.dll, ID: StephHoel.AddMoney, assembly version: 1.3.5)...
+[11:08:40 TRACE SMAPI]       Loading assembly 'Utils.dll'...
+[11:08:40 TRACE SMAPI]       Loading assembly 'AddMoney.dll'...
+[11:08:40 TRACE SMAPI]    Automate (from Mods\Automate\Automate.dll, ID: Pathoschild.Automate, assembly version: 2.6.1)...
+[11:08:40 TRACE SMAPI]    AutoWater (from Mods\AutoWater\AutoWater.dll, ID: StephHoel.AutoWater, assembly version: 1.4.8)...
+[11:08:40 TRACE SMAPI]       Loading assembly 'AutoWater.dll'...
+[11:08:40 TRACE SMAPI]    Chests Anywhere (from Mods\ChestsAnywhere\ChestsAnywhere.dll, ID: Pathoschild.ChestsAnywhere, assembly version: 1.30.1)...
+[11:08:41 TRACE SMAPI]    CJB Item Spawner (from Mods\CJBItemSpawner\CJBItemSpawner.dll, ID: CJBok.ItemSpawner, assembly version: 2.5.6)...
+[11:08:41 TRACE SMAPI]    Configure Machine Speed (from Mods\ConfigureMachineSpeed\ConfigureMachineSpeed.dll, ID: StephHoel.ConfigureMachineSpeed, assembly version: 2.1.10)...
+[11:08:41 TRACE SMAPI]       Detected game patcher in assembly ConfigureMachineSpeed.dll.
+[11:08:41 TRACE SMAPI]       Loading assembly 'ConfigureMachineSpeed.dll'...
+[11:08:41 TRACE SMAPI]    Console Commands (from Mods\ConsoleCommands\ConsoleCommands.dll, ID: SMAPI.ConsoleCommands, assembly version: 4.5.2)...
+[11:08:41 TRACE SMAPI]    Generic Mod Config Menu (from Mods\GenericModConfigMenu\GenericModConfigMenu.dll, ID: spacechase0.GenericModConfigMenu, assembly version: 1.16.0)...
+[11:08:41 TRACE SMAPI]       Detected direct console access (System.Console type) in assembly GenericModConfigMenu.dll.
+[11:08:42 TRACE SMAPI]    Save Backup (from Mods\SaveBackup\SaveBackup.dll, ID: SMAPI.SaveBackup, assembly version: 4.5.2)...
+[11:08:42 TRACE SMAPI]    Skip Intro (from Mods\SkipIntro\SkipIntro.dll, ID: Pathoschild.SkipIntro, assembly version: 1.9.25)...
+[11:08:42 TRACE SMAPI]    TimeSpeed (from Mods\TimeSpeed\TimeSpeed.dll, ID: cantorsdust.TimeSpeed, assembly version: 2.8.1)...
+[11:08:42 TRACE SMAPI]    Tractor Mod (from Mods\TractorMod\TractorMod.dll, ID: Pathoschild.TractorMod, assembly version: 4.24.4)...
+[11:08:42 TRACE SMAPI]    UI Info Suite 2 (from Mods\UIInfoSuite2\UIInfoSuite2.dll, ID: Annosz.UiInfoSuite2, assembly version: 2.3.7)...
+[11:08:42 INFO  SMAPI] Loaded 13 mods:
+[11:08:42 INFO  SMAPI]    Add Money 1.3.5 by Steph Hoel | Press the configured key to add 100,000 whole gold by default. Fractional amounts are not supported.
+[11:08:42 INFO  SMAPI]    Automate 2.6.1 by Pathoschild | Lets you automate crafting machines, fruit trees, and more by connecting them to chests.
+[11:08:42 INFO  SMAPI]    AutoWater 1.4.8 by Steph Hoel | Automatically water your plants at the start of each day.
+[11:08:42 INFO  SMAPI]    Chests Anywhere 1.30.1 by Pathoschild | Access your chests from anywhere and organize them your way.
+[11:08:42 INFO  SMAPI]    CJB Item Spawner 2.5.6 by CJBok and Pathoschild | Simple in-game item spawner!
+[11:08:42 INFO  SMAPI]    Configure Machine Speed 2.1.10 by Steph Hoel | Configure the speed of your machines.
+[11:08:42 INFO  SMAPI]    Console Commands 4.5.2 by SMAPI | Adds SMAPI console commands that let you manipulate the game.
+[11:08:42 INFO  SMAPI]    Generic Mod Config Menu 1.16.0 by kittycatcasey | Adds an in-game UI to edit other mods' config options (for mods which support it).
+[11:08:42 INFO  SMAPI]    Save Backup 4.5.2 by SMAPI | Automatically backs up all your saves once per day into its folder.
+[11:08:42 INFO  SMAPI]    Skip Intro 1.9.25 by Pathoschild | Skips the game's loading intro.
+[11:08:42 INFO  SMAPI]    TimeSpeed 2.8.1 by cantorsdust and Pathoschild | Lets you control the flow of time in the game: speed it up, slow it down, or freeze it altogether.
+[11:08:42 INFO  SMAPI]    Tractor Mod 4.24.4 by Pathoschild | Lets you buy a tractor to more efficiently work with crops, clear twigs and rocks, etc.
+[11:08:42 INFO  SMAPI]    UI Info Suite 2 2.3.7 by Annosz | Adds a useful information to the user interface. Based on Cdaragorn's excellent UI Info Suite.
+
+[11:08:42 INFO  SMAPI]    Patched game code
+[11:08:42 INFO  SMAPI]    --------------------------------------------------
+[11:08:42 INFO  SMAPI]       These mods directly change the game code. They're more likely to cause errors or bugs in-game; if
+[11:08:42 INFO  SMAPI]       your game has issues, try removing these first. Otherwise you can ignore this warning.
+
+[11:08:42 INFO  SMAPI]       - Configure Machine Speed
+
+[11:08:42 TRACE SMAPI]    Direct console access
+[11:08:42 TRACE SMAPI]    --------------------------------------------------
+[11:08:42 TRACE SMAPI]       These mods access the SMAPI console window directly. This is more fragile, and their output may not
+[11:08:42 TRACE SMAPI]       be logged by SMAPI.
+
+[11:08:42 TRACE SMAPI]       - Generic Mod Config Menu
+
+[11:08:45 DEBUG SMAPI] Launching mods...
+[11:08:45 TRACE Automate] Initialized with automation every 1 ticks.
+[11:08:45 TRACE SMAPI]    Found mod-provided API (Pathoschild.Stardew.Automate.Framework.AutomateAPI).
+[11:08:45 TRACE SMAPI]    Found mod-provided API (Pathoschild.Stardew.ChestsAnywhere.Framework.ChestsAnywhereApi).
+[11:08:45 TRACE CJB Item Spawner] Started with menu key I.
+[11:08:45 TRACE Configure Machine Speed] Harmony patches applied successfully for StephHoel.ConfigureMachineSpeed.
+[11:08:45 TRACE game] Registered trigger action handler 'spacechase0.GenericModConfigMenu_OpenModConfig'.
+[11:08:46 TRACE Tractor Mod] Requested cache invalidation for 'Data/Buildings'.
+[11:08:46 TRACE SMAPI] Invalidated 0 cache entries.
+[11:08:46 DEBUG SMAPI] Mods loaded and ready!
+[11:08:46 TRACE SMAPI] Checking for known software conflicts...
+[11:08:46 TRACE SMAPI]    None found!
+[11:08:46 TRACE SMAPI] Checking for updates...
+[11:08:47 TRACE SMAPI] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[11:08:47 TRACE SMAPI] Automate edited Data/BigCraftables.
+[11:08:47 TRACE SMAPI] Tractor Mod edited Data/Buildings.
+[11:08:48 TRACE SMAPI]    SMAPI okay.
+[11:08:48 TRACE SMAPI]    Checking for updates to 11 mods...
+[11:08:48 TRACE SMAPI]    All mods up to date.
+[11:08:48 TRACE game] setGameMode( 'titleScreenGameMode (0)' )
+[11:08:49 TRACE SMAPI]    Mod blacklist OK.
+[11:08:49 TRACE SMAPI] Running on GPU: AMD Radeon(TM) Vega 8 Graphics
+[11:08:49 TRACE game] Instance_LoadContent() finished, elapsed = '00:00:11.1017609'
+[11:08:49 ERROR game] Oops! Steam achievements won't work because Steam isn't loaded. See 'Configure your game client' in the install guide for more info: https://smapi.io/install.
+[11:08:49 INFO  SMAPI] Type 'help' for help, or 'help <cmd>' for a command's usage
+[11:08:49 TRACE Add Money] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[11:08:49 TRACE AutoWater] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[11:08:49 TRACE Chests Anywhere] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[11:08:49 TRACE CJB Item Spawner] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[11:08:49 TRACE Configure Machine Speed] [ConfigUtils] Starting config normalization.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)90', Rule='Default', MinutesUntilReady='240', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)163', Rule='Cheese', MinutesUntilReady='-1', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)163', Rule='GoatCheese', MinutesUntilReady='-1', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)163', Rule='Wine', MinutesUntilReady='-1', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)163', Rule='Mead', MinutesUntilReady='-1', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)163', Rule='PaleAle', MinutesUntilReady='-1', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)163', Rule='Beer', MinutesUntilReady='-1', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)114', Rule='Default', MinutesUntilReady='30', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)17', Rule='Default', MinutesUntilReady='240', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)13', Rule='Default_CopperOre', MinutesUntilReady='30', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)13', Rule='Default_IronOre', MinutesUntilReady='120', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)13', Rule='Default_GoldOre', MinutesUntilReady='300', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)13', Rule='Default_IridiumOre', MinutesUntilReady='480', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)13', Rule='Default_Quartz', MinutesUntilReady='90', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)13', Rule='Default_FireQuartz', MinutesUntilReady='90', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)13', Rule='Default_Bouquet', MinutesUntilReady='10', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)13', Rule='Default_RadioactiveOre', MinutesUntilReady='560', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)265', Rule='Default', MinutesUntilReady='60', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)12', Rule='Default_Wheat', MinutesUntilReady='1750', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)12', Rule='Default_Hops', MinutesUntilReady='2250', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)12', Rule='Default_TeaLeaves', MinutesUntilReady='180', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)12', Rule='Default_CoffeeBeans', MinutesUntilReady='120', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)12', Rule='Default_Honey', MinutesUntilReady='600', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)12', Rule='Default_Rice', MinutesUntilReady='600', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)12', Rule='Default_Juice', MinutesUntilReady='6000', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)12', Rule='Default_Wine', MinutesUntilReady='10000', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)15', Rule='Default_SturgeonRoe', MinutesUntilReady='6000', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)15', Rule='Default_Roe', MinutesUntilReady='4000', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)15', Rule='Default_Pickled', MinutesUntilReady='4000', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)15', Rule='Default_Jelly', MinutesUntilReady='4000', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)16', Rule='Default_GoatMilk', MinutesUntilReady='200', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)16', Rule='Default_LargeGoatMilk', MinutesUntilReady='200', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)16', Rule='Default_Milk', MinutesUntilReady='200', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)16', Rule='Default_LargeMilk', MinutesUntilReady='200', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)20', Rule='Default_Trash', MinutesUntilReady='60', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)20', Rule='Default_Driftwood', MinutesUntilReady='60', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)20', Rule='Default_BrokenGlasses', MinutesUntilReady='60', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)20', Rule='Default_BrokenCd', MinutesUntilReady='60', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)20', Rule='Default_SoggyNewspaper', MinutesUntilReady='60', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)24', Rule='Default_OstrichEgg', MinutesUntilReady='180', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)24', Rule='Default_DuckEgg', MinutesUntilReady='180', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)24', Rule='Default_VoidEgg', MinutesUntilReady='180', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)24', Rule='Default_DinosaurEgg', MinutesUntilReady='180', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)24', Rule='Default_GoldenEgg', MinutesUntilReady='180', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)24', Rule='Default_LargeEgg', MinutesUntilReady='180', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)24', Rule='Default_Egg', MinutesUntilReady='180', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)19', Rule='Default_Corn', MinutesUntilReady='1000', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)19', Rule='Default_Sunflower', MinutesUntilReady='60', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)19', Rule='Default_SunflowerSeeds', MinutesUntilReady='3200', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)19', Rule='Default_Truffle', MinutesUntilReady='360', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)101', Rule='Default', MinutesUntilReady='9000', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)254', Rule='Default', MinutesUntilReady='15000', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)156', Rule='Default', MinutesUntilReady='4000', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)158', Rule='Default', MinutesUntilReady='1200', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)21', Rule='Default', MinutesUntilReady='5000', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)25', Rule='Default', MinutesUntilReady='20', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)182', Rule='Default', MinutesUntilReady='60', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)211', Rule='Default_Hardwood_Rare', MinutesUntilReady='180', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)211', Rule='Default_Hardwood_Common', MinutesUntilReady='180', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)211', Rule='Default_Driftwood', MinutesUntilReady='180', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)10', Rule='Default', MinutesUntilReady='-1', DaysUntilReady='4', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)154', Rule='Default', MinutesUntilReady='-1', DaysUntilReady='1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)117', Rule='Default', MinutesUntilReady='0', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)246', Rule='Default', MinutesUntilReady='0', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)231', Rule='Default', MinutesUntilReady='-1', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine '(BC)9' has no readable OutputRules collection.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine '(BC)105' has no readable OutputRules collection.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine '(BC)264' has no readable OutputRules collection.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)280', Rule='Default', MinutesUntilReady='0', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)127', Rule='Default', MinutesUntilReady='0', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)160', Rule='Default', MinutesUntilReady='0', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)128', Rule='Default', MinutesUntilReady='-1', DaysUntilReady='1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)MushroomLog', Rule='Default', MinutesUntilReady='-1', DaysUntilReady='3', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)BaitMaker', Rule='Default', MinutesUntilReady='10', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)Dehydrator', Rule='Raisins', MinutesUntilReady='-1', DaysUntilReady='1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)Dehydrator', Rule='DriedFruit', MinutesUntilReady='-1', DaysUntilReady='1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)Dehydrator', Rule='DriedMushrooms', MinutesUntilReady='-1', DaysUntilReady='1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)HeavyFurnace', Rule='Default_CopperOre', MinutesUntilReady='30', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)HeavyFurnace', Rule='Default_IronOre', MinutesUntilReady='120', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)HeavyFurnace', Rule='Default_GoldOre', MinutesUntilReady='300', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)HeavyFurnace', Rule='Default_IridiumOre', MinutesUntilReady='480', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)HeavyFurnace', Rule='Default_Quartz', MinutesUntilReady='90', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)HeavyFurnace', Rule='Default_FireQuartz', MinutesUntilReady='90', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)HeavyFurnace', Rule='Default_Bouquet', MinutesUntilReady='10', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)HeavyFurnace', Rule='Default_RadioactiveOre', MinutesUntilReady='560', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)Anvil', Rule='Default', MinutesUntilReady='0', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)FishSmoker', Rule='SmokedFish', MinutesUntilReady='50', DaysUntilReady='-1', OutputMethod='<not declared>'.
+[11:08:49 TRACE Configure Machine Speed] [BaseTimeDiagnostics] Machine='(BC)DeluxeWormBin', Rule='Default', MinutesUntilReady='-1', DaysUntilReady='1', OutputMethod='<not declared>'.
+[11:08:49 INFO  Configure Machine Speed] [BaseTimeDiagnostics] Inspected 39 machines and 85 output rules. Rules with minute values: 85; day values: 85; custom OutputMethod: 0; without explicit minute/day values: 0. Detailed entries are available at Trace level.
+[11:08:49 TRACE Configure Machine Speed] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[11:08:50 TRACE Skip Intro] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[11:08:50 TRACE TimeSpeed] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[11:08:50 TRACE Tractor Mod] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[11:08:50 TRACE UI Info Suite 2] Registered Sound: Annosz.UiInfoSuite2.sounds.LevelUp
+[11:08:50 TRACE UI Info Suite 2] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[11:08:50 INFO  UI Info Suite 2] Loaded API for mod spacechase0.GenericModConfigMenu
+[11:08:50 TRACE game] LocalizedContentManager.CurrentLanguageCode CHANGING from 'en' to 'pt'
+[11:08:50 TRACE Tractor Mod] Requested cache invalidation for 'Data/Buildings'.
+[11:08:50 TRACE game] Successfully loaded ContentHashes.json containing 3560 file(s);
+[11:08:50 TRACE game] EnsureManifestInitialized() finished, elapsed = '00:00:00.0194232'
+[11:08:50 TRACE SMAPI] Tractor Mod edited Data/Buildings.
+[11:08:50 TRACE SMAPI] Invalidated 1 asset names (Data/Buildings).
+Propagated 1 core assets (Data/Buildings).
+[11:08:50 TRACE Save Backup] Backed up to C:\Program Files (x86)\Steam\steamapps\common\Stardew Valley\save-backups\2026-12-16 - SMAPI 4.5.2 with Stardew Valley 1.6.15.zip.
+[11:08:50 TRACE game] LocalizedContentManager.CurrentLanguageCode CHANGED from 'en' to 'pt'
+[11:08:50 TRACE SMAPI] Context: locale set to pt (pt-BR).
+[11:08:50 TRACE Save Backup] Deleting 2026-04-18 - SMAPI 4.5.1 with Stardew Valley 1.6.15.zip...
+[11:08:50 TRACE SMAPI] Synchronizing 'Find Save Games' task...
+[11:08:53 TRACE SMAPI]    task complete.
+[11:08:53 TRACE SMAPI] Generic Mod Config Menu loaded asset 'Mods/GenericModConfigMenu/ConfigButton'.
+[11:08:53 TRACE Automate] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[11:08:53 TRACE game] Window_ClientSizeChanged(); Window.ClientBounds={X:43 Y:24 Width:1280 Height:720}
+[11:09:12 TRACE SMAPI] Events: button MouseLeft pressed.
+[11:09:12 TRACE SMAPI] Events: button MouseLeft released.
+[11:09:14 TRACE game] gameMode was 'titleScreenGameMode (0)', set to 'loadingMode (6)'.
+[11:09:14 TRACE SMAPI] Game loader synchronizing...
+[11:09:14 TRACE game] getLoadEnumerator('Leoh_416534761')
+[11:09:14 TRACE SMAPI] Synchronizing 'Load_ReadSave' task...
+[11:09:18 TRACE SMAPI]    task complete.
+[11:09:18 TRACE SMAPI] Context: load stage changed to SaveParsed
+[11:09:18 TRACE SMAPI] Synchronizing 'Load_LoadForNewGame' task...
+[11:09:19 TRACE SMAPI] Context: load stage changed to SaveAddedLocations
+[11:09:19 TRACE SMAPI]    task complete.
+[11:09:19 TRACE SMAPI] Synchronizing 'Load_Farmer' task...
+[11:09:19 TRACE SMAPI]    task complete.
+[11:09:19 TRACE SMAPI] Context: load stage changed to SaveLoadedBasicInfo
+[11:09:19 TRACE SMAPI] Synchronizing 'Load_Locations' task...
+[11:09:20 TRACE SMAPI]    task complete.
+[11:09:20 TRACE SMAPI] Context: load stage changed to SaveLoadedLocations
+[11:09:20 TRACE game] gameMode was 'loadingMode (6)', set to 'playingGameMode (3)'.
+[11:09:20 TRACE game] getLoadEnumerator() exited, elapsed = '00:00:05.9523728'
+[11:09:20 TRACE SMAPI] Context: load stage changed to Preloaded
+[11:09:20 TRACE game] setGameMode( 'playingGameMode (3)' )
+[11:09:20 TRACE SMAPI] Game loader done.
+[11:09:20 TRACE SMAPI] Context: menu changed from StardewValley.Menus.TitleMenu to none.
+[11:09:20 TRACE SMAPI] Context: load stage changed to Loaded
+[11:09:21 TRACE game] Window_ClientSizeChanged(); Window.ClientBounds={X:43 Y:31 Width:1280 Height:720}
+[11:09:21 TRACE SMAPI] Context: loaded save 'Leoh_416534761', starting spring 16 Y1, locale set to pt-BR. Single-player.
+[11:09:21 TRACE SMAPI] Context: load stage changed to Ready
+[11:09:21 INFO  UI Info Suite 2] Setting up icon sheet
+[11:09:21 TRACE SMAPI] Tractor Mod loaded asset 'Mods/Pathoschild.TractorMod/Garage.pt-BR'.
+[11:09:21 TRACE SMAPI] Tractor Mod loaded asset 'Mods/Pathoschild.TractorMod/BuffIcon.pt-BR'.
+[11:09:21 TRACE Tractor Mod] Requested cache invalidation for 'Mods/Pathoschild.TractorMod/Garage'.
+[11:09:21 TRACE SMAPI] Invalidated 0 cache entries.
+[11:09:21 TRACE Tractor Mod] Requested cache invalidation for 'Mods/Pathoschild.TractorMod/Tractor'.
+[11:09:21 TRACE SMAPI] Invalidated 0 cache entries.
+[11:09:21 TRACE Automate] Reloading machines in 87 locations: Farm, FarmHouse, FarmCave, Town, JoshHouse, HaleyHouse, SamHouse, Blacksmith, ManorHouse, SeedShop, Saloon, Trailer, Hospital, HarveyRoom, Beach, BeachNightMarket, ElliottHouse, Mountain, ScienceHouse, SebastianRoom, Tent, Forest, WizardHouse, AnimalShop, LeahHouse, BusStop, Mine, Sewer, BugLand, Desert, Club, SandyHouse, ArchaeologyHouse, WizardHouseBasement, AdventureGuild, Woods, Railroad, WitchSwamp, WitchHut, WitchWarpCave, Summit, FishShop, BathHouse_Entry, BathHouse_MensLocker, BathHouse_WomensLocker, BathHouse_Pool, CommunityCenter, JojaMart, Greenhouse, SkullCave, Backwoods, Tunnel, Trailer_Big, Cellar, MermaidHouse, Submarine, AbandonedJojaMart, MovieTheater, Sunroom, BoatTunnel, IslandSouth, IslandSouthEast, IslandSouthEastCave, IslandEast, IslandWest, IslandNorth, IslandHut, IslandWestCave1, IslandNorthCave1, IslandFieldOffice, IslandFarmHouse, CaptainRoom, IslandShrine, IslandFarmCave, Caldera, LeoTreeHouse, QiNutRoom, MasteryCave, DesertFestival, LewisBasement, Cellar2, Cellar3, Cellar4, Cellar5, Cellar6, Cellar7, Cellar8...
+[11:09:21 TRACE TimeSpeed] Time is 600; 0.16 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:22 TRACE TimeSpeed] Time is 600; 0.16 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:23 TRACE TimeSpeed] Time is 600; 0.16 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:24 TRACE TimeSpeed] Time is 600; 0.16 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:25 TRACE TimeSpeed] Time is 600; 0.16 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:26 TRACE TimeSpeed] Time is 600; 0.16 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:27 TRACE TimeSpeed] Time is 600; 0.16 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:28 TRACE TimeSpeed] Time is 600; 0.16 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:29 TRACE TimeSpeed] Time is 600; 0.16 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:30 TRACE TimeSpeed] Time is 600; 0.16 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:31 TRACE TimeSpeed] Time is 600; 7.67 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:32 TRACE TimeSpeed] Time is 600; 17.27 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:33 TRACE SMAPI] Events: button A pressed.
+[11:09:33 TRACE SMAPI] Events: button A released.
+[11:09:33 TRACE TimeSpeed] Time is 600; 26.87 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:34 TRACE SMAPI] Events: button A pressed.
+[11:09:34 TRACE SMAPI] Events: button W pressed.
+[11:09:34 TRACE SMAPI] Events: button A released.
+[11:09:34 TRACE SMAPI] Events: button W released.
+[11:09:34 TRACE TimeSpeed] Time is 600; 36.47 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:35 TRACE SMAPI] Events: button MouseRight pressed.
+[11:09:35 TRACE SMAPI] Events: player inventory changed.
+[11:09:35 TRACE SMAPI] Events: button MouseRight released.
+[11:09:35 TRACE SMAPI] Events: button MouseRight pressed.
+[11:09:35 TRACE SMAPI] Events: player inventory changed.
+[11:09:35 TRACE TimeSpeed] Time is 600; 46.07 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:35 TRACE SMAPI] Events: button MouseRight released.
+[11:09:36 TRACE SMAPI] Events: button D pressed.
+[11:09:36 TRACE SMAPI] Events: button S pressed.
+[11:09:36 TRACE SMAPI] Events: button D released.
+[11:09:36 TRACE TimeSpeed] Time is 600; 55.67 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:37 TRACE SMAPI] Events: button S released.
+[11:09:37 TRACE TimeSpeed] Time is 600; 65.27 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:38 TRACE TimeSpeed] Time is 600; 74.87 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:39 TRACE TimeSpeed] Time is 600; 84.47 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:40 TRACE TimeSpeed] Time is 600; 94.07 % towards 610 (tick interval: 7000, 1s/min)
+[11:09:41 TRACE SMAPI] Context: time changed to 610.
+[11:09:41 TRACE TimeSpeed] Time is 610; 3.69 % towards 620 (tick interval: 7000, 1s/min)
+[11:09:42 TRACE TimeSpeed] Time is 610; 13.29 % towards 620 (tick interval: 7000, 1s/min)
+[11:09:43 TRACE SMAPI] Events: button S pressed.
+[11:09:43 TRACE SMAPI] Events: button A pressed.
+[11:09:43 TRACE SMAPI] Events: button S released.
+[11:09:43 TRACE TimeSpeed] Time is 610; 22.89 % towards 620 (tick interval: 7000, 1s/min)
+[11:09:44 TRACE SMAPI] Events: button W pressed.
+[11:09:44 TRACE TimeSpeed] Time is 610; 32.49 % towards 620 (tick interval: 7000, 1s/min)
+[11:09:44 TRACE SMAPI] Events: button W released.
+[11:09:45 TRACE TimeSpeed] Time is 610; 42.09 % towards 620 (tick interval: 7000, 1s/min)
+[11:09:46 TRACE SMAPI] Events: button S pressed.
+[11:09:46 TRACE SMAPI] Events: button A released.
+[11:09:46 TRACE SMAPI] Events: button D pressed.
+[11:09:46 TRACE SMAPI] Events: button MouseRight pressed.
+[11:09:46 TRACE SMAPI] Events: player inventory changed.
+[11:09:46 TRACE SMAPI] Events: button MouseRight released.
+[11:09:46 TRACE SMAPI] Events: button S released.
+[11:09:46 TRACE TimeSpeed] Time is 610; 51.69 % towards 620 (tick interval: 7000, 1s/min)
+[11:09:46 TRACE SMAPI] Events: button D released.
+[11:09:47 TRACE SMAPI] Events: button A pressed.
+[11:09:47 TRACE SMAPI] Events: button MouseRight pressed.
+[11:09:47 TRACE SMAPI] Events: player inventory changed.
+[11:09:47 TRACE SMAPI] Events: button MouseRight released.
+[11:09:47 TRACE SMAPI] Events: button A released.
+[11:09:47 TRACE SMAPI] Events: button A pressed.
+[11:09:47 TRACE TimeSpeed] Time is 610; 61.29 % towards 620 (tick interval: 7000, 1s/min)
+[11:09:47 TRACE SMAPI] Events: button A released.
+[11:09:48 TRACE SMAPI] Events: button A pressed.
+[11:09:48 TRACE TimeSpeed] Time is 610; 70.89 % towards 620 (tick interval: 7000, 1s/min)
+[11:09:49 TRACE SMAPI] Events: button S pressed.
+[11:09:49 TRACE TimeSpeed] Time is 610; 80.49 % towards 620 (tick interval: 7000, 1s/min)
+[11:09:50 TRACE SMAPI] Events: button A released.
+[11:09:50 TRACE TimeSpeed] Time is 610; 90.09 % towards 620 (tick interval: 7000, 1s/min)
+[11:09:51 TRACE game] Warping to Cellar
+[11:09:51 TRACE SMAPI] Events: button S released.
+[11:09:51 TRACE SMAPI] Context: set location to StardewValley.Locations.Cellar.
+[11:09:51 TRACE TimeSpeed] Time is 610; 91.53 % towards 620 (tick interval: 7000, 1s/min)
+[11:09:52 TRACE SMAPI] Events: button S pressed.
+[11:09:52 TRACE TimeSpeed] Time is 610; 96.64 % towards 620 (tick interval: 7000, 1s/min)
+[11:09:53 TRACE SMAPI] Context: time changed to 620.
+[11:09:53 TRACE TimeSpeed] Time is 620; 6.24 % towards 630 (tick interval: 7000, 1s/min)
+[11:09:54 TRACE SMAPI] Events: button D pressed.
+[11:09:54 TRACE SMAPI] Events: button D released.
+[11:09:54 TRACE SMAPI] Events: button S released.
+[11:09:54 TRACE TimeSpeed] Time is 620; 15.84 % towards 630 (tick interval: 7000, 1s/min)
+[11:09:55 TRACE TimeSpeed] Time is 620; 25.44 % towards 630 (tick interval: 7000, 1s/min)
+[11:09:56 TRACE TimeSpeed] Time is 620; 35.04 % towards 630 (tick interval: 7000, 1s/min)
+[11:09:57 INFO  TimeSpeed] Tick length set to 9 seconds.
+[11:09:57 TRACE SMAPI] Events: button OemComma pressed.
+[11:09:57 TRACE SMAPI] Events: button OemComma released.
+[11:09:57 INFO  TimeSpeed] Tick length set to 8 seconds.
+[11:09:57 TRACE SMAPI] Events: button OemComma pressed.
+[11:09:57 TRACE SMAPI] Events: button OemComma released.
+[11:09:57 TRACE TimeSpeed] Time is 620; 45.67 % towards 630 (tick interval: 7000, 0.8s/min)
+[11:09:57 INFO  TimeSpeed] Tick length set to 7 seconds.
+[11:09:57 TRACE SMAPI] Events: button OemComma pressed.
+[11:09:58 TRACE SMAPI] Events: button OemComma released.
+[11:09:58 INFO  TimeSpeed] Tick length set to 6 seconds.
+[11:09:58 TRACE SMAPI] Events: button OemComma pressed.
+[11:09:58 TRACE SMAPI] Events: button OemComma released.
+[11:09:58 INFO  TimeSpeed] Tick length set to 5 seconds.
+[11:09:58 TRACE SMAPI] Events: button OemComma pressed.
+[11:09:58 TRACE SMAPI] Events: button OemComma released.
+[11:09:58 INFO  TimeSpeed] Tick length set to 4 seconds.
+[11:09:58 TRACE SMAPI] Events: button OemComma pressed.
+[11:09:58 TRACE SMAPI] Events: button OemComma released.
+[11:09:58 INFO  TimeSpeed] Tick length set to 3 seconds.
+[11:09:58 TRACE SMAPI] Events: button OemComma pressed.
+[11:09:58 TRACE SMAPI] Events: button OemComma released.
+[11:09:58 INFO  TimeSpeed] Tick length set to 2 seconds.
+[11:09:58 TRACE SMAPI] Events: button OemComma pressed.
+[11:09:58 TRACE SMAPI] Events: button OemComma released.
+[11:09:58 TRACE TimeSpeed] Time is 620; 70.11 % towards 630 (tick interval: 7000, 0.2s/min)
+[11:09:58 INFO  TimeSpeed] Tick length set to 1 seconds.
+[11:09:58 TRACE SMAPI] Events: button OemComma pressed.
+[11:09:59 TRACE SMAPI] Events: button OemComma released.
+[11:09:59 INFO  TimeSpeed] Tick length set to 1 seconds.
+[11:09:59 TRACE SMAPI] Events: button OemComma pressed.
+[11:09:59 TRACE SMAPI] Events: button OemComma released.
+[11:09:59 TRACE SMAPI] Context: time changed to 630.
+[11:09:59 INFO  TimeSpeed] Tick length set to 1 seconds.
+[11:09:59 TRACE SMAPI] Events: button OemComma pressed.
+[11:09:59 TRACE SMAPI] Events: button OemComma released.
+[11:09:59 INFO  TimeSpeed] Tick length set to 1 seconds.
+[11:09:59 TRACE SMAPI] Events: button OemComma pressed.
+[11:09:59 TRACE SMAPI] Events: button OemComma released.
+[11:09:59 TRACE TimeSpeed] Time is 630; 62.40 % towards 640 (tick interval: 7000, 0.1s/min)
+[11:10:00 TRACE SMAPI] Context: time changed to 640.
+[11:10:00 TRACE TimeSpeed] Time is 640; 56.00 % towards 650 (tick interval: 7000, 0.1s/min)
+[11:10:01 TRACE SMAPI] Context: time changed to 650.
+[11:10:01 TRACE TimeSpeed] Time is 650; 49.60 % towards 700 (tick interval: 7000, 0.1s/min)
+[11:10:02 TRACE SMAPI] Context: time changed to 700.
+[11:10:02 TRACE TimeSpeed] Time is 700; 43.20 % towards 710 (tick interval: 7000, 0.1s/min)
+[11:10:03 TRACE SMAPI] Context: time changed to 710.
+[11:10:03 TRACE TimeSpeed] Time is 710; 36.80 % towards 720 (tick interval: 7000, 0.1s/min)
+[11:10:04 TRACE SMAPI] Context: time changed to 720.
+[11:10:04 TRACE TimeSpeed] Time is 720; 30.40 % towards 730 (tick interval: 7000, 0.1s/min)
+[11:10:05 TRACE SMAPI] Context: time changed to 730.
+[11:10:05 TRACE TimeSpeed] Time is 730; 24.00 % towards 740 (tick interval: 7000, 0.1s/min)
+[11:10:06 TRACE SMAPI] Context: time changed to 740.
+[11:10:06 TRACE TimeSpeed] Time is 740; 17.60 % towards 750 (tick interval: 7000, 0.1s/min)
+[11:10:07 TRACE SMAPI] Context: time changed to 750.
+[11:10:07 TRACE TimeSpeed] Time is 750; 11.20 % towards 800 (tick interval: 7000, 0.1s/min)
+[11:10:08 TRACE SMAPI] Context: time changed to 800.
+[11:10:08 TRACE TimeSpeed] Time is 800; 4.80 % towards 810 (tick interval: 7000, 0.1s/min)
+[11:10:09 TRACE TimeSpeed] Time is 800; 100.80 % towards 810 (tick interval: 7000, 0.1s/min)
+[11:10:09 TRACE SMAPI] Context: time changed to 810.
+[11:10:10 TRACE TimeSpeed] Time is 810; 94.40 % towards 820 (tick interval: 7000, 0.1s/min)
+[11:10:10 TRACE SMAPI] Context: time changed to 820.
+[11:10:11 TRACE TimeSpeed] Time is 820; 88.00 % towards 830 (tick interval: 7000, 0.1s/min)
+[11:10:12 TRACE SMAPI] Context: time changed to 830.
+[11:10:12 TRACE TimeSpeed] Time is 830; 81.60 % towards 840 (tick interval: 7000, 0.1s/min)
+[11:10:13 TRACE SMAPI] Context: time changed to 840.
+[11:10:13 TRACE TimeSpeed] Time is 840; 75.20 % towards 850 (tick interval: 7000, 0.1s/min)
+[11:10:14 TRACE SMAPI] Context: time changed to 850.
+[11:10:14 TRACE TimeSpeed] Time is 850; 68.80 % towards 900 (tick interval: 7000, 0.1s/min)
+[11:10:15 TRACE SMAPI] Context: time changed to 900.
+[11:10:15 TRACE TimeSpeed] Time is 900; 62.40 % towards 910 (tick interval: 7000, 0.1s/min)
+[11:10:16 TRACE SMAPI] Context: time changed to 910.
+[11:10:16 TRACE TimeSpeed] Time is 910; 56.00 % towards 920 (tick interval: 7000, 0.1s/min)
+[11:10:17 TRACE SMAPI] Context: time changed to 920.
+[11:10:17 TRACE TimeSpeed] Time is 920; 49.60 % towards 930 (tick interval: 7000, 0.1s/min)
+[11:10:18 TRACE SMAPI] Context: time changed to 930.
+[11:10:18 TRACE TimeSpeed] Time is 930; 43.20 % towards 940 (tick interval: 7000, 0.1s/min)
+[11:10:19 TRACE SMAPI] Context: time changed to 940.
+[11:10:19 TRACE TimeSpeed] Time is 940; 36.80 % towards 950 (tick interval: 7000, 0.1s/min)
+[11:10:20 TRACE SMAPI] Context: time changed to 950.
+[11:10:20 TRACE TimeSpeed] Time is 950; 30.40 % towards 1000 (tick interval: 7000, 0.1s/min)
+[11:10:21 TRACE SMAPI] Context: time changed to 1000.
+[11:10:21 TRACE TimeSpeed] Time is 1000; 24.00 % towards 1010 (tick interval: 7000, 0.1s/min)
+[11:10:22 TRACE SMAPI] Context: time changed to 1010.
+[11:10:22 TRACE TimeSpeed] Time is 1010; 17.60 % towards 1020 (tick interval: 7000, 0.1s/min)
+[11:10:23 TRACE SMAPI] Context: time changed to 1020.
+[11:10:23 TRACE TimeSpeed] Time is 1020; 11.20 % towards 1030 (tick interval: 7000, 0.1s/min)
+[11:10:24 TRACE SMAPI] Context: time changed to 1030.
+[11:10:24 TRACE TimeSpeed] Time is 1030; 4.80 % towards 1040 (tick interval: 7000, 0.1s/min)
+[11:10:25 TRACE TimeSpeed] Time is 1030; 100.80 % towards 1040 (tick interval: 7000, 0.1s/min)
+[11:10:25 TRACE SMAPI] Context: time changed to 1040.
+[11:10:26 TRACE TimeSpeed] Time is 1040; 94.40 % towards 1050 (tick interval: 7000, 0.1s/min)
+[11:10:26 TRACE SMAPI] Context: time changed to 1050.
+[11:10:27 TRACE TimeSpeed] Time is 1050; 88.00 % towards 1100 (tick interval: 7000, 0.1s/min)
+[11:10:28 TRACE SMAPI] Context: time changed to 1100.
+[11:10:28 TRACE TimeSpeed] Time is 1100; 81.60 % towards 1110 (tick interval: 7000, 0.1s/min)
+[11:10:29 TRACE SMAPI] Context: time changed to 1110.
+[11:10:29 TRACE TimeSpeed] Time is 1110; 75.20 % towards 1120 (tick interval: 7000, 0.1s/min)
+[11:10:30 TRACE SMAPI] Context: time changed to 1120.
+[11:10:30 TRACE TimeSpeed] Time is 1120; 68.80 % towards 1130 (tick interval: 7000, 0.1s/min)
+[11:10:31 TRACE SMAPI] Context: time changed to 1130.
+[11:10:31 TRACE TimeSpeed] Time is 1130; 62.40 % towards 1140 (tick interval: 7000, 0.1s/min)
+[11:10:32 TRACE SMAPI] Context: time changed to 1140.
+[11:10:32 TRACE TimeSpeed] Time is 1140; 56.00 % towards 1150 (tick interval: 7000, 0.1s/min)
+[11:10:33 TRACE SMAPI] Context: time changed to 1150.
+[11:10:33 TRACE TimeSpeed] Time is 1150; 49.60 % towards 1200 (tick interval: 7000, 0.1s/min)
+[11:10:34 TRACE SMAPI] Context: time changed to 1200.
+[11:10:34 TRACE TimeSpeed] Time is 1200; 43.20 % towards 1210 (tick interval: 7000, 0.1s/min)
+[11:10:35 TRACE SMAPI] Context: time changed to 1210.
+[11:10:35 TRACE TimeSpeed] Time is 1210; 36.80 % towards 1220 (tick interval: 7000, 0.1s/min)
+[11:10:36 TRACE SMAPI] Context: time changed to 1220.
+[11:10:36 TRACE TimeSpeed] Time is 1220; 30.40 % towards 1230 (tick interval: 7000, 0.1s/min)
+[11:10:37 TRACE SMAPI] Context: time changed to 1230.
+[11:10:37 TRACE TimeSpeed] Time is 1230; 24.00 % towards 1240 (tick interval: 7000, 0.1s/min)
+[11:10:37 TRACE SMAPI] Events: button Escape pressed.
+[11:10:38 TRACE game] Window_ClientSizeChanged(); Window.ClientBounds={X:43 Y:31 Width:1280 Height:720}
+[11:10:38 TRACE SMAPI] Context: menu changed from none to StardewValley.Menus.GameMenu.
+[11:10:38 TRACE SMAPI] Events: button Escape released.
+[11:10:38 TRACE TimeSpeed] Time is 1230; 28.80 % towards 1240 (tick interval: 7000, 0.1s/min)
+[11:10:39 TRACE SMAPI] Events: button MouseLeft pressed.
+[11:10:39 TRACE SMAPI] Events: button MouseLeft released.
+[11:10:39 TRACE TimeSpeed] Time is 1230; 28.80 % towards 1240 (tick interval: 7000, 0.1s/min)
+[11:10:40 TRACE SMAPI] Events: button MouseLeft pressed.
+[11:10:40 TRACE game] Disconnected: ClosedGame
+[11:10:40 TRACE SMAPI] Disposing...
+[11:10:40 TRACE SMAPI] Disposing the content coordinator. Content managers will no longer be usable after this point.

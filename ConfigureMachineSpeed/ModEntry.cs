@@ -61,6 +61,7 @@ public class ModEntry : Mod
         {
             ActiveConfig = helper.ReadConfig<ModConfig>();
             ActiveConfig.NormalizeMachineConfig(Monitor);
+            Machines.LogMachineBaseTimes(Monitor);
             helper.WriteConfig(ActiveConfig);
             GenericModConfigMenu.Register(ModManifest, helper, Monitor, () => ActiveConfig, SetActiveConfig);
         };
